@@ -18,12 +18,14 @@ src/
   domain/           Tipos e contratos puros
     connection/       Alvos de conexão, TLS, SSH e credenciais
     database/         DatabaseAdapter, statements e resultados
-    driver/           Contrato de um driver e dialeto SQL
+    dialect/          Dialeto SQL, dividido em regras léxicas, de literais, de statements e de tipos
+    driver/           Contrato de um driver, capacidades e autenticação
     i18n/             Tradução de mensagens, sem depender do VS Code
     schema/           Tabelas, colunas, índices e chaves
   drivers/          Catálogo de bancos, puro: nenhuma conexão acontece aqui
     catalog/          Busca no catálogo e quoting de identificadores
     postgres/, mysql/, mariadb/   Descrição e dialeto de cada banco
+    standard/         Statements e capacidades comuns aos drivers que seguem o SQL padrão
   application/      Regras e casos de uso, sem bibliotecas externas
     ai/               Contrato de provedor e montagem do prompt
     charts/           Tipos de coluna, sugestão, dados de cada gráfico e estatística
@@ -97,6 +99,8 @@ Os testes ficam em `test/unit`, na mesma árvore de `src`, e em `test/integratio
 Tudo o que muda de um banco para outro fica em `drivers/` e em `infrastructure/database/`. A descrição (`DriverDescriptor`) é pura e reúne porta padrão, esquemas de connection string, descoberta no Docker e dialeto SQL. As fábricas de adapter ficam em `infrastructure/database/factory`, para que as webviews possam ler a descrição sem levar `pg` e `mysql2` no bundle. `application` e `presentation` só perguntam ao catálogo, nunca comparam ids. Um teste de arquitetura falha se isso voltar a acontecer, e outro registra um driver falso e o exercita em toda a cadeia.
 
 `DriverId` é uma string, e não uma união fechada: o catálogo é a fonte da verdade, e ids desconhecidos são recusados na borda, ao ler as conexões salvas.
+
+O dialeto é dividido em conjuntos pequenos de regras (`LexicalRules`, `LiteralRules`, `StatementRules`, `TypeRules`), para que o código que só lê SQL dependa só das regras léxicas. Paginação e mudanças de coluna vêm do dialeto, porque SQL Server e Oracle não escrevem `LIMIT`. A descrição também declara o que o driver sabe fazer (`capabilities`: alterar linhas, alterar estrutura) e se ele precisa de senha (`authentication`). A tela de tabela e os menus da árvore de schema seguem as capacidades, e um driver com senha opcional, como o Trino, abre sem pedir senha.
 
 Driver e adapter são coisas separadas porque MySQL e MariaDB falam o mesmo protocolo: são dois drivers com um adapter só. Um banco baseado em arquivo, como o SQLite, ainda precisaria de um formulário sem host e porta.
 
