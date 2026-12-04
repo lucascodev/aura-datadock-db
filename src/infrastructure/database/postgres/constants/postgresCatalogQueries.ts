@@ -24,7 +24,7 @@ export const LIST_TABLES_SQL = `
     JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
    WHERE n.nspname = $1
      AND c.relkind IN ${RELATION_KINDS}
-     AND NOT c.relispartition
+     AND NOT COALESCE(c.relispartition, false)
    ORDER BY c.relname`;
 
 export const LIST_COLUMNS_SQL = `
@@ -41,7 +41,7 @@ export const LIST_COLUMNS_SQL = `
     LEFT JOIN pg_catalog.pg_attrdef d ON d.adrelid = a.attrelid AND d.adnum = a.attnum
    WHERE n.nspname = $1
      AND c.relkind IN ${RELATION_KINDS}
-     AND NOT c.relispartition
+     AND NOT COALESCE(c.relispartition, false)
      AND a.attnum > 0
      AND NOT a.attisdropped
    ORDER BY c.relname, a.attnum`;
@@ -92,6 +92,3 @@ export const LIST_INDEXES_SQL = `
     JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
    WHERE n.nspname = $1
    ORDER BY c.relname, i.relname`;
-
-export const BACKEND_PID_SQL = 'SELECT pg_catalog.pg_backend_pid() AS pid';
-export const CANCEL_BACKEND_SQL = 'SELECT pg_catalog.pg_cancel_backend($1)';
