@@ -5,6 +5,7 @@ import { SavedConnections } from '../../../src/application/connections/saved/Sav
 import { buildRowChangeStatements } from '../../../src/application/editing/rows/buildRowChangeStatements';
 import { buildTablePageQuery } from '../../../src/application/editing/tableQuery/buildTablePageQuery';
 import { buildRenameTable } from '../../../src/application/editing/structure/buildRenameTable';
+import { describeEditability } from '../../../src/application/editing/rows/describeEditability';
 import { buildAddColumn } from '../../../src/application/editing/structure/buildAddColumn';
 import { buildRenameColumn } from '../../../src/application/editing/structure/buildRenameColumn';
 import { buildTruncateTable } from '../../../src/application/editing/structure/buildTruncateTable';
@@ -21,7 +22,7 @@ import type { DriverDescriptor } from '../../../src/domain/driver/model/DriverDe
 import type { SavedConnection } from '../../../src/domain/connection/model/SavedConnection';
 import { shopSchema, orders } from '../../fixtures/shopSchema';
 
-const { FAKE_ADAPTER, fakeDriver } = vi.hoisted(() => {
+const { FAKE_ADAPTER, fakeDriver, readOnlyDriver } = vi.hoisted(() => {
   const fakeDriver: DriverDescriptor = {
     id: 'fakedb',
     label: 'FakeDB',
@@ -52,17 +53,26 @@ const { FAKE_ADAPTER, fakeDriver } = vi.hoisted(() => {
       renameColumn: (table, column, newName) => `ALTER ${table} RENAME ${column} AS ${newName}`,
       truncateTable: (table) => `EMPTY ${table}`,
     },
+    capabilities: { rowEditing: true, structureEditing: true },
     docker: {
       imagePatterns: [/(^|\/)fakedb/i],
       resolveCredentials: (env) => ({ user: env.FAKE_USER ?? 'admin', password: env.FAKE_PASSWORD }),
     },
   };
-  return { FAKE_ADAPTER: { name: 'fake adapter' }, fakeDriver };
+  const readOnlyDriver: DriverDescriptor = {
+    ...fakeDriver,
+    id: 'fakelake',
+    label: 'FakeLake',
+    connectionSchemes: ['fakelake'],
+    capabilities: { rowEditing: false, structureEditing: false },
+    docker: undefined,
+  };
+  return { FAKE_ADAPTER: { name: 'fake adapter' }, fakeDriver, readOnlyDriver };
 });
 
 vi.mock('../../../src/drivers/catalog/driverDescriptors', async (importOriginal) => {
   const original = await importOriginal<typeof import('../../../src/drivers/catalog/driverDescriptors')>();
-  return { DRIVER_DESCRIPTORS: [...original.DRIVER_DESCRIPTORS, fakeDriver] };
+  return { DRIVER_DESCRIPTORS: [...original.DRIVER_DESCRIPTORS, fakeDriver, readOnlyDriver] };
 });
 
 vi.mock('../../../src/infrastructure/database/constants/adapterFactories', async (importOriginal) => {
@@ -126,5 +136,10 @@ describe('adding a driver only through its description and adapter', () => {
     expect(buildAddColumn('fakedb', table, { name: 'c', dataType: 'text', isNullable: false })).toBe('ALTER ~n~.~t~ WITH ~c~ text NOT NULL;');
     expect(buildRenameColumn('fakedb', table, 'c', 'd')).toBe('ALTER ~n~.~t~ RENAME ~c~ AS ~d~;');
     expect(buildTruncateTable('fakedb', table)).toBe('EMPTY ~n~.~t~;');
+  });
+
+  it('keeps rows read-only when the driver cannot change them', () => {
+    expect(describeEditability(orders, 'fakedb', false)).toMatchObject({ canInsert: true, canUpdate: true, canDelete: true });
+    expect(describeEditability(orders, 'fakelake', false)).toEqual({ canInsert: false, canUpdate: false, canDelete: false, notice: 'FakeLake does not support changing rows here.' });
   });
 });

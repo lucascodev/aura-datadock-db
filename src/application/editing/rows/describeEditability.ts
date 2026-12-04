@@ -7,6 +7,10 @@ import type { TableEditability } from '../model/TableEditability';
 const NOT_EDITABLE: TableEditability = { canInsert: false, canUpdate: false, canDelete: false };
 
 export function describeEditability(table: TableDefinition, kind: DriverId, isReadOnly: boolean): TableEditability {
+  const driver = getDriver(kind);
+  if (!driver.capabilities.rowEditing) {
+    return { ...NOT_EDITABLE, notice: l10n.t('{0} does not support changing rows here.', driver.label) };
+  }
   if (isReadOnly) {
     return { ...NOT_EDITABLE, notice: l10n.t('This connection is read-only, so the data cannot be changed.') };
   }
