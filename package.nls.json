@@ -24,6 +24,7 @@
   "command.editConnection.title": "Edit Connection",
   "command.removeConnection.title": "Remove Connection",
   "command.disconnect.title": "Disconnect",
+  "command.showPortHint.title": "How to Publish the Port",
   "command.activateConnection.title": "Select Connection",
   "command.filterSchema.title": "Filter Tables",
   "command.addRow.title": "Add Row",

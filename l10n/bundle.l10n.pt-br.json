@@ -273,7 +273,6 @@
   "Primary": "Primária",
   "Private key": "Chave privada",
   "Properties": "Propriedades",
-  "Publish the database port (for example `-p 5432:5432`) to connect.": "Publique a porta do banco (por exemplo, `-p 5432:5432`) para conectar.",
   "Q1": "Q1",
   "Q3": "Q3",
   "Read the rows again": "Ler as linhas de novo",
@@ -445,5 +444,10 @@
   "A function called by a quoted name may change the server, so it counts as a write": "Uma função chamada por nome entre aspas pode alterar o servidor, então conta como escrita",
   "Learn More": "Saiba mais",
   "Turn Off": "Desativar",
-  "Aura DataDock DB sends usage statistics, such as which commands and database types are used, to improve the extension. Hosts, names, queries and data are never sent, and it follows your VS Code telemetry setting.": "O Aura DataDock DB envia estatísticas de uso, como quais comandos e tipos de banco são usados, para melhorar a extensão. Hosts, nomes, queries e dados nunca são enviados, e ele segue a sua configuração de telemetria do VS Code."
+  "Aura DataDock DB sends usage statistics, such as which commands and database types are used, to improve the extension. Hosts, names, queries and data are never sent, and it follows your VS Code telemetry setting.": "O Aura DataDock DB envia estatísticas de uso, como quais comandos e tipos de banco são usados, para melhorar a extensão. Hosts, nomes, queries e dados nunca são enviados, e ele segue a sua configuração de telemetria do VS Code.",
+  "{0} does not publish its database port. Recreate the container with this option, changing the first port if it is taken.": "{0} não publica a porta do banco. Recrie o container com esta opção, trocando a primeira porta se ela estiver ocupada.",
+  "{0} does not publish its database port. Add this to the service {1} of the compose file and run docker compose up -d again, changing the first port if it is taken.": "{0} não publica a porta do banco. Adicione isto ao serviço {1} do arquivo compose e rode docker compose up -d de novo, trocando a primeira porta se ela estiver ocupada.",
+  "Open Compose File": "Abrir arquivo compose",
+  "How to Publish the Port": "Como publicar a porta",
+  "Publish the database port to connect. Click the connection to see how.": "Publique a porta do banco para conectar. Clique na conexão para ver como."
 }

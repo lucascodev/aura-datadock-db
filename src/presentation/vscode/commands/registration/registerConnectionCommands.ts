@@ -5,6 +5,7 @@ import { disconnect } from '../connection/disconnect';
 import { editConnection } from '../connection/editConnection';
 import { removeConnection } from '../connection/removeConnection';
 import { selectConnection } from '../connection/selectConnection';
+import { showPortHint } from '../connection/showPortHint';
 import type { DataDockContext } from '../model/DataDockContext';
 import { registerCommand } from './registerCommand';
 
@@ -19,5 +20,6 @@ export function registerConnectionCommands(context: DataDockContext): vscode.Dis
     registerCommand(context.usage, 'removeConnection', (node: ConnectionNode) => removeConnection(context, node)),
     registerCommand(context.usage, 'disconnect', (node: ConnectionNode) => disconnect(context, node)),
     registerCommand(context.usage, 'selectConnection', () => selectConnection(context)),
+    registerCommand(context.usage, 'showPortHint', (argument: ConnectionNode | string) => showPortHint(context, typeof argument === 'string' ? argument : argument.target.id)),
   ];
 }

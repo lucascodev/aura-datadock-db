@@ -39,7 +39,7 @@ Extensão open source para VS Code que conecta aos seus bancos Postgres, MySQL e
 ## Requisitos
 
 - VS Code 1.101 ou superior
-- Para a descoberta automática: Docker em execução (Docker Desktop, Docker Engine, Colima ou Podman com socket compatível) e a porta do banco publicada para o host, por exemplo `-p 5432:5432`
+- Para a descoberta automática: Docker em execução (Docker Desktop, Docker Engine, Colima ou Podman com socket compatível) e a porta do banco publicada para o host, por exemplo `-p 5432:5432`. Um container sem ela aparece com um aviso; clique nele para ver o trecho `ports:` do serviço no compose, ou a opção `-p` do `docker run`
 - Para túnel SSH: o comando `ssh` do OpenSSH no `PATH`, que já vem no Windows 10 ou superior, no macOS e na maioria das distribuições Linux
 
 Nada disso é necessário para uma conexão direta. A extensão não tem banco próprio nem serviço externo.
