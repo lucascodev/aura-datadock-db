@@ -5,6 +5,9 @@ import { SavedConnections } from '../../../src/application/connections/saved/Sav
 import { buildRowChangeStatements } from '../../../src/application/editing/rows/buildRowChangeStatements';
 import { buildTablePageQuery } from '../../../src/application/editing/tableQuery/buildTablePageQuery';
 import { buildRenameTable } from '../../../src/application/editing/structure/buildRenameTable';
+import { buildAddColumn } from '../../../src/application/editing/structure/buildAddColumn';
+import { buildRenameColumn } from '../../../src/application/editing/structure/buildRenameColumn';
+import { buildTruncateTable } from '../../../src/application/editing/structure/buildTruncateTable';
 import { toSqlLiteral } from '../../../src/application/sql/building/toSqlLiteral';
 import { renderDdl } from '../../../src/application/schema/rendering/ddl/renderDdl';
 import { chooseDefaultNamespace } from '../../../src/application/schema/loading/chooseDefaultNamespace';
@@ -44,6 +47,10 @@ const { FAKE_ADAPTER, fakeDriver } = vi.hoisted(() => {
       castToText: (column) => `TEXT(${column})`,
       isBinaryType: (dataType) => dataType === 'raw',
       renameTable: (table, _namespace, newName) => `RENAME ${table} AS ${newName}`,
+      pageClause: (limit, offset) => ` SKIP ${offset} FETCH ${limit}`,
+      addColumn: (table, column, definition) => `ALTER ${table} WITH ${column} ${definition}`,
+      renameColumn: (table, column, newName) => `ALTER ${table} RENAME ${column} AS ${newName}`,
+      truncateTable: (table) => `EMPTY ${table}`,
     },
     docker: {
       imagePatterns: [/(^|\/)fakedb/i],
@@ -109,9 +116,15 @@ describe('adding a driver only through its description and adapter', () => {
 
     const { page } = buildTablePageQuery(orders, 'fakedb', { offset: 0, limit: 10, filters: [{ column: 'status', operator: 'contains', value: 'a' }] });
     expect(page.sql).toContain('TEXT(~status~)');
+    expect(page.sql).toContain(' SKIP 0 FETCH 10');
+    expect(page.sql).not.toContain('LIMIT');
   });
 
   it('changes structure with its syntax', () => {
+    const table = { namespace: 'n', name: 't' };
     expect(buildRenameTable('fakedb', { namespace: 'n', name: 't' }, 'u')).toContain('RENAME ~n~.~t~ AS ~u~');
+    expect(buildAddColumn('fakedb', table, { name: 'c', dataType: 'text', isNullable: false })).toBe('ALTER ~n~.~t~ WITH ~c~ text NOT NULL;');
+    expect(buildRenameColumn('fakedb', table, 'c', 'd')).toBe('ALTER ~n~.~t~ RENAME ~c~ AS ~d~;');
+    expect(buildTruncateTable('fakedb', table)).toBe('EMPTY ~n~.~t~;');
   });
 });

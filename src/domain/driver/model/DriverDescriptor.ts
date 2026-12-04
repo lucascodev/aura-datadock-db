@@ -1,6 +1,6 @@
 import type { DriverId } from './DriverId';
 import type { ResolvedCredentials } from '../../connection/model/ResolvedCredentials';
-import type { SqlDialect } from './SqlDialect';
+import type { SqlDialect } from '../../dialect/model/SqlDialect';
 
 interface DriverDockerSupport {
   readonly imagePatterns: readonly RegExp[];
