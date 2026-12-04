@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { type ConnectionTarget } from '../../../../../domain/connection/model/ConnectionTarget';
 import { isReachable } from '../../../../../domain/connection/rules/isReachable';
+import { isMissingPassword } from '../../../../../application/connections/readiness/isMissingPassword';
 import { getDriver } from '../../../../../drivers/catalog/getDriver';
 import { l10n } from '../../../../../domain/i18n/translation/l10n';
 import { chooseConnectionCollapsibleState } from './chooseConnectionCollapsibleState';
@@ -10,7 +11,7 @@ export class ConnectionNode extends vscode.TreeItem {
     readonly target: ConnectionTarget,
     isActive: boolean,
   ) {
-    const ready = isReachable(target) && target.password !== undefined;
+    const ready = isReachable(target) && !isMissingPassword(target);
     super(target.name, chooseConnectionCollapsibleState(target, ready));
 
     this.id = `connection:${target.id}`;
@@ -52,7 +53,7 @@ function describe(target: ConnectionTarget, isActive: boolean): string {
     target.ssh ? 'SSH' : undefined,
     target.isRemote && !target.ssh ? l10n.t('remote') : undefined,
     target.isReadOnly ? l10n.t('read-only') : undefined,
-    target.password === undefined && isReachable(target) ? l10n.t('password needed') : undefined,
+    isMissingPassword(target) && isReachable(target) ? l10n.t('password needed') : undefined,
   ].filter((mark) => mark !== undefined);
   return [`${isActive ? '● ' : ''}${engine}`, ...marks, address].join(' · ');
 }

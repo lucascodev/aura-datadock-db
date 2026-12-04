@@ -1,6 +1,9 @@
 import type { DriverDescriptor } from '../../domain/driver/model/DriverDescriptor';
+import { cockroachdbDriver } from '../cockroachdb/descriptor';
 import { mariadbDriver } from '../mariadb/descriptor';
 import { mysqlDriver } from '../mysql/descriptor';
 import { postgresDriver } from '../postgres/descriptor';
+import { tidbDriver } from '../tidb/descriptor';
+import { yugabytedbDriver } from '../yugabytedb/descriptor';
 
-export const DRIVER_DESCRIPTORS: readonly DriverDescriptor[] = [postgresDriver, mysqlDriver, mariadbDriver];
+export const DRIVER_DESCRIPTORS: readonly DriverDescriptor[] = [postgresDriver, mysqlDriver, mariadbDriver, cockroachdbDriver, yugabytedbDriver, tidbDriver];

@@ -13,6 +13,9 @@ describe('normalizeMysqlDefault', () => {
     ['CURRENT_TIMESTAMP', 'DEFAULT_GENERATED', 'CURRENT_TIMESTAMP'],
     ['current_timestamp()', '', 'current_timestamp()'],
     ["'quoted'", '', "'quoted'"],
+    ['CURRENT_TIMESTAMP', '', 'CURRENT_TIMESTAMP'],
+    ['CURRENT_TIMESTAMP(3)', '', 'CURRENT_TIMESTAMP(3)'],
+    ['current_date', '', 'current_date'],
   ])('turns %s with extra "%s" into %s', (value, extra, expected) => {
     expect(normalizeMysqlDefault(value, extra)).toBe(expected);
   });

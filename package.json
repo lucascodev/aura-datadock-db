@@ -24,6 +24,9 @@
     "postgres",
     "mysql",
     "mariadb",
+    "cockroachdb",
+    "yugabytedb",
+    "tidb",
     "sql",
     "mcp",
     "ai",
@@ -414,92 +417,92 @@
         },
         {
           "command": "auraDataDockDb.createTable",
-          "when": "view == auraDataDockDb.schema && viewItem == namespace",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^namespace .*editStructure/",
           "group": "inline"
         },
         {
           "command": "auraDataDockDb.createTable",
-          "when": "view == auraDataDockDb.schema && viewItem == namespace",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^namespace .*editStructure/",
           "group": "1_schema@1"
         },
         {
           "command": "auraDataDockDb.showDiagram",
-          "when": "view == auraDataDockDb.schema && viewItem == namespace",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^namespace( |$)/",
           "group": "1_schema@2"
         },
         {
           "command": "auraDataDockDb.exportSchema",
-          "when": "view == auraDataDockDb.schema && viewItem == namespace",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^namespace( |$)/",
           "group": "1_schema@3"
         },
         {
           "command": "auraDataDockDb.addRow",
-          "when": "view == auraDataDockDb.schema && viewItem == table",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^table .*editRows/",
           "group": "inline"
         },
         {
           "command": "auraDataDockDb.openTable",
-          "when": "view == auraDataDockDb.schema && viewItem =~ /^(table|view)$/",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^(table|view)( |$)/",
           "group": "1_data@1"
         },
         {
           "command": "auraDataDockDb.addRow",
-          "when": "view == auraDataDockDb.schema && viewItem == table",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^table .*editRows/",
           "group": "1_data@2"
         },
         {
           "command": "auraDataDockDb.newTableQuery",
-          "when": "view == auraDataDockDb.schema && viewItem =~ /^(table|view)$/",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^(table|view)( |$)/",
           "group": "1_data@3"
         },
         {
           "command": "auraDataDockDb.addColumn",
-          "when": "view == auraDataDockDb.schema && viewItem == table",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^table .*editStructure/",
           "group": "2_structure@1"
         },
         {
           "command": "auraDataDockDb.renameTable",
-          "when": "view == auraDataDockDb.schema && viewItem == table",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^table .*editStructure/",
           "group": "2_structure@2"
         },
         {
           "command": "auraDataDockDb.showTableDdl",
-          "when": "view == auraDataDockDb.schema && viewItem =~ /^(table|view)$/",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^(table|view)( |$)/",
           "group": "2_structure@3"
         },
         {
           "command": "auraDataDockDb.exportTable",
-          "when": "view == auraDataDockDb.schema && viewItem =~ /^(table|view)$/",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^(table|view)( |$)/",
           "group": "3_export@1"
         },
         {
           "command": "auraDataDockDb.copySelect",
-          "when": "view == auraDataDockDb.schema && viewItem =~ /^(table|view)$/",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^(table|view)( |$)/",
           "group": "3_export@2"
         },
         {
           "command": "auraDataDockDb.truncateTable",
-          "when": "view == auraDataDockDb.schema && viewItem == table",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^table .*editStructure/",
           "group": "4_danger@1"
         },
         {
           "command": "auraDataDockDb.dropTable",
-          "when": "view == auraDataDockDb.schema && viewItem =~ /^(table|view)$/",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^(table|view) .*editStructure/",
           "group": "4_danger@2"
         },
         {
           "command": "auraDataDockDb.renameColumn",
-          "when": "view == auraDataDockDb.schema && viewItem == column",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^column .*editStructure/",
           "group": "1_column@1"
         },
         {
           "command": "auraDataDockDb.createIndex",
-          "when": "view == auraDataDockDb.schema && viewItem == column",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^column .*editStructure/",
           "group": "1_column@2"
         },
         {
           "command": "auraDataDockDb.dropColumn",
-          "when": "view == auraDataDockDb.schema && viewItem == column",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^column .*editStructure/",
           "group": "2_danger@1"
         }
       ],
