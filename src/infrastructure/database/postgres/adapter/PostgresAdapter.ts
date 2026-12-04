@@ -9,12 +9,13 @@ import type { QueryResult } from '../../../../domain/database/model/QueryResult'
 import type { RowBatch } from '../../../../domain/database/model/RowBatch';
 import type { TableRef } from '../../../../domain/schema/model/TableRef';
 import { quoteTable } from '../../../../drivers/catalog/quoteTable';
-import { BACKEND_PID_SQL, CANCEL_BACKEND_SQL, LIST_COLUMNS_SQL, LIST_CONSTRAINTS_SQL, LIST_DATABASES_SQL, LIST_INDEXES_SQL, LIST_NAMESPACES_SQL, LIST_TABLES_SQL } from '../constants/postgresCatalogQueries';
+import { LIST_COLUMNS_SQL, LIST_CONSTRAINTS_SQL, LIST_DATABASES_SQL, LIST_INDEXES_SQL, LIST_NAMESPACES_SQL, LIST_TABLES_SQL } from '../constants/postgresCatalogQueries';
 import type { PostgresColumnRow, PostgresConstraintRow, PostgresIndexRow, PostgresTableRow } from '../model/postgresSchemaRows';
 import { toPostgresSsl } from './toPostgresSsl';
 import { isViewRelation } from './isViewRelation';
 import { toPostgresSchema } from './toPostgresSchema';
 import { CONNECT_TIMEOUT_MS } from '../../constants/connectTimeout';
+import type { PostgresFlavor } from '../model/PostgresFlavor';
 
 const APPLICATION_NAME = 'Aura DataDock DB';
 const READ_ONLY_SESSION_SQL = 'SET SESSION CHARACTERISTICS AS TRANSACTION READ ONLY';
@@ -36,13 +37,15 @@ const rawTextTypes: CustomTypesConfig = {
 export class PostgresAdapter implements DatabaseAdapter {
   private readonly clientConfig: ClientConfig;
   private readonly client: Client;
-  private backendPid?: number;
+  private readonly flavor: PostgresFlavor;
+  private sessionId?: unknown;
   private runningQueries = 0;
   private isSessionReadOnly = false;
   private readOnlyQueue: Promise<unknown> = Promise.resolve();
   private disconnectListener?: () => void;
 
-  constructor(target: ConnectionTarget) {
+  constructor(target: ConnectionTarget, flavor: PostgresFlavor) {
+    this.flavor = flavor;
     this.clientConfig = {
       host: target.host,
       port: target.port,
@@ -66,8 +69,8 @@ export class PostgresAdapter implements DatabaseAdapter {
 
   async connect(): Promise<void> {
     await this.client.connect();
-    const result = await this.client.query<{ pid: number }>(BACKEND_PID_SQL);
-    this.backendPid = result.rows[0].pid;
+    const result = await this.client.query<{ session_id: unknown }>(this.flavor.sessionIdSql);
+    this.sessionId = result.rows[0].session_id;
   }
 
   async dispose(): Promise<void> {
@@ -174,13 +177,13 @@ export class PostgresAdapter implements DatabaseAdapter {
   }
 
   async cancelRunningQuery(): Promise<void> {
-    if (this.runningQueries === 0 || this.backendPid === undefined) {
+    if (this.runningQueries === 0 || this.sessionId === undefined) {
       return;
     }
     const canceller = this.createDedicatedClient();
     await canceller.connect();
     try {
-      await canceller.query(CANCEL_BACKEND_SQL, [this.backendPid]);
+      await canceller.query(this.flavor.cancelSessionSql, [this.sessionId]);
     } finally {
       await canceller.end();
     }

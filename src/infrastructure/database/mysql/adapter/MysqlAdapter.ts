@@ -18,10 +18,10 @@ import { toMysqlSchema } from './toMysqlSchema';
 import { toMysqlSsl } from './toMysqlSsl';
 import { l10n } from '../../../../domain/i18n/translation/l10n';
 import { CONNECT_TIMEOUT_MS } from '../../constants/connectTimeout';
+import type { MysqlFlavor } from '../model/MysqlFlavor';
 
 const SYSTEM_DATABASES = new Set(['information_schema', 'mysql', 'performance_schema', 'sys']);
 const RESET_SELECT_LIMIT_SQL = 'SET SESSION sql_select_limit = DEFAULT';
-const READ_ONLY_SESSION_SQL = 'SET SESSION TRANSACTION READ ONLY';
 
 interface OpenRowStream {
   readonly close: () => void;
@@ -35,13 +35,15 @@ type RawFields = FieldPacket[] | FieldPacket[][] | undefined;
 export class MysqlAdapter implements DatabaseAdapter {
   private readonly connectionOptions: ConnectionOptions;
   private readonly kind: DriverId;
+  private readonly flavor: MysqlFlavor;
   private isSessionReadOnly = false;
   private connection?: Connection;
   private runningQueries = 0;
   private disconnectListener?: () => void;
 
-  constructor(target: ConnectionTarget) {
+  constructor(target: ConnectionTarget, flavor: MysqlFlavor) {
     this.kind = target.kind;
+    this.flavor = flavor;
     this.connectionOptions = {
       host: target.host,
       port: target.port,
@@ -140,8 +142,8 @@ export class MysqlAdapter implements DatabaseAdapter {
   async applyStatements(statements: readonly ParameterizedStatement[]): Promise<number> {
     const connection = await mysql.createConnection(this.connectionOptions);
     try {
-      if (this.isSessionReadOnly) {
-        await connection.query(READ_ONLY_SESSION_SQL);
+      if (this.isSessionReadOnly && this.flavor.readOnlySessionSql) {
+        await connection.query(this.flavor.readOnlySessionSql);
       }
       await connection.beginTransaction();
       const affectedRows = await runInOrder(connection, statements);
@@ -191,8 +193,8 @@ export class MysqlAdapter implements DatabaseAdapter {
 
   private openRowStream(statement: ParameterizedStatement, batchSize: number): OpenRowStream {
     const dedicated = createStreamingConnection(this.connectionOptions);
-    if (this.isSessionReadOnly) {
-      dedicated.query(READ_ONLY_SESSION_SQL);
+    if (this.isSessionReadOnly && this.flavor.readOnlySessionSql) {
+      dedicated.query(this.flavor.readOnlySessionSql);
     }
     const query = dedicated.query({ sql: statement.sql, values: [...statement.params], rowsAsArray: true });
     const stream = query.stream({ highWaterMark: batchSize });
@@ -205,7 +207,10 @@ export class MysqlAdapter implements DatabaseAdapter {
   }
 
   async enforceReadOnly(): Promise<void> {
-    await this.db.query(READ_ONLY_SESSION_SQL);
+    if (!this.flavor.readOnlySessionSql) {
+      return;
+    }
+    await this.db.query(this.flavor.readOnlySessionSql);
     this.isSessionReadOnly = true;
   }
 
