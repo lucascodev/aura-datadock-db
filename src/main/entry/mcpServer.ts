@@ -9,6 +9,7 @@ import { uniqueColumnNames } from '../../application/format/text/uniqueColumnNam
 import { scanStatements } from '../../application/query/analysis/statements/scanStatements';
 import { type ConnectionTarget } from '../../domain/connection/model/ConnectionTarget';
 import { isReachable } from '../../domain/connection/rules/isReachable';
+import { isMissingPassword } from '../../application/connections/readiness/isMissingPassword';
 import { ContainerDiscovery } from '../../infrastructure/docker/discovery/ContainerDiscovery';
 import { DockerClient } from '../../infrastructure/docker/client/DockerClient';
 import { resolveDockerEndpoint } from '../../infrastructure/docker/client/resolveDockerEndpoint';
@@ -43,10 +44,10 @@ server.registerTool(
       engine: target.kind,
       image: target.detail,
       database: target.database ?? null,
-      queryable: isReachable(target) && target.password !== undefined,
+      queryable: isReachable(target) && !isMissingPassword(target),
       note: !isReachable(target)
         ? 'Database port is not published to the host'
-        : target.password === undefined
+        : isMissingPassword(target)
           ? 'Password is not available from the container environment'
           : undefined,
     }));

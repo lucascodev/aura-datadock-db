@@ -10,6 +10,7 @@ export const mariadbDriver: DriverDescriptor = {
   connectionSchemes: ['mariadb'],
   dialect: { ...mysqlDialect, assistantName: 'MariaDB' },
   capabilities: fullCapabilities,
+  authentication: 'password',
   docker: {
     imagePatterns: [/(^|\/)mariadb/i],
     resolveCredentials: resolveMysqlCredentials,

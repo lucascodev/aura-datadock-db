@@ -5,6 +5,10 @@ import { SavedConnections } from '../../../src/application/connections/saved/Sav
 import { buildRowChangeStatements } from '../../../src/application/editing/rows/buildRowChangeStatements';
 import { buildTablePageQuery } from '../../../src/application/editing/tableQuery/buildTablePageQuery';
 import { buildRenameTable } from '../../../src/application/editing/structure/buildRenameTable';
+import { ConnectionManager } from '../../../src/application/connections/lifecycle/ConnectionManager';
+import { MissingPasswordError } from '../../../src/application/connections/errors/MissingPasswordError';
+import { isMissingPassword } from '../../../src/application/connections/readiness/isMissingPassword';
+import type { DatabaseAdapter } from '../../../src/domain/database/ports/DatabaseAdapter';
 import { describeEditability } from '../../../src/application/editing/rows/describeEditability';
 import { buildAddColumn } from '../../../src/application/editing/structure/buildAddColumn';
 import { buildRenameColumn } from '../../../src/application/editing/structure/buildRenameColumn';
@@ -54,6 +58,7 @@ const { FAKE_ADAPTER, fakeDriver, readOnlyDriver } = vi.hoisted(() => {
       truncateTable: (table) => `EMPTY ${table}`,
     },
     capabilities: { rowEditing: true, structureEditing: true },
+    authentication: 'password',
     docker: {
       imagePatterns: [/(^|\/)fakedb/i],
       resolveCredentials: (env) => ({ user: env.FAKE_USER ?? 'admin', password: env.FAKE_PASSWORD }),
@@ -65,6 +70,7 @@ const { FAKE_ADAPTER, fakeDriver, readOnlyDriver } = vi.hoisted(() => {
     label: 'FakeLake',
     connectionSchemes: ['fakelake'],
     capabilities: { rowEditing: false, structureEditing: false },
+    authentication: 'optional',
     docker: undefined,
   };
   return { FAKE_ADAPTER: { name: 'fake adapter' }, fakeDriver, readOnlyDriver };
@@ -141,5 +147,16 @@ describe('adding a driver only through its description and adapter', () => {
   it('keeps rows read-only when the driver cannot change them', () => {
     expect(describeEditability(orders, 'fakedb', false)).toMatchObject({ canInsert: true, canUpdate: true, canDelete: true });
     expect(describeEditability(orders, 'fakelake', false)).toEqual({ canInsert: false, canUpdate: false, canDelete: false, notice: 'FakeLake does not support changing rows here.' });
+  });
+
+  it('opens without a password when the driver does not require one', async () => {
+    const lake = { id: 'lake', key: 'docker:lake', name: 'lake', detail: 'acme/lake', source: 'docker', kind: 'fakelake', host: '127.0.0.1', port: 8080, user: 'u', credentialSource: 'missing', isRemote: false, isReadOnly: false, tls: { mode: 'off' } } satisfies ConnectionTarget;
+    const adapter = { connect: async () => undefined, onDisconnect: () => undefined } as unknown as DatabaseAdapter;
+    const manager = new ConnectionManager([{ kind: 'docker', discover: async () => [lake, { ...lake, id: 'db', kind: 'fakedb' }] }], { get: async () => undefined }, { readOnly: () => false, openAdapter: () => adapter });
+    await manager.refresh();
+
+    expect(isMissingPassword(lake)).toBe(false);
+    await expect(manager.getAdapter('lake')).resolves.toBe(adapter);
+    await expect(manager.getAdapter('db')).rejects.toBeInstanceOf(MissingPasswordError);
   });
 });

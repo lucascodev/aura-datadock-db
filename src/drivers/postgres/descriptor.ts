@@ -12,6 +12,7 @@ export const postgresDriver: DriverDescriptor = {
   isConnectionScopedToDatabase: true,
   dialect: postgresDialect,
   capabilities: fullCapabilities,
+  authentication: 'password',
   docker: {
     imagePatterns: [/(^|\/)(postgres|postgis|timescaledb|pgvector|supabase\/postgres)/i],
     resolveCredentials: resolvePostgresCredentials,

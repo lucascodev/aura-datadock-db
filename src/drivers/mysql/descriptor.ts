@@ -10,6 +10,7 @@ export const mysqlDriver: DriverDescriptor = {
   connectionSchemes: ['mysql'],
   dialect: mysqlDialect,
   capabilities: fullCapabilities,
+  authentication: 'password',
   docker: {
     imagePatterns: [/(^|\/)(mysql|percona)/i],
     resolveCredentials: resolveMysqlCredentials,

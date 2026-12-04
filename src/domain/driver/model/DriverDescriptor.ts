@@ -1,3 +1,4 @@
+import type { DriverAuthentication } from './DriverAuthentication';
 import type { DriverCapabilities } from './DriverCapabilities';
 import type { DriverId } from './DriverId';
 import type { ResolvedCredentials } from '../../connection/model/ResolvedCredentials';
@@ -17,5 +18,6 @@ export interface DriverDescriptor {
   readonly isConnectionScopedToDatabase?: boolean;
   readonly dialect: SqlDialect;
   readonly capabilities: DriverCapabilities;
+  readonly authentication: DriverAuthentication;
   readonly docker?: DriverDockerSupport;
 }
