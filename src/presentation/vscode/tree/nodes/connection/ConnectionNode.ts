@@ -23,6 +23,8 @@ export class ConnectionNode extends vscode.TreeItem {
       this.command = { command: 'auraDataDockDb.activateConnection', title: l10n.t('Select Connection'), arguments: [target.id] };
     } else if (isReachable(target)) {
       this.command = { command: 'auraDataDockDb.setPassword', title: l10n.t('Set Password'), arguments: [target.id] };
+    } else if (target.container) {
+      this.command = { command: 'auraDataDockDb.showPortHint', title: l10n.t('How to Publish the Port'), arguments: [target.id] };
     }
   }
 }
@@ -67,7 +69,7 @@ function buildTooltip(target: ConnectionTarget): vscode.MarkdownString {
     target.source === 'docker' ? l10n.t('Image: `{0}`', target.detail) : undefined,
     l10n.t('User: `{0}`', target.user),
     l10n.t('Database: `{0}`', target.database ?? l10n.t('(default)')),
-    isReachable(target) ? l10n.t('Address: `{0}`', `${target.host}:${target.port}`) : l10n.t('Publish the database port (for example `-p 5432:5432`) to connect.'),
+    isReachable(target) ? l10n.t('Address: `{0}`', `${target.host}:${target.port}`) : l10n.t('Publish the database port to connect. Click the connection to see how.'),
     target.ssh ? `SSH: \`${target.ssh.host}\`` : undefined,
     target.source === 'saved' ? `TLS: \`${target.tls.mode}\`` : undefined,
     target.isReadOnly ? l10n.t('Read-only: writes are blocked.') : undefined,

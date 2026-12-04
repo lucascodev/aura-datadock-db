@@ -1,4 +1,5 @@
 import type { ConnectionTls } from './ConnectionTls';
+import type { ContainerOrigin } from './ContainerOrigin';
 import type { DriverId } from '../../driver/model/DriverId';
 import type { SshSettings } from './SshSettings';
 
@@ -25,4 +26,5 @@ export interface ConnectionTarget {
   readonly isReadOnly: boolean;
   readonly tls: ConnectionTls;
   readonly ssh?: SshSettings;
+  readonly container?: ContainerOrigin;
 }

@@ -39,7 +39,7 @@ Open source VS Code extension that connects to your Postgres, MySQL, MariaDB, Co
 ## Requirements
 
 - VS Code 1.101 or later
-- For automatic discovery: Docker running (Docker Desktop, Docker Engine, Colima or Podman with a compatible socket) and the database port published to the host, for example `-p 5432:5432`
+- For automatic discovery: Docker running (Docker Desktop, Docker Engine, Colima or Podman with a compatible socket) and the database port published to the host, for example `-p 5432:5432`. A container without it shows a warning; click it to get the `ports:` snippet for its compose service, or the `-p` option for `docker run`
 - For SSH tunnel: the OpenSSH `ssh` command on the `PATH`, which already ships with Windows 10 or later, macOS and most Linux distributions
 
 None of this is needed for a direct connection. The extension has no database of its own and no external service.
