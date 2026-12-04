@@ -1,6 +1,7 @@
 import type { DriverId } from '../../../domain/driver/model/DriverId';
 import type { ParameterizedStatement } from '../../../domain/database/model/ParameterizedStatement';
 import type { TableDefinition } from '../../../domain/schema/model/TableDefinition';
+import { getDriver } from '../../../drivers/catalog/getDriver';
 import { quoteTable } from '../../../drivers/catalog/quoteTable';
 import { toStatement } from '../../sql/building/toStatement';
 import type { TablePageRequest } from '../model/tableFilters';
@@ -19,7 +20,7 @@ export function buildTablePageQuery(table: TableDefinition, kind: DriverId, requ
   const where = buildWhere(table, kind, request);
 
   return {
-    page: toStatement(kind, [`SELECT * FROM ${from}`, ...where, buildOrderBy(table, kind, request), ` LIMIT ${request.limit} OFFSET ${request.offset}`]),
+    page: toStatement(kind, [`SELECT * FROM ${from}`, ...where, buildOrderBy(table, kind, request), getDriver(kind).dialect.pageClause(request.limit, request.offset)]),
     count: toStatement(kind, [`SELECT COUNT(*) FROM ${from}`, ...where]),
   };
 }

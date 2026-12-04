@@ -1,5 +1,5 @@
 import type { DriverId } from '../../../../domain/driver/model/DriverId';
-import type { SqlDialect } from '../../../../domain/driver/model/SqlDialect';
+import type { LexicalRules } from '../../../../domain/dialect/model/LexicalRules';
 import { getDriver } from '../../../../drivers/catalog/getDriver';
 import type { SqlStatement } from '../../model/SqlStatement';
 
@@ -27,7 +27,7 @@ class SqlScanner {
 
   constructor(
     private readonly sql: string,
-    private readonly dialect?: SqlDialect,
+    private readonly dialect?: LexicalRules,
   ) {}
 
   scan(): SqlStatement[] {

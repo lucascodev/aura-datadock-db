@@ -18,12 +18,14 @@ src/
   domain/           Pure types and contracts
     connection/       Connection targets, TLS, SSH and credentials
     database/         DatabaseAdapter, statements and results
-    driver/           A driver's contract and SQL dialect
+    dialect/          SQL dialect, split into lexical, literal, statement and type rules
+    driver/           A driver's contract, capabilities and authentication
     i18n/             Message translation, without depending on VS Code
     schema/           Tables, columns, indexes and keys
   drivers/          Database catalog, pure: no connection happens here
     catalog/          Catalog lookup and identifier quoting
     postgres/, mysql/, mariadb/   Descriptor and dialect of each database
+    standard/         Statements and capabilities shared by drivers that follow standard SQL
   application/      Rules and use cases, with no external libraries
     ai/               Provider contract and prompt building
     charts/           Column types, suggestion, data for each chart and statistics
@@ -97,6 +99,8 @@ The tests live in `test/unit`, in the same tree as `src`, and in `test/integrati
 Everything that changes from one database to another lives in `drivers/` and in `infrastructure/database/`. The descriptor (`DriverDescriptor`) is pure and gathers the default port, connection string schemes, Docker discovery and SQL dialect. The adapter factories live in `infrastructure/database/factory`, so the webviews can read the descriptor without bundling `pg` and `mysql2`. `application` and `presentation` only ask the catalog, never compare ids. An architecture test fails if that happens again, and another registers a fake driver and exercises it across the whole chain.
 
 `DriverId` is a string, not a closed union: the catalog is the source of truth, and unknown ids are rejected at the edge, when reading the saved connections.
+
+The dialect is split into small rule sets (`LexicalRules`, `LiteralRules`, `StatementRules`, `TypeRules`), so code that only scans SQL depends only on the lexical rules. Paging and column changes come from the dialect, because SQL Server and Oracle do not write `LIMIT`. The descriptor also declares what the driver can do (`capabilities`: change rows, change structure) and whether it needs a password (`authentication`). The table screen and the schema tree menus follow the capabilities, and a driver with an optional password, such as Trino, opens without asking for one.
 
 Driver and adapter are separate things because MySQL and MariaDB speak the same protocol: they are two drivers with a single adapter. A file-based database, such as SQLite, would still need a form without host and port.
 
