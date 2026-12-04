@@ -24,7 +24,8 @@ src/
     schema/           Tabelas, colunas, índices e chaves
   drivers/          Catálogo de bancos, puro: nenhuma conexão acontece aqui
     catalog/          Busca no catálogo e quoting de identificadores
-    postgres/, mysql/, mariadb/   Descrição e dialeto de cada banco
+    postgres/, mysql/, mariadb/,
+    cockroachdb/, yugabytedb/, tidb/   Descrição e dialeto de cada banco
     standard/         Statements e capacidades comuns aos drivers que seguem o SQL padrão
   application/      Regras e casos de uso, sem bibliotecas externas
     ai/               Contrato de provedor e montagem do prompt
@@ -102,7 +103,7 @@ Tudo o que muda de um banco para outro fica em `drivers/` e em `infrastructure/d
 
 O dialeto é dividido em conjuntos pequenos de regras (`LexicalRules`, `LiteralRules`, `StatementRules`, `TypeRules`), para que o código que só lê SQL dependa só das regras léxicas. Paginação e mudanças de coluna vêm do dialeto, porque SQL Server e Oracle não escrevem `LIMIT`. A descrição também declara o que o driver sabe fazer (`capabilities`: alterar linhas, alterar estrutura) e se ele precisa de senha (`authentication`). A tela de tabela e os menus da árvore de schema seguem as capacidades, e um driver com senha opcional, como o Trino, abre sem pedir senha.
 
-Driver e adapter são coisas separadas porque MySQL e MariaDB falam o mesmo protocolo: são dois drivers com um adapter só. Um banco baseado em arquivo, como o SQLite, ainda precisaria de um formulário sem host e porta.
+Driver e adapter são coisas separadas porque vários bancos falam o mesmo protocolo: MySQL, MariaDB e TiDB usam o adapter do MySQL, e Postgres, CockroachDB e YugabyteDB usam o do Postgres. O que muda entre eles fica num flavor entregue ao adapter: o CockroachDB cancela uma query com `CANCEL QUERIES` em vez de `pg_cancel_backend`, e o TiDB não tem sessão somente leitura. Um banco baseado em arquivo, como o SQLite, ainda precisaria de um formulário sem host e porta.
 
 ### Edição de dados
 

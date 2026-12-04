@@ -32,6 +32,9 @@ const engines: readonly Engine[] = [
   { kind: 'postgres', port: process.env.DATADOCK_TEST_POSTGRES_PORT, user: 'datadock', sql: POSTGRES_SQL },
   { kind: 'mysql', port: process.env.DATADOCK_TEST_MYSQL_PORT, user: 'root', sql: MYSQL_SQL },
   { kind: 'mariadb', port: process.env.DATADOCK_TEST_MARIADB_PORT, user: 'root', sql: MYSQL_SQL },
+  { kind: 'cockroachdb', port: process.env.DATADOCK_TEST_COCKROACHDB_PORT, user: 'datadock', sql: POSTGRES_SQL },
+  { kind: 'yugabytedb', port: process.env.DATADOCK_TEST_YUGABYTEDB_PORT, user: 'datadock', sql: POSTGRES_SQL },
+  { kind: 'tidb', port: process.env.DATADOCK_TEST_TIDB_PORT, user: 'root', sql: MYSQL_SQL },
 ];
 
 describe.each(engines)('charts over real results of $kind', (engine) => {

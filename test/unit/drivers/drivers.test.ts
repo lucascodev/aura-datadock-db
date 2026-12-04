@@ -12,7 +12,7 @@ import { quoteTable } from '../../../src/drivers/catalog/quoteTable';
 
 describe('driver catalog', () => {
   it('lists the supported drivers', () => {
-    expect(listDrivers().map((driver) => driver.id)).toEqual(['postgres', 'mysql', 'mariadb']);
+    expect(listDrivers().map((driver) => driver.id)).toEqual(['postgres', 'mysql', 'mariadb', 'cockroachdb', 'yugabytedb', 'tidb']);
   });
 
   it('has an adapter registered for every driver', () => {
@@ -54,5 +54,34 @@ describe('driver catalog', () => {
   it('detects MariaDB apart from MySQL, with the credentials of its image', () => {
     expect(detectDatabaseKind('mariadb:11')).toBe('mariadb');
     expect(resolveCredentials('mariadb', { MARIADB_ROOT_PASSWORD: 'pw', MARIADB_DATABASE: 'shop' })).toEqual({ user: 'root', password: 'pw', database: 'shop' });
+  });
+
+  it.each([
+    ['cockroachdb/cockroach:v25.4.1', 'cockroachdb'],
+    ['yugabytedb/yugabyte:2025.1.0.0-b1', 'yugabytedb'],
+    ['pingcap/tidb:v8.5.4', 'tidb'],
+  ])('detects %s as %s, apart from the database it speaks like', (image, kind) => {
+    expect(detectDatabaseKind(image)).toBe(kind);
+  });
+
+  it('reads the credentials of a CockroachDB container, root without a password by default', () => {
+    expect(resolveCredentials('cockroachdb', {})).toEqual({ user: 'root', password: undefined, database: 'defaultdb' });
+    expect(resolveCredentials('cockroachdb', { COCKROACH_USER: 'app', COCKROACH_PASSWORD: 'pw', COCKROACH_DATABASE: 'shop' })).toEqual({
+      user: 'app',
+      password: 'pw',
+      database: 'shop',
+    });
+  });
+
+  it('reads the credentials of a YugabyteDB container, with the defaults of yugabyted', () => {
+    expect(resolveCredentials('yugabytedb', {})).toEqual({ user: 'yugabyte', password: 'yugabyte', database: 'yugabyte' });
+    expect(resolveCredentials('yugabytedb', { YSQL_USER: 'app', YSQL_PASSWORD: 'pw', YSQL_DB: 'shop' })).toEqual({ user: 'app', password: 'pw', database: 'shop' });
+  });
+
+  it('opens TiDB and CockroachDB containers without asking for a password', () => {
+    expect(resolveCredentials('tidb', { MYSQL_ROOT_PASSWORD: 'ignored' })).toEqual({ user: 'root' });
+    expect(getDriver('tidb').authentication).toBe('optional');
+    expect(getDriver('cockroachdb').authentication).toBe('optional');
+    expect(getDriver('yugabytedb').authentication).toBe('password');
   });
 });
