@@ -4,6 +4,12 @@
 
 Todas as mudanças relevantes deste projeto são registradas aqui. O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Adicionado
+
+- Drivers de CockroachDB, YugabyteDB e TiDB, com descoberta dos containers Docker deles. O TiDB não tem sessão somente leitura, então as conexões somente leitura dele são protegidas só pela extensão.
+
 ## [0.1.7] - 2026-11-20
 
 ### Adicionado

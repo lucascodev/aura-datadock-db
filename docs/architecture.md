@@ -24,7 +24,8 @@ src/
     schema/           Tables, columns, indexes and keys
   drivers/          Database catalog, pure: no connection happens here
     catalog/          Catalog lookup and identifier quoting
-    postgres/, mysql/, mariadb/   Descriptor and dialect of each database
+    postgres/, mysql/, mariadb/,
+    cockroachdb/, yugabytedb/, tidb/   Descriptor and dialect of each database
     standard/         Statements and capabilities shared by drivers that follow standard SQL
   application/      Rules and use cases, with no external libraries
     ai/               Provider contract and prompt building
@@ -102,7 +103,7 @@ Everything that changes from one database to another lives in `drivers/` and in 
 
 The dialect is split into small rule sets (`LexicalRules`, `LiteralRules`, `StatementRules`, `TypeRules`), so code that only scans SQL depends only on the lexical rules. Paging and column changes come from the dialect, because SQL Server and Oracle do not write `LIMIT`. The descriptor also declares what the driver can do (`capabilities`: change rows, change structure) and whether it needs a password (`authentication`). The table screen and the schema tree menus follow the capabilities, and a driver with an optional password, such as Trino, opens without asking for one.
 
-Driver and adapter are separate things because MySQL and MariaDB speak the same protocol: they are two drivers with a single adapter. A file-based database, such as SQLite, would still need a form without host and port.
+Driver and adapter are separate things because several databases speak the same protocol: MySQL, MariaDB and TiDB share the MySQL adapter, and Postgres, CockroachDB and YugabyteDB share the Postgres one. What changes between them goes in a flavor given to the adapter: CockroachDB cancels a query with `CANCEL QUERIES` instead of `pg_cancel_backend`, and TiDB has no read-only session. A file-based database, such as SQLite, would still need a form without host and port.
 
 ### Data editing
 
