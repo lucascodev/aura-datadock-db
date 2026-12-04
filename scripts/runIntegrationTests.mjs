@@ -2,10 +2,24 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { SEEDERS } from './seedIntegrationEngines.mjs';
 
 const COMPOSE_FILE = 'docker-compose.test.yml';
 const SSH_PORT = '52222';
 const isWindows = process.platform === 'win32';
+const OPTIONAL_ENGINE_PORTS = { cockroachdb: 56257, yugabytedb: 55434, tidb: 54000 };
+
+function readOptionalEngines() {
+  const flag = process.argv.indexOf('--engines');
+  const names = flag === -1 ? [] : (process.argv[flag + 1] ?? '').split(',').filter(Boolean);
+  const unknown = names.filter((name) => !(name in OPTIONAL_ENGINE_PORTS));
+  if (unknown.length > 0) {
+    throw new Error(`Unknown engines: ${unknown.join(', ')}. Choose from ${Object.keys(OPTIONAL_ENGINE_PORTS).join(', ')}`);
+  }
+  return names;
+}
+
+const optionalEngines = readOptionalEngines();
 
 function run(command, args, env = process.env) {
   return spawnSync(command, args, { stdio: 'inherit', env, shell: isWindows }).status ?? 1;
@@ -27,7 +41,8 @@ const knownHostsPath = join(workDir, 'known_hosts');
 runTool('ssh-keygen', ['-t', 'ed25519', '-N', '', '-q', '-f', keyPath]);
 
 const composeEnv = { ...process.env, DATADOCK_TEST_SSH_PUBLIC_KEY: readFileSync(`${keyPath}.pub`, 'utf8').trim() };
-const compose = (...args) => run('docker', ['compose', '-f', COMPOSE_FILE, ...args], composeEnv);
+const profiles = optionalEngines.flatMap((engine) => ['--profile', engine]);
+const compose = (...args) => run('docker', ['compose', '-f', COMPOSE_FILE, ...profiles, ...args], composeEnv);
 const cleanUp = () => {
   if (!process.argv.includes('--keep')) {
     compose('down', '-v');
@@ -47,6 +62,12 @@ try {
     throw new Error('Could not copy the test certificate');
   }
   writeFileSync(knownHostsPath, runTool('ssh-keyscan', ['-p', SSH_PORT, '127.0.0.1']));
+  for (const engine of optionalEngines) {
+    await SEEDERS[engine](OPTIONAL_ENGINE_PORTS[engine]);
+  }
+  const optionalPorts = Object.fromEntries(
+    optionalEngines.map((engine) => [`DATADOCK_TEST_${engine.toUpperCase()}_PORT`, String(OPTIONAL_ENGINE_PORTS[engine])]),
+  );
 
   testStatus = run('npx', ['vitest', 'run', 'test/integration', '--no-file-parallelism'], {
     ...process.env,
@@ -58,6 +79,7 @@ try {
     DATADOCK_TEST_SSH_PORT: SSH_PORT,
     DATADOCK_TEST_SSH_KEY: keyPath,
     DATADOCK_TEST_SSH_KNOWN_HOSTS: knownHostsPath,
+    ...optionalPorts,
   });
 } finally {
   cleanUp();
