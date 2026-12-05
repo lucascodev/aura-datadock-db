@@ -123,7 +123,11 @@ export class DriverPicker {
     const isSelected = driver.id === this.current.id;
     const tile = createElement('button', { className: `driver-tile${isSelected ? ' selected' : ''}`, title: driver.label }, [
       createDriverMonogram(driver),
-      createElement('span', { className: 'driver-tile-name', text: driver.label }),
+      createElement('span', { className: 'driver-tile-text' }, [
+        createElement('span', { className: 'driver-tile-name', text: driver.label }),
+        createElement('span', { className: 'driver-tile-note', text: driver.note() }),
+        createElement('span', { className: 'driver-tile-port', text: l10n.t('port {0}', driver.defaultPort) }),
+      ]),
     ]);
     tile.type = 'button';
     tile.setAttribute('aria-pressed', String(isSelected));

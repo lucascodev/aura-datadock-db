@@ -1,3 +1,4 @@
+import { l10n } from '../../domain/i18n/translation/l10n';
 import type { SqlDriverDescriptor } from '../../domain/driver/model/SqlDriverDescriptor';
 import { mysqlDialect } from '../mysql/mysqlDialect';
 import { fullCapabilities } from '../standard/fullCapabilities';
@@ -8,6 +9,7 @@ export const mariadbDriver: SqlDriverDescriptor = {
   id: 'mariadb',
   label: 'MariaDB',
   monogram: 'Ma',
+  note: () => l10n.t('Compatible with MySQL'),
   category: 'relational',
   defaultPort: 3306,
   connectionSchemes: ['mariadb'],

@@ -521,5 +521,15 @@
   "Estimated by the database without running the query. The bar is the share of the cost each step adds on its own; Raw shows the plan as the database returned it.": "Estimado pelo banco sem executar a query. A barra é a fatia do custo que cada etapa acrescenta sozinha; Bruto mostra o plano como o banco devolveu.",
   "Plan": "Plano",
   "Raw": "Bruto",
-  "Collection": "Coleção"
+  "Collection": "Coleção",
+  "Schemas, views and JSON": "Schemas, views e JSON",
+  "Databases, views and JSON": "Bancos, views e JSON",
+  "Compatible with MySQL": "Compatível com MySQL",
+  "PostgreSQL wire protocol": "Protocolo do PostgreSQL",
+  "MySQL wire protocol": "Protocolo do MySQL",
+  "Named instances and Windows sign-in": "Instâncias nomeadas e login do Windows",
+  "Collections and mongosh queries": "Coleções e queries mongosh",
+  "Writes": "Escrita",
+  "port {0}": "porta {0}",
+  "The password is kept in the keychain of the operating system, never in the settings.": "A senha fica no cofre do sistema operacional, nunca nas configurações."
 }

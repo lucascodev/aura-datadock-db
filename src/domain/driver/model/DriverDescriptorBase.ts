@@ -16,6 +16,8 @@ export interface DriverDescriptorBase {
   readonly label: string;
   /** Two letters shown in place of a logo when choosing the driver. */
   readonly monogram: string;
+  /** One line on what the driver is for, shown under its name when choosing it. */
+  readonly note: () => string;
   readonly category: DriverCategory;
   readonly defaultPort: number;
   readonly connectionSchemes: readonly string[];

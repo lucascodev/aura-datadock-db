@@ -1,3 +1,4 @@
+import { l10n } from '../../domain/i18n/translation/l10n';
 import type { SqlDriverDescriptor } from '../../domain/driver/model/SqlDriverDescriptor';
 import { fullCapabilities } from '../standard/fullCapabilities';
 import { readSqlServerConnectionString } from './readSqlServerConnectionString';
@@ -9,6 +10,7 @@ export const sqlserverDriver: SqlDriverDescriptor = {
   id: 'sqlserver',
   label: 'SQL Server',
   monogram: 'Ss',
+  note: () => l10n.t('Named instances and Windows sign-in'),
   category: 'relational',
   defaultPort: 1433,
   connectionSchemes: ['sqlserver', 'mssql'],

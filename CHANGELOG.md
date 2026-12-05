@@ -18,6 +18,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 ### Changed
 
 - The driver of a connection is chosen in a dialog with search and categories, instead of a dropdown list.
+- The connection form keeps a summary of the connection beside it, with its server and whether it is read-only, encrypted or tunneled, and each driver of the driver dialog says what it is for and its default port.
 - The table screen opens with a header that names the table, its kind, how many rows it has, the database and its version, and whether the connection is read-only, with the Properties, Data and Diagram tabs beside it. The grid shows the full type of each column.
 - **Explain Query** opens the plan of PostgreSQL, YugabyteDB and SQL Server as a tree of steps, each with its estimated rows and the share of the cost it adds, with the costliest step marked; **Raw** shows the plan as the database returned it.
 - Query results name the database type of each column in the grid header, for PostgreSQL, CockroachDB, YugabyteDB, MySQL, MariaDB, TiDB and SQL Server.
