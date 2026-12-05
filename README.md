@@ -20,7 +20,7 @@ Open source VS Code extension that connects to your Postgres, MySQL, MariaDB, Co
 
 ## Features
 
-- **Automatic discovery**: detects Postgres, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB and SQL Server containers (including PostGIS, TimescaleDB, pgvector and Percona) and reads the user, password and database from the container's environment variables.
+- **Automatic discovery**: detects Postgres, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB and SQL Server containers (including PostGIS, TimescaleDB, pgvector, Percona and the Bitnami images) and reads the user, password and database from the container's environment variables.
 - **Saved connections**: local or remote databases, with TLS, SSH tunnel and connection string. Docker is optional.
 - **Every database on the server**: a Postgres connection expands into the databases of the server, so a container that creates several databases shows all of them.
 - **DB Schema section**: schemas, tables, views, columns, indexes and foreign keys of the selected connection, with a filter and menu actions.
@@ -63,7 +63,9 @@ If the container password comes from a secret file (`POSTGRES_PASSWORD_FILE`, fo
 
 ### Adding a connection
 
-The **Add New Connection** form has three tabs. Paste a connection string (`postgres://`, `mysql://`, `mariadb://`, `cockroachdb://`, `yugabytedb://`, `tidb://`, `sqlserver://`) to fill in the fields, and use **Test Connection** before saving. The driver is chosen in a dialog with search and categories.
+The **Add New Connection** form has three tabs. Paste a connection string (`postgres://`, `mysql://`, `mariadb://`, `cockroachdb://`, `yugabytedb://`, `tidb://`, `sqlserver://`, the `jdbc:` forms or a SQL Server `Server=...;Database=...` string) to fill in the fields, and use **Test Connection** before saving. The driver is chosen in a dialog with search and categories.
+
+For SQL Server, a host written as `server\INSTANCE` reaches a named instance through the SQL Browser, so the port is not used, and a user written as `DOMAIN\user` signs in with Windows (NTLM). Neither works through an SSH tunnel.
 
 | Tab | What it configures |
 | --- | --- |

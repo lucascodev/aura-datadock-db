@@ -306,6 +306,18 @@ describe.each(engines)('$kind adapter', (engine) => {
       });
     });
 
+    describe('explain', () => {
+      it('returns a plan, without running the statement', async () => {
+        const plan = await adapter.explain('SELECT * FROM customers WHERE id = 1', 100);
+        expect(plan.columns.length).toBeGreaterThan(0);
+        expect(plan.rows.length).toBeGreaterThan(0);
+
+        const before = integerCells((await adapter.runQuery('SELECT COUNT(*) FROM audit_log', 1)).rows);
+        await adapter.explain('DELETE FROM audit_log', 100);
+        expect(integerCells((await adapter.runQuery('SELECT COUNT(*) FROM audit_log', 1)).rows)).toEqual(before);
+      });
+    });
+
     describe('cancelRunningQuery', () => {
       it('stops a slow query', async () => {
         const startedAt = Date.now();

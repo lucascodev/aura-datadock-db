@@ -18,6 +18,7 @@ import { toMysqlSchema } from './toMysqlSchema';
 import { toMysqlSsl } from './toMysqlSsl';
 import { l10n } from '../../../../domain/i18n/translation/l10n';
 import { CONNECT_TIMEOUT_MS } from '../../constants/connectTimeout';
+import { buildExplain } from '../../../../application/query/analysis/statements/buildExplain';
 import type { MysqlFlavor } from '../model/MysqlFlavor';
 
 const SYSTEM_DATABASES = new Set(['information_schema', 'mysql', 'performance_schema', 'sys']);
@@ -126,6 +127,10 @@ export class MysqlAdapter implements DatabaseAdapter {
     } finally {
       this.runningQueries--;
     }
+  }
+
+  explain(statement: string, maxRows: number): Promise<QueryResult> {
+    return this.runQuery(buildExplain(statement, this.kind), maxRows);
   }
 
   async queryPage(statement: ParameterizedStatement): Promise<QueryResult> {

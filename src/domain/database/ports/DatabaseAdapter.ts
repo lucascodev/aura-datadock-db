@@ -13,6 +13,8 @@ export interface DatabaseAdapter {
   listTables(namespace: string): Promise<TableRef[]>;
   readSchema(namespace: string): Promise<NamespaceSchema>;
   runQuery(sql: string, maxRows: number): Promise<QueryResult>;
+  /** Shows how the database would run the statement, without running it. */
+  explain(statement: string, maxRows: number): Promise<QueryResult>;
   queryPage(statement: ParameterizedStatement): Promise<QueryResult>;
   applyStatements(statements: readonly ParameterizedStatement[]): Promise<number>;
   cancelRunningQuery(): Promise<void>;

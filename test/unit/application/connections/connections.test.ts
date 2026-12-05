@@ -152,7 +152,48 @@ describe('parseConnectionString', () => {
     expect(parseConnectionString('postgres://u@h/d')?.tlsMode).toBeUndefined();
   });
 
-  it.each(['not a url', 'http://example.com', 'sqlite://file', ''])('rejects %s', (text) => {
+  it.each([
+    ['jdbc:postgresql://db.example.com:5433/shop?user=app&password=pw&sslmode=verify-full', { kind: 'postgres', host: 'db.example.com', port: '5433', user: 'app', password: 'pw', database: 'shop', tlsMode: 'verified' }],
+    ['jdbc:mysql://db.example.com/shop?user=app', { kind: 'mysql', port: '3306', user: 'app', database: 'shop' }],
+  ])('reads the JDBC form %s', (text, expected) => {
+    expect(parseConnectionString(text)).toMatchObject(expected);
+  });
+
+  it('reads an ADO.NET string from SQL Server, with the port after a comma and quoted values', () => {
+    const text = 'Server=tcp:sql.example.com,14330;Initial Catalog=shop;User ID=app;Password={p;w=d};Encrypt=True;TrustServerCertificate=False;';
+    expect(parseConnectionString(text)).toEqual({
+      kind: 'sqlserver',
+      host: 'sql.example.com',
+      port: '14330',
+      user: 'app',
+      password: 'p;w=d',
+      database: 'shop',
+      tlsMode: 'verified',
+    });
+  });
+
+  it.each([
+    ['Data Source=localhost;Database=shop;UID=sa;PWD=x;Encrypt=false', { host: 'localhost', port: '1433', tlsMode: 'off' }],
+    ['Server=db;Database=shop;Encrypt=yes;TrustServerCertificate=yes', { host: 'db', tlsMode: 'required' }],
+    ['Server=db\SQLEXPRESS;Database=shop', { host: 'db\SQLEXPRESS', tlsMode: undefined }],
+  ])('reads %s', (text, expected) => {
+    expect(parseConnectionString(text)).toMatchObject({ kind: 'sqlserver', ...expected });
+  });
+
+  it('reads the JDBC form of SQL Server, and leaves its plain URL to the URL reader', () => {
+    expect(parseConnectionString('jdbc:sqlserver://sql.example.com:1433;databaseName=shop;user=app;password=pw;encrypt=true;trustServerCertificate=true')).toEqual({
+      kind: 'sqlserver',
+      host: 'sql.example.com',
+      port: '1433',
+      user: 'app',
+      password: 'pw',
+      database: 'shop',
+      tlsMode: 'required',
+    });
+    expect(parseConnectionString('sqlserver://app:pw@sql.example.com/shop')).toMatchObject({ kind: 'sqlserver', host: 'sql.example.com', user: 'app', password: 'pw', database: 'shop' });
+  });
+
+  it.each(['not a url', 'http://example.com', 'sqlite://file', '', 'host=localhost port=5432 dbname=shop'])('rejects %s', (text) => {
     expect(parseConnectionString(text)).toBeUndefined();
   });
 });

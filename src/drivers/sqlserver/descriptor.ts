@@ -1,5 +1,6 @@
 import type { DriverDescriptor } from '../../domain/driver/model/DriverDescriptor';
 import { fullCapabilities } from '../standard/fullCapabilities';
+import { readSqlServerConnectionString } from './readSqlServerConnectionString';
 import { resolveSqlServerCredentials } from './resolveSqlServerCredentials';
 import { sqlserverDialect } from './sqlserverDialect';
 
@@ -20,4 +21,5 @@ export const sqlserverDriver: DriverDescriptor = {
     imagePatterns: [/(^|\/)mssql\/server/i, /(^|\/)azure-sql-edge/i],
     resolveCredentials: resolveSqlServerCredentials,
   },
+  readConnectionString: readSqlServerConnectionString,
 };

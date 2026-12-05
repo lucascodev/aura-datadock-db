@@ -9,12 +9,18 @@ All notable changes to this project are recorded here. The format follows [Keep 
 ### Added
 
 - CockroachDB, YugabyteDB and TiDB drivers, with discovery of their Docker containers. TiDB has no read-only session, so its read-only connections are protected by the extension alone.
-- SQL Server driver, with discovery of `mcr.microsoft.com/mssql/server` and Azure SQL Edge containers. Scripts split on `GO` lines and bracketed names are understood. SQL Server has no read-only session, and T-SQL has no `EXPLAIN`, so **Explain Query** is not available there.
+- SQL Server driver, with discovery of `mcr.microsoft.com/mssql/server` and Azure SQL Edge containers. Scripts split on `GO` lines and bracketed names are understood. SQL Server has no read-only session, and since T-SQL has no `EXPLAIN`, **Explain Query** shows the estimated plan from `SHOWPLAN_ALL`, without running the statement.
+- The connection string field also reads `jdbc:` strings, with the user and password given as parameters, and the ADO.NET (`Server=...;Database=...`) and JDBC forms of SQL Server.
+- SQL Server named instances (`server\INSTANCE`) and Windows sign-in (`DOMAIN\user`).
 - Client certificates (mutual TLS) for Postgres, CockroachDB, YugabyteDB, MySQL, MariaDB and TiDB, on the Security tab.
 
 ### Changed
 
 - The driver of a connection is chosen in a dialog with search and categories, instead of a dropdown list.
+
+### Fixed
+
+- Postgres, MySQL and MariaDB containers from the Bitnami images asked for a password: their `POSTGRESQL_*`, `*_ROOT_USER` and `ALLOW_EMPTY_PASSWORD` variables are now read.
 
 ## [0.1.7] - 2026-11-20
 
