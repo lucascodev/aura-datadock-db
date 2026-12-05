@@ -8,6 +8,7 @@ import type { ConnectionFormHostMessage } from '../../../contracts/ConnectionFor
 import { createElement } from '../../shared/dom/createElement';
 import type { Tabs } from '../../shared/dom/Tabs';
 import { FormFields } from '../fields/FormFields';
+import { getTextFields } from '../fields/getTextFields';
 import type { ConnectionFormControls } from '../model/ConnectionFormControls';
 import type { ConnectionHost } from '../model/ConnectionHost';
 import type { FormTabId } from '../model/FormTabId';
@@ -64,7 +65,7 @@ export class ConnectionFormController {
     const { connectionString, driverPicker, usesSshCheckbox, tlsSelect, readOnlyCheckbox } = this.controls;
     connectionString.addEventListener('change', () => this.fillFromConnectionString());
     driverPicker.onChange(() => {
-      this.suggestDefaultPort();
+      this.suggestDefaults();
       this.updateVisibility();
     });
     this.fields.listenToInput('host', () => this.applySuggestedProtection());
@@ -83,11 +84,16 @@ export class ConnectionFormController {
     }
   }
 
-  private suggestDefaultPort(): void {
+  // A port or host left as some driver's default follows the driver chosen; one typed by the user stays.
+  private suggestDefaults(): void {
+    const driver = getDriver(this.controls.driverPicker.value);
     const port = this.fields.readText('port');
-    const isDefaultPort = !port || listDrivers().some((driver) => driver.defaultPort === Number(port));
-    if (isDefaultPort) {
-      this.fields.setText('port', String(getDriver(this.controls.driverPicker.value).defaultPort));
+    if (!port || listDrivers().some((candidate) => candidate.defaultPort === Number(port))) {
+      this.fields.setText('port', String(driver.defaultPort));
+    }
+    const host = this.fields.readText('host');
+    if (!host || listDrivers().some((candidate) => candidate.defaultHost === host)) {
+      this.fields.setText('host', driver.defaultHost ?? '');
     }
   }
 
@@ -102,14 +108,14 @@ export class ConnectionFormController {
 
   private applyInit(message: Extract<ConnectionFormHostMessage, { type: 'init' }>): void {
     const { isEditing } = message;
-    const { heading, passwordInput, driverPicker } = this.controls;
+    const { heading, passwordInput } = this.controls;
     heading.textContent = isEditing ? l10n.t('Edit Connection') : l10n.t('Add New Connection');
     passwordInput.placeholder = isEditing && message.hasPassword ? l10n.t('Leave empty to keep the current password') : '';
     this.hasChosenProtection = isEditing;
     if (message.input) {
       fillForm(this.controls, this.fields, message.input);
     } else {
-      this.fields.setText('port', String(getDriver(driverPicker.value).defaultPort));
+      this.suggestDefaults();
       this.applySuggestedProtection();
     }
     this.updateVisibility();
@@ -154,6 +160,7 @@ export class ConnectionFormController {
   private updateVisibility(): void {
     const { caFileRow, clientCertificateRow, sshSection, tlsSelect, usesSshCheckbox, protectionSummary, driverPicker } = this.controls;
     this.showConnectionKind(isFileDatabase(driverPicker.value));
+    this.showSignIn();
     caFileRow.hidden = tlsSelect.value !== 'verified';
     clientCertificateRow.hidden = tlsSelect.value === 'off' || !getDriver(driverPicker.value).capabilities.clientCertificates;
     sshSection.hidden = !usesSshCheckbox.checked;
@@ -173,6 +180,16 @@ export class ConnectionFormController {
       usesSshCheckbox.checked = false;
       tlsSelect.value = 'off';
     }
+  }
+
+  // A driver that signs in with a file of credentials asks for it in place of a user and password.
+  private showSignIn(): void {
+    const driver = getDriver(this.controls.driverPicker.value);
+    const usesCredentialsFile = driver.authentication === 'credentialsFile';
+    this.controls.signInRow.hidden = usesCredentialsFile;
+    this.controls.credentialsFileRow.hidden = !usesCredentialsFile;
+    const database = getTextFields().database;
+    this.fields.describeField('database', driver.databaseField?.label() ?? database.label, driver.databaseField?.hint() ?? database.hint);
   }
 
   private submit(type: 'save' | 'test'): void {

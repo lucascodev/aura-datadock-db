@@ -348,3 +348,11 @@ services:
       interval: 2s
       timeout: 5s
       retries: 30
+
+  bigquery:
+    image: ghcr.io/goccy/bigquery-emulator:0.8.1
+    profiles: [bigquery]
+    # The emulator of goccy; it checks no credentials. The test creates its dataset through the API.
+    command: --project=datadock-test
+    ports:
+      - "127.0.0.1:59050:9050"

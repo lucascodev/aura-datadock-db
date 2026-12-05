@@ -10,6 +10,10 @@ export interface ConnectionFormControls {
   readonly readOnlyCheckbox: HTMLInputElement;
   readonly usesSshCheckbox: HTMLInputElement;
   readonly caFileRow: HTMLElement;
+  /** User and password, for drivers that sign in with them. */
+  readonly signInRow: HTMLElement;
+  /** The file of credentials, for drivers that sign in with one. */
+  readonly credentialsFileRow: HTMLElement;
   readonly clientCertificateRow: HTMLElement;
   readonly sshSection: HTMLElement;
   /** Host, port, user, password and database name, for databases reached over the network. */

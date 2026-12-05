@@ -1,4 +1,5 @@
 import type { SqlServerColumnValue } from '../model/SqlServerColumn';
+import { MS_PER_SECOND } from '../../constants/msPerSecond';
 
 const DATE_TYPES = new Set(['Date']);
 const TIME_TYPES = new Set(['Time']);
@@ -8,7 +9,6 @@ const OFFSET_TYPE = 'DateTimeOffset';
 const UTC_OFFSET = '+00:00';
 const DATETIME_SCALE = 3;
 const SMALLDATETIME_SCALE = 0;
-const MS_PER_SECOND = 1000;
 
 // tedious reads DATETIME2, TIME and DATETIMEOFFSET past the millisecond into this extra property.
 type PreciseDate = Date & { readonly nanosecondsDelta?: number };

@@ -14,6 +14,8 @@ export interface SavedConnection {
   readonly caFile?: string;
   readonly certFile?: string;
   readonly keyFile?: string;
+  /** The file of credentials of a driver that signs in with one, such as the service account key of BigQuery. */
+  readonly credentialsFile?: string;
   readonly isReadOnly: boolean;
   readonly ssh?: SshSettings;
 }

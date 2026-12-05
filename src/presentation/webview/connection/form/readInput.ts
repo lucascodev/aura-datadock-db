@@ -16,6 +16,7 @@ export function readInput(controls: ConnectionFormControls, fields: FormFields):
     caFile: fields.readText('caFile'),
     certFile: fields.readText('certFile'),
     keyFile: fields.readText('keyFile'),
+    credentialsFile: fields.readText('credentialsFile'),
     isReadOnly: controls.readOnlyCheckbox.checked,
     usesSsh: controls.usesSshCheckbox.checked,
     sshHost: fields.readText('sshHost'),

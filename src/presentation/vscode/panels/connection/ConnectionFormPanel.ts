@@ -150,7 +150,7 @@ export class ConnectionFormPanel {
   }
 
   private async chooseFile(field: ConnectionFileField): Promise<void> {
-    const filters = field === 'databaseFile' ? { [l10n.t('Database files')]: listDatabaseFileExtensions(), [l10n.t('All files')]: ['*'] } : undefined;
+    const filters = toFileFilters(field);
     const [uri] = (await vscode.window.showOpenDialog({ canSelectMany: false, openLabel: l10n.t('Choose file'), filters })) ?? [];
     if (uri) {
       this.post({ type: 'fileChosen', field, path: uri.fsPath });
@@ -170,6 +170,7 @@ function toInput(connection: SavedConnection): ConnectionInput {
     caFile: connection.caFile ?? '',
     certFile: connection.certFile ?? '',
     keyFile: connection.keyFile ?? '',
+    credentialsFile: connection.credentialsFile ?? '',
     isReadOnly: connection.isReadOnly,
     usesSsh: connection.ssh !== undefined,
     sshHost: connection.ssh?.host ?? '',
@@ -178,4 +179,12 @@ function toInput(connection: SavedConnection): ConnectionInput {
     sshIdentityFile: connection.ssh?.identityFile ?? '',
     sshJumpHost: connection.ssh?.jumpHost ?? '',
   };
+}
+
+// Database files and credentials files are offered by their extension, with every file still selectable.
+function toFileFilters(field: ConnectionFileField): Record<string, string[]> | undefined {
+  if (field === 'databaseFile') {
+    return { [l10n.t('Database files')]: listDatabaseFileExtensions(), [l10n.t('All files')]: ['*'] };
+  }
+  return field === 'credentialsFile' ? { [l10n.t('Credentials files')]: ['json'], [l10n.t('All files')]: ['*'] } : undefined;
 }

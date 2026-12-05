@@ -20,6 +20,7 @@ export function getTextFields(): Readonly<Record<TextFieldName, TextFieldDefinit
     caFile: { label: l10n.t('CA file'), hint: l10n.t('Optional. Needed when the certificate is not signed by a public authority, as in Amazon RDS.'), file: 'caFile' },
     certFile: { label: l10n.t('Client certificate'), hint: l10n.t('Optional. Only for servers that ask the client for a certificate.'), file: 'certFile' },
     keyFile: { label: l10n.t('Client key'), hint: l10n.t('The private key of the client certificate, without a passphrase.'), file: 'keyFile' },
+    credentialsFile: { label: l10n.t('Credentials file'), hint: l10n.t('Optional. A service account key in JSON. When empty, the default credentials of this machine are used, as gcloud auth application-default login creates them.'), file: 'credentialsFile' },
     sshHost: { label: l10n.t('SSH host'), placeholder: 'bastion.example.com', hint: l10n.t('A host name, or an alias from your SSH config.') },
     sshPort: { label: l10n.t('SSH port'), placeholder: '22' },
     sshUser: { label: l10n.t('SSH user'), hint: l10n.t('Optional. Your SSH config is used when empty.') },

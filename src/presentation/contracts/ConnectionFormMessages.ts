@@ -1,7 +1,7 @@
 import type { ConnectionInput } from '../../application/connections/model/ConnectionInput';
 import type { ConnectionFieldErrors } from '../../application/connections/model/ConnectionValidation';
 
-export type ConnectionFileField = 'caFile' | 'certFile' | 'keyFile' | 'sshIdentityFile' | 'databaseFile';
+export type ConnectionFileField = 'caFile' | 'certFile' | 'keyFile' | 'sshIdentityFile' | 'databaseFile' | 'credentialsFile';
 
 export type ConnectionFormHostMessage =
   | { readonly type: 'init'; readonly isEditing: boolean; readonly input?: ConnectionInput; readonly hasPassword: boolean }

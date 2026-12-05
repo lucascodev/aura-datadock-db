@@ -49,6 +49,7 @@
     "opensearch",
     "redis",
     "valkey",
+    "bigquery",
     "sql",
     "mcp",
     "ai",

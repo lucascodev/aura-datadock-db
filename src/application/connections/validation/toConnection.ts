@@ -1,6 +1,7 @@
 import type { SavedConnection } from '../../../domain/connection/model/SavedConnection';
 import type { SshSettings } from '../../../domain/connection/model/SshSettings';
 import type { ConnectionInput } from '../model/ConnectionInput';
+import { getDriver } from '../../../drivers/catalog/getDriver';
 import { isFileDatabase } from '../../../drivers/connection/isFileDatabase';
 
 function optional(value: string): string | undefined {
@@ -37,6 +38,7 @@ export function toConnection(input: ConnectionInput): Omit<SavedConnection, 'id'
     caFile: input.tlsMode === 'verified' ? optional(input.caFile) : undefined,
     certFile: input.tlsMode === 'off' ? undefined : optional(input.certFile),
     keyFile: input.tlsMode === 'off' ? undefined : optional(input.keyFile),
+    credentialsFile: getDriver(input.kind).authentication === 'credentialsFile' ? optional(input.credentialsFile) : undefined,
     isReadOnly: input.isReadOnly,
     ssh: input.usesSsh ? toSsh(input) : undefined,
   };
