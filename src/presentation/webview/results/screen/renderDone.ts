@@ -1,16 +1,17 @@
 import type { ResultsViewState } from '../../../contracts/ResultsMessages';
-import { l10n } from '../../../../domain/i18n/translation/l10n';
 import { createElement } from '../../shared/dom/createElement';
 import type { ResultsContext } from '../model/ResultsContext';
+import { renderEmptyState } from './renderEmptyState';
 import { renderResult } from './renderResult';
-import { renderTabs } from './renderTabs';
+import { renderStatementRail } from './renderStatementRail';
 
 export function renderDone(context: ResultsContext, done: Extract<ResultsViewState, { phase: 'done' }>): void {
   if (done.results.length === 0) {
-    context.app.replaceChildren(createElement('div', { className: 'empty', text: l10n.t('The query was canceled before it started.') }));
+    context.app.replaceChildren(renderEmptyState());
     return;
   }
-  const tabs = done.results.length > 1 ? [renderTabs(context, done.results)] : [];
+  const rail = done.results.length > 1 ? [renderStatementRail(context, done.results)] : [];
   const result = done.results[context.session.resultIndex];
-  context.app.replaceChildren(...tabs, createElement('pre', { className: 'sql', text: result.sql }), ...renderResult(context, result, done.exportFormats));
+  const pane = createElement('div', { className: 'result-pane' }, renderResult(context, result, done));
+  context.app.replaceChildren(createElement('div', { className: 'results-layout' }, [...rail, pane]));
 }

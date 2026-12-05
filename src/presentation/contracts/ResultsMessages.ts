@@ -1,4 +1,5 @@
 import type { RowExportFormatId } from '../../application/export/model/RowExportFormat';
+import type { QueryRisk } from '../../application/query/model/QueryClassification';
 
 export interface ResultColumnView {
   readonly name: string;
@@ -13,9 +14,10 @@ export type ResultSetView =
       readonly rows: readonly (readonly (string | null)[])[];
       readonly isTruncated: boolean;
       readonly durationMs: number;
+      readonly risk?: QueryRisk;
     }
-  | { readonly status: 'command'; readonly sql: string; readonly affectedRows: number; readonly durationMs: number }
-  | { readonly status: 'error'; readonly sql: string; readonly message: string };
+  | { readonly status: 'command'; readonly sql: string; readonly affectedRows: number; readonly durationMs: number; readonly risk?: QueryRisk }
+  | { readonly status: 'error'; readonly sql: string; readonly message: string; readonly durationMs: number; readonly position?: number; readonly hint?: string };
 
 export interface ExportFormatView {
   readonly id: RowExportFormatId;
@@ -23,10 +25,10 @@ export interface ExportFormatView {
 }
 
 export type ResultsViewState =
-  | { readonly phase: 'running'; readonly connectionName: string; readonly sql: string }
-  | { readonly phase: 'done'; readonly connectionName: string; readonly opensAsChart?: boolean; readonly results: readonly ResultSetView[]; readonly exportFormats: readonly ExportFormatView[] };
+  | { readonly phase: 'running'; readonly connectionName: string; readonly sql: string; readonly startedAt: number; readonly isRemote: boolean; readonly viaSsh: boolean }
+  | { readonly phase: 'done'; readonly connectionName: string; readonly executedAt: number; readonly opensAsChart?: boolean; readonly results: readonly ResultSetView[]; readonly exportFormats: readonly ExportFormatView[] };
 
-export type ResultsHostMessage = { readonly type: 'state'; readonly state: ResultsViewState };
+export type ResultsHostMessage = { readonly type: 'state'; readonly state: ResultsViewState } | { readonly type: 'notice'; readonly text: string };
 
 export type ResultsWebviewMessage =
   | { readonly type: 'ready' }

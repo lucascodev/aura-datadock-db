@@ -5,6 +5,7 @@ import { listRowExportFormats } from '../../../../application/export/formats/lis
 import type { RowExportFormatId } from '../../../../application/export/model/RowExportFormat';
 import type { StatementOutcome } from '../../../../application/query/model/StatementOutcome';
 import type { DriverId } from '../../../../domain/driver/model/DriverId';
+import type { ConnectionTarget } from '../../../../domain/connection/model/ConnectionTarget';
 import { renderWebviewHtml } from '../shared/renderWebviewHtml';
 import { webviewResourceRoots } from '../shared/webviewResourceRoots';
 import { saveImageFile } from '../shared/saveImageFile';
@@ -16,6 +17,7 @@ import { l10n } from '../../../../domain/i18n/translation/l10n';
 const VIEW_TYPE = 'auraDataDockDb.results';
 const CANCEL_COMMAND = 'auraDataDockDb.cancelQuery';
 const CHART_FILE_NAME = 'query-chart';
+const NOTICE_DURATION_MS = 3000;
 
 export class ResultsPanel {
   private panel?: vscode.WebviewPanel;
@@ -25,10 +27,10 @@ export class ResultsPanel {
 
   constructor(private readonly extensionUri: vscode.Uri) {}
 
-  showRunning(connectionName: string, sql: string): void {
+  showRunning(target: Pick<ConnectionTarget, 'name' | 'isRemote' | 'ssh'>, sql: string): void {
     this.outcomes = [];
-    this.publish({ phase: 'running', connectionName, sql });
-    this.reveal(l10n.t('Running · {0}', connectionName));
+    this.publish({ phase: 'running', connectionName: target.name, sql, startedAt: Date.now(), isRemote: target.isRemote, viaSsh: target.ssh !== undefined });
+    this.reveal(l10n.t('Running · {0}', target.name));
   }
 
   showOutcomes(connectionName: string, kind: DriverId, outcomes: readonly StatementOutcome[], opensAsChart = false): void {
@@ -37,8 +39,9 @@ export class ResultsPanel {
     this.publish({
       phase: 'done',
       connectionName,
+      executedAt: Date.now(),
       opensAsChart,
-      results: outcomes.map(toResultSetView),
+      results: outcomes.map((outcome) => toResultSetView(outcome, kind)),
       exportFormats: listRowExportFormats(kind).map(({ id, label }) => ({ id, label: label() })),
     });
     this.reveal(l10n.t('Results · {0}', connectionName));
@@ -116,7 +119,7 @@ export class ResultsPanel {
     const content = encodeRows(format.createEncoder({ kind: this.kind }), outcome.result);
     if (destination === 'clipboard') {
       await vscode.env.clipboard.writeText(content);
-      vscode.window.setStatusBarMessage(l10n.t('Copied {0} row(s) as {1}', outcome.result.rows.length, format.label()), 3000);
+      this.notify(l10n.t('Copied {0} row(s) as {1}', outcome.result.rows.length, format.label()));
       return;
     }
 
@@ -126,8 +129,15 @@ export class ResultsPanel {
     });
     if (uri) {
       await vscode.workspace.fs.writeFile(uri, Buffer.from(content, 'utf8'));
-      vscode.window.setStatusBarMessage(l10n.t('Saved {0} row(s) to {1}', outcome.result.rows.length, uri.fsPath), 3000);
+      this.notify(l10n.t('Saved {0} row(s) to {1}', outcome.result.rows.length, uri.fsPath));
     }
+  }
+
+  // The panel shows the outcome next to the rows; the status bar keeps it for when the panel is out of sight.
+  private notify(text: string): void {
+    vscode.window.setStatusBarMessage(text, NOTICE_DURATION_MS);
+    const message: ResultsHostMessage = { type: 'notice', text };
+    void this.panel?.webview.postMessage(message);
   }
 }
 

@@ -497,5 +497,20 @@
   "Run": "Executar",
   "Edit": "Editar",
   "Save ({0})": "Salvar ({0})",
-  "Duplicate": "Duplicar"
+  "Duplicate": "Duplicar",
+  "Double-click a cell to open its value in an editor": "Clique duas vezes numa célula para abrir o valor num editor",
+  "Ctrl+Enter runs the statement under the cursor and Ctrl+Shift+Enter runs every statement in the file. Each one gets its own result.": "Ctrl+Enter executa o comando sob o cursor e Ctrl+Shift+Enter executa todos os comandos do arquivo. Cada um tem o seu resultado.",
+  "LINE {0}:": "LINHA {0}:",
+  "Statement {0} of {1}": "Comando {0} de {1}",
+  "Copy error": "Copiar erro",
+  "read": "leitura",
+  "write": "escrita",
+  "destructive": "destrutivo",
+  "Failed": "Falhou",
+  "{0} row(s) affected": "{0} linha(s) afetada(s)",
+  "{0} ms": "{0} ms",
+  "Cancel stops the query on the server.": "Cancelar interrompe a query no servidor.",
+  "Failed · {0} ms": "Falhou · {0} ms",
+  "This run · {0} statements": "Esta execução · {0} comandos",
+  "Statements of this run": "Comandos desta execução"
 }

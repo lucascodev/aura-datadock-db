@@ -26,7 +26,8 @@ describe('runStatements', () => {
     const outcomes = await runStatements({ runQuery }, ['SELECT 1', 'BAD', 'SELECT 3'], { maxRows: 10 });
 
     expect(runQuery).toHaveBeenCalledTimes(2);
-    expect(outcomes[1]).toEqual({ status: 'failure', sql: 'BAD', message: 'boom' });
+    expect(outcomes[1]).toMatchObject({ status: 'failure', sql: 'BAD', message: 'boom' });
+    expect(outcomes[1]).toHaveProperty('durationMs');
     expect(outcomes).toHaveLength(2);
   });
 
@@ -47,7 +48,7 @@ describe('summarizeOutcomes', () => {
   it('sums durations and reports the failure', () => {
     const entry = summarizeOutcomes('SELECT 1; BAD', { key: 'docker:db', name: 'db', kind: 'postgres' }, 100, [
       { status: 'success', sql: 'SELECT 1', result: emptyResult },
-      { status: 'failure', sql: 'BAD', message: 'boom' },
+      { status: 'failure', sql: 'BAD', message: 'boom', durationMs: 2 },
     ]);
     expect(entry).toMatchObject({ connectionKey: 'docker:db', connectionName: 'db', kind: 'postgres', executedAt: 100, durationMs: 5, rowCount: 1, errorMessage: 'boom' });
   });

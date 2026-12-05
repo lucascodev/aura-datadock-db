@@ -1,15 +1,15 @@
-import type { ExportFormatView, ResultSetView } from '../../../contracts/ResultsMessages';
-import { l10n } from '../../../../domain/i18n/translation/l10n';
-import { createElement } from '../../shared/dom/createElement';
+import type { ResultSetView, ResultsViewState } from '../../../contracts/ResultsMessages';
 import type { ResultsContext } from '../model/ResultsContext';
 import { renderRows } from '../rows/renderRows';
+import { renderErrorView } from './renderErrorView';
+import { renderResultHeader } from './renderResultHeader';
 
-export function renderResult(context: ResultsContext, result: ResultSetView, exportFormats: readonly ExportFormatView[]): HTMLElement[] {
+export function renderResult(context: ResultsContext, result: ResultSetView, done: Extract<ResultsViewState, { phase: 'done' }>): HTMLElement[] {
   if (result.status === 'error') {
-    return [createElement('div', { className: 'error', text: result.message })];
+    return [renderResultHeader(result), renderErrorView(context, result, done.results.length)];
   }
   if (result.status === 'command') {
-    return [createElement('div', { className: 'summary', text: l10n.t('{0} row(s) affected · {1} ms', result.affectedRows, result.durationMs) })];
+    return [renderResultHeader(result)];
   }
-  return renderRows(context, result, exportFormats);
+  return renderRows(context, result, done);
 }

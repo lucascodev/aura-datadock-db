@@ -18,6 +18,7 @@ Todas as mudanças relevantes deste projeto são registradas aqui. O formato seg
 ### Alterado
 
 - O driver de uma conexão é escolhido num diálogo com busca e categorias, em vez de uma lista suspensa.
+- O painel de resultados lista os comandos de uma execução com o desfecho de cada um, mostra o tempo e o tipo de cada comando acima das linhas, aponta a linha e a posição de um erro, conta o tempo de uma query em execução e desenha o gráfico ao lado das configurações.
 - As telas compartilham um mesmo conjunto de estilos que segue as cores do tema do VS Code, e os botões da tela de tabela mostram ícones no lugar de símbolos.
 
 ### Corrigido
