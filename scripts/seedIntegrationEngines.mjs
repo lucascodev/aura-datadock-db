@@ -1,10 +1,14 @@
 import { readFileSync } from 'node:fs';
 import mysql from 'mysql2/promise';
 import pg from 'pg';
+import { Connection, Request } from 'tedious';
 
-// These images have no docker-entrypoint-initdb.d, so the seed of the engine they speak like is applied here.
+// These images have no docker-entrypoint-initdb.d, so their seed is applied here.
 const POSTGRES_SEED = 'docs/seed/postgres.sql';
 const MYSQL_SEED = 'docs/seed/mysql.sql';
+const SQLSERVER_SEED = 'docs/seed/sqlserver.sql';
+// Must match MSSQL_SA_PASSWORD in docker-compose.test.yml.
+const SQLSERVER_ADMIN_PASSWORD = 'Datadock!2026';
 const TEST_USER = 'datadock';
 const TEST_PASSWORD = 'datadock';
 const READY_ATTEMPTS = 90;
@@ -71,4 +75,42 @@ async function seedTidb(port) {
   }
 }
 
-export const SEEDERS = { cockroachdb: seedCockroach, yugabytedb: seedYugabyte, tidb: seedTidb };
+function openSqlServer(port, database) {
+  return new Promise((resolve, reject) => {
+    const connection = new Connection({
+      server: '127.0.0.1',
+      authentication: { type: 'default', options: { userName: 'sa', password: SQLSERVER_ADMIN_PASSWORD } },
+      options: { port, database, encrypt: false, trustServerCertificate: true },
+    });
+    connection.connect((error) => (error ? reject(error) : resolve(connection)));
+  });
+}
+
+function runOnSqlServer(connection, statement) {
+  return new Promise((resolve, reject) => {
+    connection.execSqlBatch(new Request(statement, (error) => (error ? reject(error) : resolve())));
+  });
+}
+
+async function seedSqlServerDatabase(port, database, statements) {
+  const connection = await retryUntilReady(() => openSqlServer(port, database));
+  try {
+    for (const statement of statements) {
+      await runOnSqlServer(connection, statement);
+    }
+  } finally {
+    connection.close();
+  }
+}
+
+async function seedSqlServer(port) {
+  await seedSqlServerDatabase(port, 'master', [
+    'CREATE DATABASE shop',
+    // The tests share one password across engines, which is too simple for the default password policy.
+    `CREATE LOGIN ${TEST_USER} WITH PASSWORD = '${TEST_PASSWORD}', CHECK_POLICY = OFF`,
+    `ALTER SERVER ROLE sysadmin ADD MEMBER ${TEST_USER}`,
+  ]);
+  await seedSqlServerDatabase(port, 'shop', seedStatements(SQLSERVER_SEED));
+}
+
+export const SEEDERS = { cockroachdb: seedCockroach, yugabytedb: seedYugabyte, tidb: seedTidb, sqlserver: seedSqlServer };

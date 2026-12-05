@@ -28,6 +28,13 @@ const MYSQL_SQL = `
   UNION ALL
   SELECT DATE '2026-11-04', TIMESTAMP '2026-11-04 10:30:00', TIMESTAMP '2026-11-04 10:30:00', 8.25, 5, 8, NULL`;
 
+const SQLSERVER_SQL = `
+  SELECT CAST('2026-11-03' AS DATE) AS day, CAST('2026-11-03 10:30:00' AS DATETIME2(0)) AS at_local,
+         CAST('2026-11-03 10:30:00 +00:00' AS DATETIMEOFFSET(0)) AS at_zone, CAST(12.50 AS DECIMAL(10,2)) AS amount,
+         CAST(9007199254740993 AS BIGINT) AS big, 7 AS small, 'paid' AS status
+  UNION ALL
+  SELECT CAST('2026-11-04' AS DATE), CAST('2026-11-04 10:30:00' AS DATETIME2(0)), CAST('2026-11-04 10:30:00 +00:00' AS DATETIMEOFFSET(0)), 8.25, 5, 8, NULL`;
+
 const engines: readonly Engine[] = [
   { kind: 'postgres', port: process.env.DATADOCK_TEST_POSTGRES_PORT, user: 'datadock', sql: POSTGRES_SQL },
   { kind: 'mysql', port: process.env.DATADOCK_TEST_MYSQL_PORT, user: 'root', sql: MYSQL_SQL },
@@ -35,6 +42,7 @@ const engines: readonly Engine[] = [
   { kind: 'cockroachdb', port: process.env.DATADOCK_TEST_COCKROACHDB_PORT, user: 'datadock', sql: POSTGRES_SQL },
   { kind: 'yugabytedb', port: process.env.DATADOCK_TEST_YUGABYTEDB_PORT, user: 'datadock', sql: POSTGRES_SQL },
   { kind: 'tidb', port: process.env.DATADOCK_TEST_TIDB_PORT, user: 'root', sql: MYSQL_SQL },
+  { kind: 'sqlserver', port: process.env.DATADOCK_TEST_SQLSERVER_PORT, user: 'datadock', sql: SQLSERVER_SQL },
 ];
 
 describe.each(engines)('charts over real results of $kind', (engine) => {

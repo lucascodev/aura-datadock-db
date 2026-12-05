@@ -15,7 +15,7 @@ import type { RowBatch } from '../../src/domain/database/model/RowBatch';
 
 interface Engine {
   readonly kind: DriverId;
-  readonly family: 'postgres' | 'mysql';
+  readonly family: 'postgres' | 'mysql' | 'sqlserver';
   readonly port?: string;
   readonly user: string;
   readonly namespace: string;
@@ -26,6 +26,7 @@ interface Engine {
   readonly backendIdSql: string;
   readonly killSql: (id: unknown) => string;
   readonly hasReadOnlySession?: boolean;
+  readonly beginTransactionSql?: string;
 }
 
 const SCHEMA_CHANGE_TIMEOUT_MS = 120_000;
@@ -73,6 +74,21 @@ const engines: readonly Engine[] = [
   },
   { ...postgresProbes, kind: 'yugabytedb', port: process.env.DATADOCK_TEST_YUGABYTEDB_PORT },
   { ...mysqlProbes, kind: 'tidb', port: process.env.DATADOCK_TEST_TIDB_PORT, hasReadOnlySession: false },
+  {
+    kind: 'sqlserver',
+    family: 'sqlserver',
+    port: process.env.DATADOCK_TEST_SQLSERVER_PORT,
+    user: 'datadock',
+    namespace: 'dbo',
+    sequenceSql: (count) => `SELECT TOP (${count}) ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) AS n FROM sys.all_objects`,
+    sleepSql: "WAITFOR DELAY '00:00:30'",
+    timestampSql: `SELECT CAST('2024-01-02 03:04:05' AS DATETIME2(0)) AS t, CAST('2024-01-02' AS DATE) AS d`,
+    expectedStatusType: 'varchar(20)',
+    backendIdSql: 'SELECT @@SPID',
+    killSql: (id) => `KILL ${Number(id)}`,
+    hasReadOnlySession: false,
+    beginTransactionSql: 'BEGIN TRANSACTION',
+  },
 ];
 
 function toTarget(engine: Engine, database = 'shop'): ConnectionTarget {
@@ -204,7 +220,7 @@ describe.each(engines)('$kind adapter', (engine) => {
         const copyAdapter = await open(engine, copy);
         try {
           const ddl = rewriteForCopy(engine.family, `${renderDdl(logistics)}\n${renderDdl(schema)}`, copy);
-          if (engine.family === 'postgres') {
+          if (engine.family !== 'mysql') {
             await copyAdapter.runQuery('CREATE SCHEMA logistics', 1);
           } else {
             await copyAdapter.runQuery('DROP DATABASE IF EXISTS logistics_copy', 1);
@@ -214,7 +230,7 @@ describe.each(engines)('$kind adapter', (engine) => {
             await copyAdapter.runQuery(statement.text, 1);
           }
 
-          const copied = await copyAdapter.readSchema(engine.family === 'postgres' ? 'public' : copy);
+          const copied = await copyAdapter.readSchema(engine.family === 'mysql' ? copy : engine.namespace);
           for (const original of schema.tables) {
             expect(comparableColumns(copied, original.name), original.name).toEqual(comparableColumns(schema, original.name));
           }
@@ -222,7 +238,7 @@ describe.each(engines)('$kind adapter', (engine) => {
         } finally {
           await copyAdapter.dispose();
           await adapter.runQuery(`DROP DATABASE IF EXISTS ${copy}`, 1);
-          if (engine.family !== 'postgres') {
+          if (engine.family === 'mysql') {
             await adapter.runQuery('DROP DATABASE IF EXISTS logistics_copy', 1);
           }
         }
@@ -282,7 +298,7 @@ describe.each(engines)('$kind adapter', (engine) => {
       });
 
       it('keeps session state between statements, so explicit transactions work', async () => {
-        await adapter.runQuery('BEGIN', 1);
+        await adapter.runQuery(engine.beginTransactionSql ?? 'BEGIN', 1);
         await adapter.runQuery(`INSERT INTO audit_log (entry) VALUES ('rolled back')`, 1);
         await adapter.runQuery('ROLLBACK', 1);
         const result = await adapter.runQuery(`SELECT COUNT(*) FROM audit_log WHERE entry = 'rolled back'`, 1);
@@ -395,6 +411,9 @@ function selectAll(kind: DriverId, table: { readonly namespace: string; readonly
 }
 
 function rewriteForCopy(family: Engine['family'], ddl: string, copy: string): string {
+  if (family === 'sqlserver') {
+    return ddl;
+  }
   if (family === 'postgres') {
     // CockroachDB writes view definitions with the database in every table name.
     return ddl.replaceAll('shop.public.', `${copy}.public.`);
