@@ -40,6 +40,7 @@
     "aurora",
     "sqlite",
     "trino",
+    "clickhouse",
     "sql",
     "mcp",
     "ai",

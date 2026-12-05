@@ -557,5 +557,6 @@
   "{0}. Change it on the Security tab.": "{0}. Altere na aba Segurança.",
   "One SQL over many data sources": "Um SQL sobre muitas fontes de dados",
   "Trino answered with HTTP {0}: {1}": "O Trino respondeu com HTTP {0}: {1}",
-  "Trino refused the user or the password.": "O Trino recusou o usuário ou a senha."
+  "Trino refused the user or the password.": "O Trino recusou o usuário ou a senha.",
+  "Column-oriented analytics": "Análise orientada a colunas"
 }

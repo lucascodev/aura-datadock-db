@@ -233,3 +233,18 @@ services:
       interval: 2s
       timeout: 5s
       retries: 90
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8
+    profiles: [clickhouse]
+    environment:
+      CLICKHOUSE_USER: datadock
+      CLICKHOUSE_PASSWORD: datadock
+      CLICKHOUSE_DB: shop
+    ports:
+      - "127.0.0.1:58123:8123"
+    healthcheck:
+      test: ["CMD", "clickhouse-client", "--user", "datadock", "--password", "datadock", "--query", "SELECT 1"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
