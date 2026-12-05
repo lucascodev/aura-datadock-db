@@ -65,6 +65,10 @@ export class TunneledAdapter implements DatabaseAdapter {
     return this.inner.streamRows(statement, batchSize);
   }
 
+  explain(statement: string, maxRows: number): Promise<QueryResult> {
+    return this.inner.explain(statement, maxRows);
+  }
+
   enforceReadOnly(): Promise<void> {
     return this.inner.enforceReadOnly();
   }

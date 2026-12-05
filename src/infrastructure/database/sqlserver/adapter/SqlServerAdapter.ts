@@ -20,6 +20,9 @@ import { runInSqlServerTransaction } from './runInSqlServerTransaction';
 import { runInDiscardedTransaction } from './runInDiscardedTransaction';
 import { toTediousConfig } from '../config/toTediousConfig';
 
+const SHOWPLAN_ON_SQL = 'SET SHOWPLAN_ALL ON';
+const SHOWPLAN_OFF_SQL = 'SET SHOWPLAN_ALL OFF';
+
 export class SqlServerAdapter implements DatabaseAdapter {
   private readonly config: ConnectionConfiguration;
   private connection?: Connection;
@@ -92,6 +95,20 @@ export class SqlServerAdapter implements DatabaseAdapter {
     });
   }
 
+  // T-SQL has no EXPLAIN: with SHOWPLAN_ALL on, the server returns the estimated plan instead of running the statement.
+  explain(statement: string, maxRows: number): Promise<QueryResult> {
+    return this.exclusive(async () => {
+      const startedAt = Date.now();
+      await this.runBatch(SHOWPLAN_ON_SQL);
+      try {
+        const outcome = await runSqlServerRequest(this.db, { sql: statement, params: [] }, { maxRows, isBatch: true });
+        return { columns: outcome.columns, rows: outcome.rows, truncated: outcome.truncated, durationMs: Date.now() - startedAt };
+      } finally {
+        await this.runBatch(SHOWPLAN_OFF_SQL);
+      }
+    });
+  }
+
   queryPage(statement: ParameterizedStatement): Promise<QueryResult> {
     return this.exclusive(async () => {
       const startedAt = Date.now();
@@ -145,6 +162,11 @@ export class SqlServerAdapter implements DatabaseAdapter {
     const params = namespace === undefined ? [] : [namespace];
     const outcome = await this.exclusive(() => runSqlServerRequest(this.db, { sql, params }, { isBatch: params.length === 0 }));
     return outcome.rows.map((row) => Object.fromEntries(outcome.columns.map((column, index) => [column, row[index]])) as T);
+  }
+
+  // SET SHOWPLAN_ALL must be the only statement of its batch.
+  private async runBatch(sql: string): Promise<void> {
+    await runSqlServerRequest(this.db, { sql, params: [] }, { isBatch: true });
   }
 
   private exclusive<T>(work: () => Promise<T>): Promise<T> {

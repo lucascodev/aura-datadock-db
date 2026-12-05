@@ -9,9 +9,10 @@ import { summarizeOutcomes } from '../../../../../application/query/execution/su
 import { scanStatements } from '../../../../../application/query/analysis/statements/scanStatements';
 import type { ConnectionTarget } from '../../../../../domain/connection/model/ConnectionTarget';
 import type { DataDockContext } from '../../model/DataDockContext';
+import type { QueryRunOptions } from '../../model/QueryRunOptions';
 import { l10n } from '../../../../../domain/i18n/translation/l10n';
 
-export async function executeQuery(context: DataDockContext, target: ConnectionTarget, sql: string, opensAsChart = false): Promise<boolean> {
+export async function executeQuery(context: DataDockContext, target: ConnectionTarget, sql: string, options: QueryRunOptions = {}): Promise<boolean> {
   const classification = classifyQuery(sql, target.kind);
   if (!(await isAllowedToRun(context, target, classification))) {
     return false;
@@ -26,9 +27,9 @@ export async function executeQuery(context: DataDockContext, target: ConnectionT
   try {
     const outcomes = await vscode.window.withProgress(
       { location: vscode.ProgressLocation.Window, title: l10n.t('Running query on {0}', target.name) },
-      () => runOnConnection(context, target, sql, controller),
+      () => runOnConnection(context, target, sql, controller, options.explains ?? false),
     );
-    context.results.showOutcomes(target.name, target.kind, outcomes, opensAsChart);
+    context.results.showOutcomes(target.name, target.kind, outcomes, options.opensAsChart ?? false);
     logOutcomes(context, target, outcomes);
     await context.history.add(summarizeOutcomes(sql, target, executedAt, outcomes));
     if (classification.risk !== 'read') {
@@ -73,6 +74,7 @@ async function runOnConnection(
   target: ConnectionTarget,
   sql: string,
   controller: AbortController,
+  explains: boolean,
 ): Promise<StatementOutcome[]> {
   try {
     const adapter = await context.connections.getAdapter(target.id);
@@ -82,7 +84,8 @@ async function runOnConnection(
       });
     });
     const statements = scanStatements(sql, target.kind).map((statement) => statement.text);
-    return await runStatements(adapter, statements, { maxRows: context.config().get<number>('maxRows', 500), signal: controller.signal });
+    const runner = explains ? { runQuery: (statement: string, maxRows: number) => adapter.explain(statement, maxRows) } : adapter;
+    return await runStatements(runner, statements, { maxRows: context.config().get<number>('maxRows', 500), signal: controller.signal });
   } catch (error) {
     return [{ status: 'failure', sql, message: toMessage(error) }];
   }
