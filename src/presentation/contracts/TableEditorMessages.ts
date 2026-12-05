@@ -16,6 +16,14 @@ export interface TableColumnView {
   readonly isEditable: boolean;
 }
 
+export interface TableHeaderView {
+  readonly connectionName: string;
+  readonly namespace: string;
+  readonly kind: 'table' | 'view' | 'collection';
+  readonly driverLabel: string;
+  readonly isReadOnly: boolean;
+}
+
 export interface TablePropertiesView {
   readonly table: TableDefinition;
   readonly incomingReferences: readonly IncomingReference[];
@@ -38,6 +46,7 @@ export type TableEditorHostMessage =
       readonly type: 'init';
       readonly title: string;
       readonly tableName: string;
+      readonly header: TableHeaderView;
       readonly columns: readonly TableColumnView[];
       readonly primaryKey: readonly string[];
       readonly editability: TableEditability;
@@ -48,6 +57,7 @@ export type TableEditorHostMessage =
     }
   | { readonly type: 'page'; readonly request: TablePageRequest; readonly sql: string; readonly rows: readonly (readonly CellValue[])[]; readonly durationMs: number }
   | { readonly type: 'count'; readonly total: number }
+  | { readonly type: 'serverVersion'; readonly version: string }
   | { readonly type: 'saved'; readonly affectedRows: number }
   | { readonly type: 'customResult'; readonly result: CustomResultView }
   | { readonly type: 'scriptFinished' }

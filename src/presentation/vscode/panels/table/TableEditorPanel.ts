@@ -25,6 +25,7 @@ import type { TableColumnView, TableEditorHostMessage, TableEditorWebviewMessage
 import { l10n } from '../../../../domain/i18n/translation/l10n';
 import type { TableEditorDependencies, TableEditorOptions } from '../model/TableEditorDependencies';
 import { findTable } from './findTable';
+import { readServerVersion } from './readServerVersion';
 
 const VIEW_TYPE = 'auraDataDockDb.tableEditor';
 const PENDING_TITLE_PREFIX = '● ';
@@ -95,6 +96,13 @@ export class TableEditorPanel {
       type: 'init',
       title: `${table.namespace}.${table.name}`,
       tableName: table.name,
+      header: {
+        connectionName: target.name,
+        namespace: table.namespace,
+        kind: getDriver(target.kind).dataModel === 'document' ? 'collection' : table.kind,
+        driverLabel: getDriver(target.kind).label,
+        isReadOnly: this.dependencies.isReadOnly(target),
+      },
       columns: table.columns.map((column) => this.toColumnView(column)),
       primaryKey: table.primaryKey,
       editability: describeEditability(table, target.kind, this.dependencies.isReadOnly(target)),
@@ -104,6 +112,11 @@ export class TableEditorPanel {
       properties: this.buildProperties(),
     });
     this.shouldAddRow = false;
+    void readServerVersion(this.dependencies, target).then((version) => {
+      if (version) {
+        this.post({ type: 'serverVersion', version });
+      }
+    });
   }
 
   private buildProperties(): TablePropertiesView {
