@@ -7,7 +7,7 @@ import { SEEDERS } from './seedIntegrationEngines.mjs';
 const COMPOSE_FILE = 'docker-compose.test.yml';
 const SSH_PORT = '52222';
 const isWindows = process.platform === 'win32';
-const OPTIONAL_ENGINE_PORTS = { cockroachdb: 56257, yugabytedb: 55434, tidb: 54000, sqlserver: 51433, mongodb: 57017 };
+const OPTIONAL_ENGINE_PORTS = { cockroachdb: 56257, yugabytedb: 55434, timescaledb: 55436, tidb: 54000, sqlserver: 51433, mongodb: 57017 };
 
 function readOptionalEngines() {
   const flag = process.argv.indexOf('--engines');
@@ -70,7 +70,8 @@ try {
   }
   writeFileSync(knownHostsPath, runTool('ssh-keyscan', ['-p', SSH_PORT, '127.0.0.1']));
   for (const engine of optionalEngines) {
-    await SEEDERS[engine](OPTIONAL_ENGINE_PORTS[engine]);
+    // Engines seeded by their image, such as TimescaleDB with docker-entrypoint-initdb.d, have no seeder.
+    await SEEDERS[engine]?.(OPTIONAL_ENGINE_PORTS[engine]);
   }
   const optionalPorts = Object.fromEntries(
     optionalEngines.map((engine) => [`DATADOCK_TEST_${engine.toUpperCase()}_PORT`, String(OPTIONAL_ENGINE_PORTS[engine])]),

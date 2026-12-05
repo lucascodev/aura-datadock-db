@@ -2,7 +2,7 @@
 
 **English** | [Português (Brasil)](README.pt-BR.md)
 
-Open source VS Code extension that connects to your Postgres, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB, SQL Server and MongoDB databases. Databases running in Docker containers show up on their own, with no configuration, and you add the rest with a direct connection or an SSH tunnel. It shows schemas, tables and columns in the sidebar, draws the database diagram, runs queries, exports data and schema, and hands the schema to the AI you already use.
+Open source VS Code extension that connects to your Postgres, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB, SQL Server and MongoDB, plus TimescaleDB, Supabase, RisingWave and Materialize databases. Databases running in Docker containers show up on their own, with no configuration, and you add the rest with a direct connection or an SSH tunnel. It shows schemas, tables and columns in the sidebar, draws the database diagram, runs queries, exports data and schema, and hands the schema to the AI you already use.
 
 ## Screenshots
 
@@ -20,12 +20,12 @@ Open source VS Code extension that connects to your Postgres, MySQL, MariaDB, Co
 
 ## Features
 
-- **Automatic discovery**: detects Postgres, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB, SQL Server and MongoDB containers (including PostGIS, TimescaleDB, pgvector, Percona and the Bitnami images) and reads the user, password and database from the container's environment variables.
+- **Automatic discovery**: detects Postgres, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB, SQL Server and MongoDB, plus TimescaleDB, Supabase, RisingWave and Materialize containers (including PostGIS, pgvector, Percona and the Bitnami images) and reads the user, password and database from the container's environment variables.
 - **Saved connections**: local or remote databases, with TLS, SSH tunnel and connection string. Docker is optional.
 - **Every database on the server**: a Postgres connection expands into the databases of the server, so a container that creates several databases shows all of them.
 - **DB Schema section**: schemas, tables, views, columns, indexes and foreign keys of the selected connection, with a filter and menu actions.
 - **Table screen**: Properties, Data and Diagram tabs. Edit cells, add, duplicate and delete rows, filter by SQL expression, view the data as a grid, text or record, and run SQL below the grid, with writes in a transaction.
-- **Drivers**: PostgreSQL, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB, SQL Server and MongoDB, with an architecture ready for new databases.
+- **Drivers**: PostgreSQL, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB, SQL Server and MongoDB; on the PostgreSQL protocol, TimescaleDB, Supabase, RisingWave and Materialize, with Neon, AlloyDB and Greenplum as previews. Drivers marked **Preview** in the driver dialog have not been checked against a running server yet.
 - **ER diagram**: tables and relationships in crow's foot notation, with cardinality derived from the constraints, at the levels all columns, keys only and entities only.
 - **Query editor**: runs the selection, the statement under the cursor or the whole file, with table and column autocomplete, `EXPLAIN`, cancellation and history. Each file is bound to its database.
 - **Results grid**: a list of the statements of a run with how each one ended, the type of each column, sorting, filtering, copying a cell, row or column, smooth scrolling with many rows, and errors that point at the line and position. **Explain** draws the plan of PostgreSQL, YugabyteDB and SQL Server as a tree with the share of the cost of each step.
@@ -63,7 +63,7 @@ If the container password comes from a secret file (`POSTGRES_PASSWORD_FILE`, fo
 
 ### Adding a connection
 
-The **Add New Connection** form has three tabs. Paste a connection string (`postgres://`, `mysql://`, `mariadb://`, `cockroachdb://`, `yugabytedb://`, `tidb://`, `sqlserver://`, `mongodb://`, the `jdbc:` forms or a SQL Server `Server=...;Database=...` string) to fill in the fields, and use **Test Connection** before saving. The driver is chosen in a dialog with search and categories.
+The **Add New Connection** form has three tabs. Paste a connection string (`postgres://`, `mysql://`, `mariadb://`, `cockroachdb://`, `yugabytedb://`, `tidb://`, `sqlserver://`, `mongodb://`, `timescaledb://`, `supabase://`, `neon://`, `alloydb://`, `greenplum://`, `risingwave://`, `materialize://`, the `jdbc:` forms or a SQL Server `Server=...;Database=...` string) to fill in the fields, and use **Test Connection** before saving. The driver is chosen in a dialog with search and categories.
 
 For SQL Server, a host written as `server\INSTANCE` reaches a named instance through the SQL Browser, so the port is not used, and a user written as `DOMAIN\user` signs in with Windows (NTLM). Neither works through an SSH tunnel.
 
@@ -149,7 +149,7 @@ The tree menu has **Create Table**, **Add Column**, **Rename Table**, **Rename C
 
 A remote database may be production, so:
 
-- New remote connections come as **read-only**. The protection applies in the extension and in the database session. TiDB, SQL Server and MongoDB have no read-only session, so there it applies only in the extension.
+- New remote connections come as **read-only**. The protection applies in the extension and in the database session. TiDB, SQL Server, MongoDB, RisingWave and Materialize have no read-only session, so there it applies only in the extension.
 - Without read-only, **any write asks for confirmation**, even with `auraDataDockDb.confirmDestructiveQueries` turned off.
 - A saved connection **never becomes the active connection on its own**. It is only used after you choose it.
 - The tree, the editor and the status bar show when the database is remote.
@@ -229,7 +229,10 @@ The DDL is generated from the database catalog and includes columns, primary and
 
 - **SQL Server**: `decimal`, `numeric` and `money` values with more than 15 significant digits lose precision, because the driver hands them over as JavaScript numbers. `datetimeoffset` values come in UTC, without the original offset.
 - **CockroachDB**: cancelling a query needs the `CANCELQUERY` privilege, or the `admin` role.
-- **TiDB, SQL Server and MongoDB**: read-only connections are protected by the extension alone, since these databases have no read-only session.
+- **TiDB, SQL Server, MongoDB, RisingWave and Materialize**: read-only connections are protected by the extension alone, since these databases have no read-only session.
+- **RisingWave and Materialize**: tables are browsed and queried, but rows and structure are not edited on the table screen, because their writes do not fit a saved transaction. RisingWave shows no indexes.
+- **TimescaleDB**: the schemas of the extension itself (`_timescaledb_*`) are left out of the tree.
+- **QuestDB and CrateDB**: they speak the PostgreSQL protocol but lack catalog functions the extension reads, so they are not supported yet.
 - **MongoDB**: the fields of a collection come from a sample, so a field present only in documents outside it does not show as a column. On a server without a replica set, the changes of a save run in order, without a transaction, and stop at the first failure. `mongodb+srv://` strings and lists of hosts are not supported yet: the extension connects straight to the host and port given.
 
 ## Settings
@@ -267,7 +270,7 @@ What is sent:
 
 - That the extension started.
 - The identifier of each command that runs, such as `runQuery` or `showDiagram`.
-- When a connection opens: the database type (`postgres`, `mysql`, `mariadb`, `cockroachdb`, `yugabytedb`, `tidb`, `sqlserver` or `mongodb`), whether it came from Docker or a saved connection, and whether it uses SSH or is remote.
+- When a connection opens: the database type (`postgres`, `mysql`, `mariadb`, `cockroachdb`, `yugabytedb`, `tidb`, `sqlserver`, `mongodb` or one of the PostgreSQL-compatible drivers), whether it came from Docker or a saved connection, and whether it uses SSH or is remote.
 - The extension version, the editor (VS Code, Cursor and others), the operating system and the anonymous machine identifier that VS Code generates.
 
 What is never sent: host, port, user, password, database, schema, table or column names, query text, row data, file paths and error messages.

@@ -41,6 +41,7 @@ const engines: readonly Engine[] = [
   { kind: 'mariadb', port: process.env.DATADOCK_TEST_MARIADB_PORT, user: 'root', sql: MYSQL_SQL },
   { kind: 'cockroachdb', port: process.env.DATADOCK_TEST_COCKROACHDB_PORT, user: 'datadock', sql: POSTGRES_SQL },
   { kind: 'yugabytedb', port: process.env.DATADOCK_TEST_YUGABYTEDB_PORT, user: 'datadock', sql: POSTGRES_SQL },
+  { kind: 'timescaledb', port: process.env.DATADOCK_TEST_TIMESCALEDB_PORT, user: 'datadock', sql: POSTGRES_SQL },
   { kind: 'tidb', port: process.env.DATADOCK_TEST_TIDB_PORT, user: 'root', sql: MYSQL_SQL },
   { kind: 'sqlserver', port: process.env.DATADOCK_TEST_SQLSERVER_PORT, user: 'datadock', sql: SQLSERVER_SQL },
 ];

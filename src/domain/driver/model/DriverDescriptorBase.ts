@@ -24,6 +24,8 @@ export interface DriverDescriptorBase {
   readonly defaultNamespace?: string;
   readonly isConnectionScopedToDatabase?: boolean;
   readonly capabilities: DriverCapabilities;
+  /** Not yet checked against a running server, so the driver dialog marks it as a preview. */
+  readonly isPreview?: boolean;
   readonly authentication: DriverAuthentication;
   readonly docker?: DriverDockerSupport;
   /** Reads a connection string written in a format of its own, which is not a URL. */

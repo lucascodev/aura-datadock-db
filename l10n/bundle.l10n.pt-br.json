@@ -531,5 +531,14 @@
   "Collections and mongosh queries": "Coleções e queries mongosh",
   "Writes": "Escrita",
   "port {0}": "porta {0}",
-  "The password is kept in the keychain of the operating system, never in the settings.": "A senha fica no cofre do sistema operacional, nunca nas configurações."
+  "The password is kept in the keychain of the operating system, never in the settings.": "A senha fica no cofre do sistema operacional, nunca nas configurações.",
+  "Time series on PostgreSQL": "Séries temporais sobre PostgreSQL",
+  "PostgreSQL by Supabase": "PostgreSQL da Supabase",
+  "Serverless PostgreSQL": "PostgreSQL serverless",
+  "PostgreSQL on Google Cloud": "PostgreSQL no Google Cloud",
+  "PostgreSQL for data warehouses": "PostgreSQL para data warehouses",
+  "Preview": "Prévia",
+  "Not yet checked against a running server": "Ainda não testado contra um servidor real",
+  "Streaming SQL, PostgreSQL wire protocol": "SQL em streaming, protocolo do PostgreSQL",
+  "Live views, PostgreSQL wire protocol": "Views ao vivo, protocolo do PostgreSQL"
 }

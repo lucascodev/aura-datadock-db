@@ -8,6 +8,7 @@ Todas as mudanças relevantes deste projeto são registradas aqui. O formato seg
 
 ### Adicionado
 
+- Drivers compatíveis com o PostgreSQL: TimescaleDB e Supabase, RisingWave e Materialize (navegação e queries, sem edição na tela de tabela), e Neon, AlloyDB e Greenplum como prévia. Drivers ainda não testados contra um servidor real levam o selo **Prévia** no diálogo de drivers.
 - Drivers de CockroachDB, YugabyteDB e TiDB, com descoberta dos containers Docker deles. O TiDB não tem sessão somente leitura, então as conexões somente leitura dele são protegidas só pela extensão.
 - Driver de SQL Server, com descoberta de containers `mcr.microsoft.com/mssql/server` e Azure SQL Edge. Scripts são divididos nas linhas `GO` e nomes entre colchetes são reconhecidos. O SQL Server não tem sessão somente leitura, e como o T-SQL não tem `EXPLAIN`, o **Explicar query** mostra o plano estimado do `SHOWPLAN_ALL`, sem executar o comando.
 - O campo de connection string também lê strings `jdbc:`, com usuário e senha passados como parâmetros, e as formas ADO.NET (`Server=...;Database=...`) e JDBC do SQL Server.

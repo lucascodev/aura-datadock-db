@@ -405,7 +405,9 @@ input:not([type='checkbox']), select {
   min-width: 0;
 }
 
-.driver-tile-name { font-weight: 600; text-align: left; }
+.driver-tile-name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: 600; text-align: left; }
+
+.driver-preview { padding: 0 6px; font-size: 0.75em; font-weight: 600; }
 
 .driver-tile-note { color: var(--dd-muted); font-size: 0.9em; }
 
