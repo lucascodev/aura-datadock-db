@@ -76,4 +76,8 @@ export class TunneledAdapter implements DatabaseAdapter {
   buildSelectPreview(table: TableRef, limit: number): string {
     return this.inner.buildSelectPreview(table, limit);
   }
+
+  readServerVersion(): Promise<string | undefined> {
+    return this.inner.readServerVersion?.() ?? Promise.resolve(undefined);
+  }
 }

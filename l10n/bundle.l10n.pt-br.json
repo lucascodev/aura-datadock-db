@@ -520,5 +520,6 @@
   "Plan steps": "Etapas do plano",
   "Estimated by the database without running the query. The bar is the share of the cost each step adds on its own; Raw shows the plan as the database returned it.": "Estimado pelo banco sem executar a query. A barra é a fatia do custo que cada etapa acrescenta sozinha; Bruto mostra o plano como o banco devolveu.",
   "Plan": "Plano",
-  "Raw": "Bruto"
+  "Raw": "Bruto",
+  "Collection": "Coleção"
 }

@@ -21,6 +21,7 @@ import { CONNECT_TIMEOUT_MS } from '../../constants/connectTimeout';
 import { buildExplain } from '../../../../application/query/analysis/statements/buildExplain';
 import type { MysqlFlavor } from '../model/MysqlFlavor';
 import { toMysqlTypeName } from './toMysqlTypeName';
+import { extractServerVersion } from '../../version/extractServerVersion';
 
 const SYSTEM_DATABASES = new Set(['information_schema', 'mysql', 'performance_schema', 'sys']);
 const RESET_SELECT_LIMIT_SQL = 'SET SESSION sql_select_limit = DEFAULT';
@@ -223,6 +224,11 @@ export class MysqlAdapter implements DatabaseAdapter {
 
   buildSelectPreview(table: TableRef, limit: number): string {
     return `SELECT * FROM ${quoteTable(this.kind, table)} LIMIT ${limit};`;
+  }
+
+  async readServerVersion(): Promise<string | undefined> {
+    const [rows] = await this.db.query<RowDataPacket[]>('SELECT VERSION() AS version');
+    return extractServerVersion(String(rows[0]?.version ?? ''));
   }
 
   private async queryWithSelectLimit(sql: string, maxRows: number): Promise<[RawResult, RawFields]> {

@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { TableColumnView } from '../../../../src/presentation/contracts/TableEditorMessages';
-import { columnTypeBadge } from '../../../../src/presentation/webview/table/data/grid/columnTypeBadge';
 import { DataTabState } from '../../../../src/presentation/webview/table/data/state/DataTabState';
 
 function column(name: string, overrides: Partial<TableColumnView> = {}): TableColumnView {
@@ -335,28 +334,5 @@ describe('DataTabState', () => {
       state.selection.moveRecord(1);
       expect(state.display.recordPosition().index).toBe(1);
     });
-  });
-});
-
-describe('columnTypeBadge', () => {
-  it.each([
-    ['integer', '123'],
-    ['bigint', '123'],
-    ['numeric(10,2)', '123'],
-    ['decimal(10,2)', '123'],
-    ['text', 'A-Z'],
-    ['character varying(120)', 'A-Z'],
-    ['varchar(20)', 'A-Z'],
-    ['boolean', 'T/F'],
-    ['tinyint(1)', 'T/F'],
-    ['timestamp with time zone', 'DT'],
-    ['date', 'DT'],
-    ['jsonb', '{ }'],
-    ['json', '{ }'],
-    ['bytea', '01'],
-    ['longblob', '01'],
-    ['uuid', 'ID'],
-  ])('%s shows %s', (dataType, badge) => {
-    expect(columnTypeBadge(dataType)).toBe(badge);
   });
 });

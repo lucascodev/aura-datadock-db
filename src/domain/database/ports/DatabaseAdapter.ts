@@ -21,4 +21,6 @@ export interface DatabaseAdapter {
   streamRows(statement: ParameterizedStatement, batchSize: number): AsyncIterable<RowBatch>;
   enforceReadOnly(): Promise<void>;
   buildSelectPreview(table: TableRef, limit: number): string;
+  /** The version of the server, such as 16.4, when the driver can read it. */
+  readServerVersion?(): Promise<string | undefined>;
 }

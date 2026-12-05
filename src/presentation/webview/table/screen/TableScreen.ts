@@ -15,6 +15,7 @@ import type { ValuePanel } from '../data/panels/ValuePanel';
 import { DiagramTab } from '../diagram/DiagramTab';
 import { buildDataTab } from '../layout/buildDataTab';
 import { buildTableTabs } from '../layout/buildTableTabs';
+import { TableHeader } from '../layout/TableHeader';
 import { createModeButtons } from '../layout/createModeButtons';
 import type { HostPort } from '../model/HostPort';
 import { PropertiesTab } from '../properties/PropertiesTab';
@@ -30,6 +31,7 @@ export class TableScreen {
   readonly filterBar: FilterBar;
   readonly propertiesTab: PropertiesTab;
   readonly diagramTab: DiagramTab;
+  readonly header = new TableHeader();
   private readonly statusLine = createElement('div', { className: 'status' });
   private readonly noticeBanner = createElement('div', { className: 'notice' });
   private readonly customBanner = createElement('div', { className: 'notice' });
@@ -58,7 +60,12 @@ export class TableScreen {
       this.state.mode = mode;
       this.render();
     });
-    app.append(buildTableTabs(this.propertiesTab.element, this.buildDataTab(), this.diagramTab).element);
+    const tabs = buildTableTabs(this.propertiesTab.element, this.buildDataTab(), this.diagramTab);
+    const tabList = tabs.element.querySelector<HTMLElement>('.tab-list');
+    if (tabList) {
+      this.header.attachTabs(tabList);
+    }
+    app.append(this.header.element, tabs.element);
   }
 
   copy(text: string): void {

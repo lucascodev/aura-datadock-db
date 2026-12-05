@@ -21,8 +21,10 @@ export const ICON_PATHS: Readonly<Record<IconName, string>> = {
   copy: 'M9 9h11v11H9zM5 15V5a1 1 0 0 1 1-1h9',
   edit: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
   grid: 'M4 5h16v14H4zM4 10h16M4 15h16M10 5v14',
+  record: 'M6 3h12v18H6zM9 8h6M9 12h6M9 16h4',
   refresh: 'M20 12a8 8 0 1 1-2.34-5.66L20 8.6M20 3.5v5.1h-5.1',
   remove: 'M5 12h14',
+  rows: 'M4 6h16M4 10h12M4 14h16M4 18h10',
   run: 'M7 4.5l12 7.5-12 7.5z',
   stop: 'M7 7h10v10H7z',
 };

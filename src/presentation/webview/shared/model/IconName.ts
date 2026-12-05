@@ -18,7 +18,9 @@ export type IconName =
   | 'copy'
   | 'edit'
   | 'grid'
+  | 'record'
   | 'refresh'
   | 'remove'
+  | 'rows'
   | 'run'
   | 'stop';

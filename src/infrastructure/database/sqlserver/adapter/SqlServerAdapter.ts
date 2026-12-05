@@ -19,8 +19,10 @@ import { openSqlServerConnection } from './openSqlServerConnection';
 import { runInSqlServerTransaction } from './runInSqlServerTransaction';
 import { runInDiscardedTransaction } from './runInDiscardedTransaction';
 import { toTediousConfig } from '../config/toTediousConfig';
+import { extractServerVersion } from '../../version/extractServerVersion';
 
 const SHOWPLAN_ON_SQL = 'SET SHOWPLAN_ALL ON';
+const SERVER_VERSION_SQL = "SELECT CAST(SERVERPROPERTY('ProductVersion') AS nvarchar(128)) AS version";
 const SHOWPLAN_OFF_SQL = 'SET SHOWPLAN_ALL OFF';
 
 export class SqlServerAdapter implements DatabaseAdapter {
@@ -100,12 +102,12 @@ export class SqlServerAdapter implements DatabaseAdapter {
   explain(statement: string, maxRows: number): Promise<QueryResult> {
     return this.exclusive(async () => {
       const startedAt = Date.now();
-      await this.runBatch(SHOWPLAN_ON_SQL);
+      await runBatch(this.db, SHOWPLAN_ON_SQL);
       try {
         const outcome = await runSqlServerRequest(this.db, { sql: statement, params: [] }, { maxRows, isBatch: true });
         return { columns: outcome.columns, rows: outcome.rows, truncated: outcome.truncated, durationMs: Date.now() - startedAt };
       } finally {
-        await this.runBatch(SHOWPLAN_OFF_SQL);
+        await runBatch(this.db, SHOWPLAN_OFF_SQL);
       }
     });
   }
@@ -159,15 +161,15 @@ export class SqlServerAdapter implements DatabaseAdapter {
     return `SELECT TOP (${limit}) * FROM ${quoteTable('sqlserver', table)};`;
   }
 
+  async readServerVersion(): Promise<string | undefined> {
+    const [row] = await this.readCatalog<{ version: string }>(SERVER_VERSION_SQL);
+    return row ? extractServerVersion(row.version) : undefined;
+  }
+
   private async readCatalog<T>(sql: string, namespace?: string): Promise<T[]> {
     const params = namespace === undefined ? [] : [namespace];
     const outcome = await this.exclusive(() => runSqlServerRequest(this.db, { sql, params }, { isBatch: params.length === 0 }));
     return outcome.rows.map((row) => Object.fromEntries(outcome.columns.map((column, index) => [column, row[index]])) as T);
-  }
-
-  // SET SHOWPLAN_ALL must be the only statement of its batch.
-  private async runBatch(sql: string): Promise<void> {
-    await runSqlServerRequest(this.db, { sql, params: [] }, { isBatch: true });
   }
 
   private exclusive<T>(work: () => Promise<T>): Promise<T> {
@@ -182,4 +184,9 @@ export class SqlServerAdapter implements DatabaseAdapter {
     }
     return this.connection;
   }
+}
+
+// SET SHOWPLAN_ALL must be the only statement of its batch.
+async function runBatch(connection: Connection, sql: string): Promise<void> {
+  await runSqlServerRequest(connection, { sql, params: [] }, { isBatch: true });
 }
