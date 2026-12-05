@@ -197,7 +197,7 @@ describe('parseConnectionString', () => {
     expect(parseConnectionString('postgres://app@db.example.com/shop/extra')?.database).toBe('shop');
   });
 
-  it.each(['not a url', 'http://example.com', 'redis://cache', '', 'host=localhost port=5432 dbname=shop'])('rejects %s', (text) => {
+  it.each(['not a url', 'http://example.com', 'memcached://cache', '', 'host=localhost port=5432 dbname=shop'])('rejects %s', (text) => {
     expect(parseConnectionString(text)).toBeUndefined();
   });
 });

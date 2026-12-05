@@ -17,7 +17,7 @@ describe('detectDatabaseKind', () => {
     expect(detectDatabaseKind(image)).toBe(kind);
   });
 
-  it.each(['redis:7', 'nginx:latest', 'node:22'])('ignores %s', (image) => {
+  it.each(['memcached:1.6', 'nginx:latest', 'node:22'])('ignores %s', (image) => {
     expect(detectDatabaseKind(image)).toBeUndefined();
   });
 });

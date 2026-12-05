@@ -17,6 +17,8 @@ import { cassandraDriver } from '../cassandra/descriptor';
 import { scylladbDriver } from '../scylladb/descriptor';
 import { elasticsearchDriver } from '../elasticsearch/descriptor';
 import { opensearchDriver } from '../opensearch/descriptor';
+import { redisDriver } from '../redis/descriptor';
+import { valkeyDriver } from '../valkey/descriptor';
 import { clickhouseDriver } from '../clickhouse/descriptor';
 import { sqliteDriver } from '../sqlite/descriptor';
 import { duckdbDriver } from '../duckdb/descriptor';
@@ -61,4 +63,6 @@ export const DRIVER_DESCRIPTORS: readonly DriverDescriptor[] = [
   mongodbDriver,
   elasticsearchDriver,
   opensearchDriver,
+  redisDriver,
+  valkeyDriver,
 ];

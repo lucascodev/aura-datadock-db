@@ -617,6 +617,12 @@
   "A key of type {0} cannot be written here; use the editor.": "Uma chave do tipo {0} não pode ser gravada aqui; use o editor.",
   "{0} removes data or changes how the server runs": "{0} remove dados ou muda como o servidor funciona",
   "A quoted argument must end with its quote, followed by a space or the end of the line.": "Um argumento entre aspas precisa terminar com a aspa, seguida de um espaço ou do fim da linha.",
+  "Keys, structures and redis-cli commands": "Chaves, estruturas e comandos do redis-cli",
+  "Redis-compatible, by the Linux Foundation": "Compatível com o Redis, da Linux Foundation",
+  "{0} has no query plan to show.": "O {0} não tem plano de query para mostrar.",
+  "This is not a command that reads keys.": "Este não é um comando que lê chaves.",
+  "More than {0} keys match; narrow them with a pattern.": "Mais de {0} chaves correspondem; restrinja com um padrão.",
+  "Key-value": "Chave-valor",
   "Enter a pattern of key names, such as user:1*": "Digite um padrão de nomes de chave, como user:1*",
   "Pattern of the keys": "Padrão das chaves",
   "Keys": "Chaves"

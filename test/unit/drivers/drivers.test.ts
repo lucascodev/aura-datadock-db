@@ -12,7 +12,7 @@ import { quoteTable } from '../../../src/drivers/catalog/quoteTable';
 
 describe('driver catalog', () => {
   it('lists the supported drivers', () => {
-    expect(listDrivers().map((driver) => driver.id)).toEqual(['postgres', 'mysql', 'mariadb', 'sqlserver', 'oracle', 'supabase', 'neon', 'alloydb', 'percona', 'aurora-mysql', 'aurora-postgresql', 'cockroachdb', 'yugabytedb', 'tidb', 'oceanbase', 'timescaledb', 'greenplum', 'risingwave', 'materialize', 'starrocks', 'doris', 'trino', 'clickhouse', 'cassandra', 'scylladb', 'sqlite', 'duckdb', 'mongodb', 'elasticsearch', 'opensearch']);
+    expect(listDrivers().map((driver) => driver.id)).toEqual(['postgres', 'mysql', 'mariadb', 'sqlserver', 'oracle', 'supabase', 'neon', 'alloydb', 'percona', 'aurora-mysql', 'aurora-postgresql', 'cockroachdb', 'yugabytedb', 'tidb', 'oceanbase', 'timescaledb', 'greenplum', 'risingwave', 'materialize', 'starrocks', 'doris', 'trino', 'clickhouse', 'cassandra', 'scylladb', 'sqlite', 'duckdb', 'mongodb', 'elasticsearch', 'opensearch', 'redis', 'valkey']);
   });
 
   it('has an adapter registered for every driver', () => {
@@ -38,7 +38,8 @@ describe('driver catalog', () => {
     expect(findDriver('db2')).toBeUndefined();
     expect(findDriverByScheme('postgresql')?.id).toBe('postgres');
     expect(findDriverByImage('mariadb:11')?.id).toBe('mariadb');
-    expect(findDriverByImage('redis:7')).toBeUndefined();
+    expect(findDriverByImage('redis:8.12.1')?.id).toBe('redis');
+    expect(findDriverByImage('redis/redisinsight:2')).toBeUndefined();
   });
 
   it('fails clearly for an unknown driver', () => {

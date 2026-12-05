@@ -7,6 +7,8 @@ import { DuckDbAdapter } from '../duckdb/adapter/DuckDbAdapter';
 import { OracleAdapter } from '../oracle/adapter/OracleAdapter';
 import { CassandraAdapter } from '../cassandra/adapter/CassandraAdapter';
 import { CASSANDRA_FLAVOR, SCYLLA_FLAVOR } from '../cassandra/constants/cassandraFlavors';
+import { RedisAdapter } from '../redis/adapter/RedisAdapter';
+import { REDIS_FLAVOR, VALKEY_FLAVOR } from '../redis/constants/redisFlavors';
 import { SearchAdapter } from '../search/adapter/SearchAdapter';
 import { ELASTICSEARCH_FLAVOR, OPENSEARCH_FLAVOR } from '../search/constants/searchFlavors';
 import { TrinoAdapter } from '../trino/adapter/TrinoAdapter';
@@ -56,5 +58,7 @@ export const ADAPTER_FACTORIES: Readonly<Record<DriverId, AdapterFactory>> = {
   scylladb: (target) => new CassandraAdapter(target, SCYLLA_FLAVOR),
   elasticsearch: (target) => new SearchAdapter(target, ELASTICSEARCH_FLAVOR),
   opensearch: (target) => new SearchAdapter(target, OPENSEARCH_FLAVOR),
+  redis: (target) => new RedisAdapter(target, REDIS_FLAVOR),
+  valkey: (target) => new RedisAdapter(target, VALKEY_FLAVOR),
   mongodb: (target) => new MongoAdapter(target),
 };
