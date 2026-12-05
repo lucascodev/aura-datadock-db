@@ -3,6 +3,7 @@ import mysql from 'mysql2/promise';
 import pg from 'pg';
 import { Connection, Request } from 'tedious';
 import { BSON, MongoClient } from 'mongodb';
+import oracledb from 'oracledb';
 
 // These images have no docker-entrypoint-initdb.d, so their seed is applied here.
 const POSTGRES_SEED = 'docs/seed/postgres.sql';
@@ -13,6 +14,9 @@ const MONGODB_SEED = 'docs/seed/mongodb.json';
 const MONGODB_ROOT = { username: 'root', password: 'Datadock!2026' };
 // Must match MSSQL_SA_PASSWORD in docker-compose.test.yml.
 const SQLSERVER_ADMIN_PASSWORD = 'Datadock!2026';
+// Must match ORACLE_PWD in docker-compose.test.yml.
+const ORACLE_ADMIN_PASSWORD = 'Datadock2026';
+const ORACLE_SERVICE = 'FREEPDB1';
 const TEST_USER = 'datadock';
 const TEST_PASSWORD = 'datadock';
 const READY_ATTEMPTS = 90;
@@ -137,4 +141,19 @@ async function seedMongo(port) {
   }
 }
 
-export const SEEDERS = { cockroachdb: seedCockroach, yugabytedb: seedYugabyte, tidb: seedTidb, sqlserver: seedSqlServer, mongodb: seedMongo };
+// The datadock user owns its schema in the FREEPDB1 pluggable database, as an application user would.
+async function seedOracle(port) {
+  const connectString = `127.0.0.1:${port}/${ORACLE_SERVICE}`;
+  const admin = await retryUntilReady(() => oracledb.getConnection({ user: 'system', password: ORACLE_ADMIN_PASSWORD, connectString }));
+  try {
+    const [[exists]] = (await admin.execute('SELECT COUNT(*) FROM all_users WHERE username = :name', ['DATADOCK'])).rows;
+    if (exists === 0) {
+      await admin.execute(`CREATE USER ${TEST_USER} IDENTIFIED BY ${TEST_PASSWORD} QUOTA UNLIMITED ON users`);
+      await admin.execute(`GRANT CREATE SESSION, CREATE TABLE, CREATE VIEW, CREATE SEQUENCE, CREATE PROCEDURE, CREATE TRIGGER TO ${TEST_USER}`);
+    }
+  } finally {
+    await admin.close();
+  }
+}
+
+export const SEEDERS = { cockroachdb: seedCockroach, yugabytedb: seedYugabyte, tidb: seedTidb, sqlserver: seedSqlServer, mongodb: seedMongo, oracle: seedOracle };

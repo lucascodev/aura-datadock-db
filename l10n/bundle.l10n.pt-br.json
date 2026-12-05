@@ -582,5 +582,6 @@
   "A driver is still loaded, so its files are removed the next time VS Code starts.": "Um driver ainda está carregado, então os arquivos dele são removidos na próxima vez que o VS Code abrir.",
   "Analytics in a single file": "Análise num único arquivo",
   "The file of the database. It is created when it does not exist.": "O arquivo do banco. Ele é criado quando não existe.",
-  "file": "arquivo"
+  "file": "arquivo",
+  "Schemas, PL/SQL and services": "Schemas, PL/SQL e serviços"
 }

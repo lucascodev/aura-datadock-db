@@ -21,6 +21,7 @@ import { mongodbDriver } from '../mongodb/descriptor';
 import { mysqlDriver } from '../mysql/descriptor';
 import { postgresDriver } from '../postgres/descriptor';
 import { sqlserverDriver } from '../sqlserver/descriptor';
+import { oracleDriver } from '../oracle/descriptor';
 import { tidbDriver } from '../tidb/descriptor';
 import { trinoDriver } from '../trino/descriptor';
 import { yugabytedbDriver } from '../yugabytedb/descriptor';
@@ -30,6 +31,7 @@ export const DRIVER_DESCRIPTORS: readonly DriverDescriptor[] = [
   mysqlDriver,
   mariadbDriver,
   sqlserverDriver,
+  oracleDriver,
   supabaseDriver,
   neonDriver,
   alloydbDriver,
