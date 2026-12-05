@@ -8,6 +8,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Added
 
+- SQLite driver: a connection opens a database file, chosen with **Browse…** in place of host and port, with browsing, queries, editing, **Explain Query** as a tree of steps from `EXPLAIN QUERY PLAN`, export, AI and MCP. SQLite comes with the Node.js of VS Code, so nothing needs to be installed, and cancelling stops a running query at once.
 - MySQL-compatible drivers: Percona Server and StarRocks (browsing and queries, without editing), and Aurora MySQL, Aurora PostgreSQL, OceanBase and Apache Doris as previews.
 - PostgreSQL-compatible drivers: TimescaleDB and Supabase, RisingWave and Materialize (browsing and queries, without editing on the table screen), and Neon, AlloyDB and Greenplum as previews. Drivers not yet checked against a running server carry a **Preview** badge in the driver dialog.
 - CockroachDB, YugabyteDB and TiDB drivers, with discovery of their Docker containers. TiDB has no read-only session, so its read-only connections are protected by the extension alone.
@@ -29,6 +30,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Fixed
 
+- A `CREATE TRIGGER` with a `BEGIN ... END` body runs as one statement, instead of being split at the semicolons inside it.
 - Postgres, MySQL and MariaDB containers from the Bitnami images asked for a password: their `POSTGRESQL_*`, `*_ROOT_USER` and `ALLOW_EMPTY_PASSWORD` variables are now read.
 
 ## [0.1.7] - 2026-11-20

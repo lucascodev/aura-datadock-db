@@ -2,13 +2,22 @@ import type { ConnectionTarget } from '../../../domain/connection/model/Connecti
 import type { SavedConnection } from '../../../domain/connection/model/SavedConnection';
 import { isLocalHost } from '../guidance/isLocalHost';
 import { l10n } from '../../../domain/i18n/translation/l10n';
+import { isFileDatabase } from '../../../drivers/connection/isFileDatabase';
+
+function describeDetail(connection: SavedConnection): string {
+  if (isFileDatabase(connection.kind)) {
+    return connection.database ?? '';
+  }
+  return connection.ssh ? l10n.t('{0} via SSH {1}', connection.host, connection.ssh.host) : connection.host;
+}
 
 export function toConnectionTarget(connection: SavedConnection): ConnectionTarget {
+  const isFile = isFileDatabase(connection.kind);
   return {
     id: connection.id,
     key: `saved:${connection.id}`,
     name: connection.name,
-    detail: connection.ssh ? l10n.t('{0} via SSH {1}', connection.host, connection.ssh.host) : connection.host,
+    detail: describeDetail(connection),
     source: 'saved',
     kind: connection.kind,
     host: connection.host,
@@ -16,7 +25,7 @@ export function toConnectionTarget(connection: SavedConnection): ConnectionTarge
     user: connection.user,
     database: connection.database,
     credentialSource: 'missing',
-    isRemote: connection.ssh !== undefined || !isLocalHost(connection.host),
+    isRemote: !isFile && (connection.ssh !== undefined || !isLocalHost(connection.host)),
     isReadOnly: connection.isReadOnly,
     tls: { mode: connection.tlsMode, caFile: connection.caFile, certFile: connection.certFile, keyFile: connection.keyFile },
     ssh: connection.ssh,

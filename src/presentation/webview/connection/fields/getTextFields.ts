@@ -16,6 +16,7 @@ export function getTextFields(): Readonly<Record<TextFieldName, TextFieldDefinit
     port: { label: l10n.t('Port') },
     user: { label: l10n.t('User') },
     database: { label: l10n.t('Database'), hint: l10n.t('Optional. Leave empty to use the default of the user.') },
+    databaseFile: { label: l10n.t('Database file'), hint: l10n.t('The file of the database. SQLite creates it when it does not exist.'), file: 'databaseFile' },
     caFile: { label: l10n.t('CA file'), hint: l10n.t('Optional. Needed when the certificate is not signed by a public authority, as in Amazon RDS.'), file: 'caFile' },
     certFile: { label: l10n.t('Client certificate'), hint: l10n.t('Optional. Only for servers that ask the client for a certificate.'), file: 'certFile' },
     keyFile: { label: l10n.t('Client key'), hint: l10n.t('The private key of the client certificate, without a passphrase.'), file: 'keyFile' },

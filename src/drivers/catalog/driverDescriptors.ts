@@ -13,6 +13,7 @@ import { oceanbaseDriver } from '../oceanbase/descriptor';
 import { perconaDriver } from '../percona/descriptor';
 import { starrocksDriver } from '../starrocks/descriptor';
 import { cockroachdbDriver } from '../cockroachdb/descriptor';
+import { sqliteDriver } from '../sqlite/descriptor';
 import { mariadbDriver } from '../mariadb/descriptor';
 import { mongodbDriver } from '../mongodb/descriptor';
 import { mysqlDriver } from '../mysql/descriptor';
@@ -42,5 +43,6 @@ export const DRIVER_DESCRIPTORS: readonly DriverDescriptor[] = [
   materializeDriver,
   starrocksDriver,
   dorisDriver,
+  sqliteDriver,
   mongodbDriver,
 ];

@@ -5,6 +5,11 @@ import type { DriverId } from './DriverId';
 import type { ConnectionStringParts } from '../../connection/model/ConnectionStringParts';
 import type { ResolvedCredentials } from '../../connection/model/ResolvedCredentials';
 
+interface DriverDatabaseFile {
+  /** Offered by the file dialog when choosing the database, without the dot. */
+  readonly extensions: readonly string[];
+}
+
 interface DriverDockerSupport {
   readonly imagePatterns: readonly RegExp[];
   resolveCredentials(env: Readonly<Record<string, string>>): ResolvedCredentials;
@@ -26,6 +31,8 @@ export interface DriverDescriptorBase {
   readonly capabilities: DriverCapabilities;
   /** Not yet checked against a running server, so the driver dialog marks it as a preview. */
   readonly isPreview?: boolean;
+  /** Set for databases opened from a file on disk, such as SQLite: the path goes where the database name would. */
+  readonly databaseFile?: DriverDatabaseFile;
   readonly authentication: DriverAuthentication;
   readonly docker?: DriverDockerSupport;
   /** Reads a connection string written in a format of its own, which is not a URL. */

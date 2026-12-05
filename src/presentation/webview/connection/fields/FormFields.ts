@@ -5,6 +5,7 @@ import { createElement } from '../../shared/dom/createElement';
 import type { TextFieldName } from '../model/TextFieldName';
 import { createInput } from './createInput';
 import { getTextFields } from './getTextFields';
+import { toInputField } from './toInputField';
 
 export class FormFields {
   private readonly textInputs = new Map<TextFieldName, HTMLInputElement>();
@@ -29,7 +30,7 @@ export class FormFields {
 
   showErrors(errors: Readonly<Partial<Record<keyof ConnectionInput, string>>>): void {
     for (const [name, label] of this.errorLabels) {
-      label.textContent = errors[name as keyof ConnectionInput] ?? '';
+      label.textContent = errors[toInputField(name as TextFieldName)] ?? '';
     }
   }
 

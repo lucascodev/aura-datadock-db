@@ -44,6 +44,26 @@ describe('readQueryPlan', () => {
     expect(plan?.children[0]).toMatchObject({ operation: 'Index Seek', relation: '[shop].[dbo].[orders].[PK_orders] AS [o]', estimatedRows: 1 });
   });
 
+  it('builds the tree of a SQLite EXPLAIN QUERY PLAN from id and parent', () => {
+    const rows = [
+      [2, 0, 0, 'SCAN o'],
+      [5, 0, 0, 'SEARCH c USING INTEGER PRIMARY KEY (rowid=?)'],
+      [9, 0, 0, 'USE TEMP B-TREE FOR ORDER BY'],
+    ];
+    const plan = readQueryPlan({ columns: ['id', 'parent', 'notused', 'detail'], rows, truncated: false, durationMs: 1 });
+    expect(plan?.operation).toBe('QUERY PLAN');
+    expect(plan?.totalCost).toBeUndefined();
+    expect(plan?.children.map((step) => [step.operation, step.relation])).toEqual([['SCAN', 'o'], ['SEARCH', 'c'], ['USE TEMP B-TREE FOR ORDER BY', undefined]]);
+    expect(plan?.children[1].details).toEqual(['USING INTEGER PRIMARY KEY (rowid=?)']);
+  });
+
+  it('nests SQLite steps under their parent and keeps a single root as is', () => {
+    const rows = [[1, 0, 0, 'CO-ROUTINE sub'], [3, 1, 0, 'SCAN orders']];
+    const plan = readQueryPlan({ columns: ['id', 'parent', 'notused', 'detail'], rows, truncated: false, durationMs: 1 });
+    expect(plan?.operation).toBe('CO-ROUTINE sub');
+    expect(plan?.children[0]).toMatchObject({ operation: 'SCAN', relation: 'orders' });
+  });
+
   it('gives nothing for results that are not a plan it can read', () => {
     expect(readQueryPlan({ columns: ['QUERY PLAN'], rows: [['• scan'], ['  table: orders@primary']], truncated: false, durationMs: 1 })).toBeUndefined();
     expect(readQueryPlan({ columns: ['id'], rows: [[1]], truncated: false, durationMs: 1 })).toBeUndefined();

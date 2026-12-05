@@ -544,5 +544,15 @@
   "Analytics, MySQL wire protocol": "Analítico, protocolo do MySQL",
   "Distributed, MySQL mode": "Distribuído, modo MySQL",
   "Amazon Aurora, MySQL edition": "Amazon Aurora, edição MySQL",
-  "Amazon Aurora, PostgreSQL edition": "Amazon Aurora, edição PostgreSQL"
+  "Amazon Aurora, PostgreSQL edition": "Amazon Aurora, edição PostgreSQL",
+  "Choose the database file.": "Escolha o arquivo do banco.",
+  "Database files": "Arquivos de banco",
+  "All files": "Todos os arquivos",
+  "Database file": "Arquivo do banco",
+  "The file of the database. SQLite creates it when it does not exist.": "O arquivo do banco. O SQLite o cria quando ele não existe.",
+  "The query was canceled.": "A query foi cancelada.",
+  "A database in a single file": "Um banco num único arquivo",
+  "The SQLite process stopped.": "O processo do SQLite parou.",
+  "SQLite needs Node.js {0} or later, and this one is {1}.": "O SQLite precisa do Node.js {0} ou mais novo, e este é o {1}.",
+  "{0}. Change it on the Security tab.": "{0}. Altere na aba Segurança."
 }

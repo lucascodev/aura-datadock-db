@@ -193,7 +193,7 @@ describe('parseConnectionString', () => {
     expect(parseConnectionString('sqlserver://app:pw@sql.example.com/shop')).toMatchObject({ kind: 'sqlserver', host: 'sql.example.com', user: 'app', password: 'pw', database: 'shop' });
   });
 
-  it.each(['not a url', 'http://example.com', 'sqlite://file', '', 'host=localhost port=5432 dbname=shop'])('rejects %s', (text) => {
+  it.each(['not a url', 'http://example.com', 'redis://cache', '', 'host=localhost port=5432 dbname=shop'])('rejects %s', (text) => {
     expect(parseConnectionString(text)).toBeUndefined();
   });
 });

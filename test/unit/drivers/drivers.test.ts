@@ -12,7 +12,7 @@ import { quoteTable } from '../../../src/drivers/catalog/quoteTable';
 
 describe('driver catalog', () => {
   it('lists the supported drivers', () => {
-    expect(listDrivers().map((driver) => driver.id)).toEqual(['postgres', 'mysql', 'mariadb', 'sqlserver', 'supabase', 'neon', 'alloydb', 'percona', 'aurora-mysql', 'aurora-postgresql', 'cockroachdb', 'yugabytedb', 'tidb', 'oceanbase', 'timescaledb', 'greenplum', 'risingwave', 'materialize', 'starrocks', 'doris', 'mongodb']);
+    expect(listDrivers().map((driver) => driver.id)).toEqual(['postgres', 'mysql', 'mariadb', 'sqlserver', 'supabase', 'neon', 'alloydb', 'percona', 'aurora-mysql', 'aurora-postgresql', 'cockroachdb', 'yugabytedb', 'tidb', 'oceanbase', 'timescaledb', 'greenplum', 'risingwave', 'materialize', 'starrocks', 'doris', 'sqlite', 'mongodb']);
   });
 
   it('has an adapter registered for every driver', () => {
@@ -23,7 +23,7 @@ describe('driver catalog', () => {
 
   it.each(listDrivers().map((driver) => [driver.id, driver] as const))('%s has a complete description', (_id, driver) => {
     expect(driver.label.length).toBeGreaterThan(0);
-    expect(driver.defaultPort).toBeGreaterThan(0);
+    expect(driver.databaseFile !== undefined || driver.defaultPort > 0).toBe(true);
     expect(driver.connectionSchemes.length).toBeGreaterThan(0);
     expect(driver.dataModel === 'document' || driver.dialect.commonTypes.length > 0).toBe(true);
   });

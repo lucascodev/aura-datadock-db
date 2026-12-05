@@ -1,4 +1,5 @@
 import { parseConnectionString } from '../../../../application/connections/saved/parseConnectionString';
+import { isFileDatabase } from '../../../../drivers/connection/isFileDatabase';
 import { suggestProtection } from '../../../../application/connections/guidance/suggestProtection';
 import { getDriver } from '../../../../drivers/catalog/getDriver';
 import { listDrivers } from '../../../../drivers/catalog/listDrivers';
@@ -54,6 +55,7 @@ export class ConnectionFormController {
         return;
       case 'fileChosen':
         this.fields.setText(message.field, message.path);
+        this.summary.render(this.controls, this.fields);
         return;
     }
   }
@@ -68,6 +70,7 @@ export class ConnectionFormController {
     this.fields.listenToInput('host', () => this.applySuggestedProtection());
     this.fields.listenToInput('name', () => this.summary.render(this.controls, this.fields));
     this.fields.listenToInput('port', () => this.summary.render(this.controls, this.fields));
+    this.fields.listenToInput('databaseFile', () => this.summary.render(this.controls, this.fields));
     usesSshCheckbox.addEventListener('change', () => {
       this.applySuggestedProtection();
       this.updateVisibility();
@@ -124,6 +127,7 @@ export class ConnectionFormController {
     this.fields.setText('port', parsed.port);
     this.fields.setText('user', parsed.user);
     this.fields.setText('database', parsed.database);
+    this.fields.setText('databaseFile', parsed.database);
     if (parsed.password) {
       passwordInput.value = parsed.password;
     }
@@ -149,12 +153,26 @@ export class ConnectionFormController {
 
   private updateVisibility(): void {
     const { caFileRow, clientCertificateRow, sshSection, tlsSelect, usesSshCheckbox, protectionSummary, driverPicker } = this.controls;
+    this.showConnectionKind(isFileDatabase(driverPicker.value));
     caFileRow.hidden = tlsSelect.value !== 'verified';
     clientCertificateRow.hidden = tlsSelect.value === 'off' || !getDriver(driverPicker.value).capabilities.clientCertificates;
     sshSection.hidden = !usesSshCheckbox.checked;
     this.tabs.setBadge('ssh', usesSshCheckbox.checked ? 'on' : '');
     protectionSummary.textContent = describeProtection(this.controls);
     this.summary.render(this.controls, this.fields);
+  }
+
+  // A file database has no server: no host, port, user or password, no TLS and no tunnel.
+  private showConnectionKind(isFile: boolean): void {
+    const { networkSection, fileSection, tlsSelect, usesSshCheckbox } = this.controls;
+    networkSection.hidden = isFile;
+    fileSection.hidden = !isFile;
+    tlsSelect.closest('.field')?.toggleAttribute('hidden', isFile);
+    this.tabs.setHidden('ssh', isFile);
+    if (isFile) {
+      usesSshCheckbox.checked = false;
+      tlsSelect.value = 'off';
+    }
   }
 
   private submit(type: 'save' | 'test'): void {

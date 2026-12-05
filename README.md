@@ -2,7 +2,7 @@
 
 **English** | [Português (Brasil)](README.pt-BR.md)
 
-Open source VS Code extension that connects to your Postgres, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB, SQL Server and MongoDB, plus TimescaleDB, Supabase, RisingWave, Materialize, Percona and StarRocks databases. Databases running in Docker containers show up on their own, with no configuration, and you add the rest with a direct connection or an SSH tunnel. It shows schemas, tables and columns in the sidebar, draws the database diagram, runs queries, exports data and schema, and hands the schema to the AI you already use.
+Open source VS Code extension that connects to your Postgres, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB, SQL Server and MongoDB, plus TimescaleDB, Supabase, RisingWave, Materialize, Percona and StarRocks databases, and SQLite files. Databases running in Docker containers show up on their own, with no configuration, and you add the rest with a direct connection or an SSH tunnel. It shows schemas, tables and columns in the sidebar, draws the database diagram, runs queries, exports data and schema, and hands the schema to the AI you already use.
 
 ## Screenshots
 
@@ -25,7 +25,7 @@ Open source VS Code extension that connects to your Postgres, MySQL, MariaDB, Co
 - **Every database on the server**: a Postgres connection expands into the databases of the server, so a container that creates several databases shows all of them.
 - **DB Schema section**: schemas, tables, views, columns, indexes and foreign keys of the selected connection, with a filter and menu actions.
 - **Table screen**: Properties, Data and Diagram tabs. Edit cells, add, duplicate and delete rows, filter by SQL expression, view the data as a grid, text or record, and run SQL below the grid, with writes in a transaction.
-- **Drivers**: PostgreSQL, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB, SQL Server and MongoDB; on the PostgreSQL protocol, TimescaleDB, Supabase, RisingWave and Materialize; on the MySQL protocol, Percona Server and StarRocks; and Neon, AlloyDB, Greenplum, Aurora MySQL, Aurora PostgreSQL, OceanBase and Apache Doris as previews. Drivers marked **Preview** in the driver dialog have not been checked against a running server yet.
+- **Drivers**: PostgreSQL, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB, SQL Server and MongoDB; on the PostgreSQL protocol, TimescaleDB, Supabase, RisingWave and Materialize; on the MySQL protocol, Percona Server and StarRocks; SQLite, opened from a file; and Neon, AlloyDB, Greenplum, Aurora MySQL, Aurora PostgreSQL, OceanBase and Apache Doris as previews. Drivers marked **Preview** in the driver dialog have not been checked against a running server yet.
 - **ER diagram**: tables and relationships in crow's foot notation, with cardinality derived from the constraints, at the levels all columns, keys only and entities only.
 - **Query editor**: runs the selection, the statement under the cursor or the whole file, with table and column autocomplete, `EXPLAIN`, cancellation and history. Each file is bound to its database.
 - **Results grid**: a list of the statements of a run with how each one ended, the type of each column, sorting, filtering, copying a cell, row or column, smooth scrolling with many rows, and errors that point at the line and position. **Explain** draws the plan of PostgreSQL, YugabyteDB and SQL Server as a tree with the share of the cost of each step.
@@ -63,7 +63,9 @@ If the container password comes from a secret file (`POSTGRES_PASSWORD_FILE`, fo
 
 ### Adding a connection
 
-The **Add New Connection** form has three tabs. Paste a connection string (`postgres://`, `mysql://`, `mariadb://`, `cockroachdb://`, `yugabytedb://`, `tidb://`, `sqlserver://`, `mongodb://`, `timescaledb://`, `supabase://`, `neon://`, `alloydb://`, `greenplum://`, `risingwave://`, `materialize://`, `percona://`, `starrocks://`, `doris://`, `oceanbase://`, `aurora-mysql://`, `aurora-postgresql://`, the `jdbc:` forms or a SQL Server `Server=...;Database=...` string) to fill in the fields, and use **Test Connection** before saving. The driver is chosen in a dialog with search and categories.
+The **Add New Connection** form has three tabs. Paste a connection string (`postgres://`, `mysql://`, `mariadb://`, `cockroachdb://`, `yugabytedb://`, `tidb://`, `sqlserver://`, `mongodb://`, `timescaledb://`, `supabase://`, `neon://`, `alloydb://`, `greenplum://`, `risingwave://`, `materialize://`, `percona://`, `starrocks://`, `doris://`, `oceanbase://`, `aurora-mysql://`, `aurora-postgresql://`, `sqlite:` with the path of the file, the `jdbc:` forms or a SQL Server `Server=...;Database=...` string) to fill in the fields, and use **Test Connection** before saving. The driver is chosen in a dialog with search and categories.
+
+For SQLite, the form asks only for the database file, chosen with **Browse…**, in place of host, port, user and password, and SQLite creates the file when it does not exist. TLS and the SSH tab do not apply to a file, and the Security tab keeps only the read-only option.
 
 For SQL Server, a host written as `server\INSTANCE` reaches a named instance through the SQL Browser, so the port is not used, and a user written as `DOMAIN\user` signs in with Windows (NTLM). Neither works through an SSH tunnel.
 
@@ -234,6 +236,7 @@ The DDL is generated from the database catalog and includes columns, primary and
 - **StarRocks**: tables are browsed and queried without editing, because the primary keys of StarRocks tables do not show in the catalog the extension reads.
 - **TimescaleDB**: the schemas of the extension itself (`_timescaledb_*`) are left out of the tree.
 - **QuestDB and CrateDB**: they speak the PostgreSQL protocol but lack catalog functions the extension reads, so they are not supported yet.
+- **SQLite**: SQLite comes with the Node.js of VS Code, so nothing needs to be installed, but the MCP server needs Node.js 22.13 or later to open a file. SQLite allows one writer at a time, so a write fails with `database is locked` while another program writes to the same file.
 - **MongoDB**: the fields of a collection come from a sample, so a field present only in documents outside it does not show as a column. On a server without a replica set, the changes of a save run in order, without a transaction, and stop at the first failure. `mongodb+srv://` strings and lists of hosts are not supported yet: the extension connects straight to the host and port given.
 
 ## Settings
@@ -271,7 +274,7 @@ What is sent:
 
 - That the extension started.
 - The identifier of each command that runs, such as `runQuery` or `showDiagram`.
-- When a connection opens: the database type (`postgres`, `mysql`, `mariadb`, `cockroachdb`, `yugabytedb`, `tidb`, `sqlserver`, `mongodb` or one of the PostgreSQL-compatible drivers), whether it came from Docker or a saved connection, and whether it uses SSH or is remote.
+- When a connection opens: the database type (`postgres`, `mysql`, `mariadb`, `cockroachdb`, `yugabytedb`, `tidb`, `sqlserver`, `mongodb`, `sqlite` or one of the PostgreSQL- and MySQL-compatible drivers), whether it came from Docker or a saved connection, and whether it uses SSH or is remote.
 - The extension version, the editor (VS Code, Cursor and others), the operating system and the anonymous machine identifier that VS Code generates.
 
 What is never sent: host, port, user, password, database, schema, table or column names, query text, row data, file paths and error messages.
