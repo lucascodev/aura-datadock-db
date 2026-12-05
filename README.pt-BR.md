@@ -8,15 +8,15 @@ Extensão open source para VS Code que conecta aos seus bancos Postgres, MySQL, 
 
 **Navegue e edite os dados da tabela**
 
-<p align="center"><img src="docs/screenshots/table-editor.png" alt="Aba Dados de uma tabela de pedidos, com a grade, o painel de valor e a barra de edição" width="880"></p>
+<p align="center"><img src="docs/screenshots/table-editor.png" alt="Aba Dados da tabela de pedidos de uma loja de exemplo, com 2.600 linhas, o painel de valor e a barra de edição, ao lado dos bancos encontrados no Docker" width="880"></p>
 
 **Veja o diagrama do banco**
 
-<p align="center"><img src="docs/screenshots/er-diagram.png" alt="Diagrama ER com quatro tabelas e seus relacionamentos em notação pé de galinha" width="880"></p>
+<p align="center"><img src="docs/screenshots/er-diagram.png" alt="Diagrama ER de um banco de loja com onze tabelas e seus relacionamentos em notação pé de galinha" width="880"></p>
 
 **Transforme o resultado de uma query em gráfico**
 
-<p align="center"><img src="docs/screenshots/query-chart.png" alt="Editor SQL ao lado de um gráfico de linha de pedidos por dia, com uma série para cada status" width="880"></p>
+<p align="center"><img src="docs/screenshots/query-chart.png" alt="Editor SQL ao lado de um gráfico de linha da receita mensal, com uma série para cada canal de venda" width="880"></p>
 
 ## Recursos
 
@@ -313,10 +313,10 @@ Para relatar uma vulnerabilidade, veja [SECURITY.pt-BR.md](SECURITY.pt-BR.md).
 
 ## Usando o servidor MCP fora do VS Code
 
-No VS Code, ligue `auraDataDockDb.mcp.enabled` nas configurações de usuário para registrar o servidor. Para usar em outros clientes, aponte para o arquivo `dist/mcp-server.js` da extensão instalada. Exemplo com Claude Code no Windows, em que `0.1.7` é a versão instalada:
+No VS Code, ligue `auraDataDockDb.mcp.enabled` nas configurações de usuário para registrar o servidor. Para usar em outros clientes, aponte para o arquivo `dist/mcp-server.js` da extensão instalada. Exemplo com Claude Code no Windows, em que `0.2.0` é a versão instalada:
 
 ```bash
-claude mcp add aura-datadock-db -- node "%USERPROFILE%\.vscode\extensions\lucascodev.aura-datadock-db-0.1.7\dist\mcp-server.js"
+claude mcp add aura-datadock-db -- node "%USERPROFILE%\.vscode\extensions\lucascodev.aura-datadock-db-0.2.0\dist\mcp-server.js"
 ```
 
 Ferramentas disponíveis:
