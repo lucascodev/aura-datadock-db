@@ -227,7 +227,7 @@ export class MysqlAdapter implements DatabaseAdapter {
   }
 
   async readServerVersion(): Promise<string | undefined> {
-    const [rows] = await this.db.query<RowDataPacket[]>('SELECT VERSION() AS version');
+    const [rows] = await this.db.query<RowDataPacket[]>(this.flavor.serverVersionSql ?? 'SELECT VERSION() AS version');
     return extractServerVersion(String(rows[0]?.version ?? ''));
   }
 
