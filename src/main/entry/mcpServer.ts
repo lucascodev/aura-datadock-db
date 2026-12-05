@@ -30,7 +30,7 @@ const server = new McpServer({ name: 'aura-datadock-db', version: '0.1.7' });
 server.registerTool(
   'list_databases',
   {
-    description: 'Lists databases running in local Docker containers (Postgres, MySQL, MariaDB) and whether they can be queried.',
+    description: 'Lists databases running in local Docker containers (Postgres, MySQL, SQL Server, MongoDB and others) and whether they can be queried.',
     inputSchema: {},
   },
   async () => {
@@ -58,10 +58,10 @@ server.registerTool(
 server.registerTool(
   'describe_schema',
   {
-    description: 'Returns tables, columns and foreign keys of a container database. Use it before writing queries.',
+    description: 'Returns tables, columns and foreign keys of a container database; for MongoDB, collections with the fields of a sample of documents. Use it before writing queries.',
     inputSchema: {
       container: z.string().describe('Container name from list_databases'),
-      namespace: z.string().optional().describe('Schema (Postgres) or database (MySQL) to restrict the output'),
+      namespace: z.string().optional().describe('Schema (Postgres, SQL Server) or database (MySQL, MongoDB) to restrict the output'),
     },
   },
   async ({ container, namespace }) => {
@@ -74,10 +74,10 @@ server.registerTool(
 server.registerTool(
   'run_query',
   {
-    description: `Runs a read-only SQL query (SELECT, WITH, SHOW, EXPLAIN) and returns up to ${MAX_ROWS} rows as JSON. Writes are rejected.`,
+    description: `Runs a read-only query and returns up to ${MAX_ROWS} rows as JSON: SQL (SELECT, WITH, SHOW, EXPLAIN) in the dialect of the engine, or one mongosh find, aggregate, countDocuments or distinct for MongoDB. Writes are rejected.`,
     inputSchema: {
       container: z.string().describe('Container name from list_databases'),
-      sql: z.string().describe('SQL in the dialect of the container engine'),
+      sql: z.string().describe('SQL in the dialect of the container engine, or one mongosh statement for MongoDB'),
     },
   },
   async ({ container, sql }) => {
