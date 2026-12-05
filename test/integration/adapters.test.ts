@@ -5,6 +5,7 @@ import { createCsvEncoder } from '../../src/application/export/encoders/formats/
 import { buildRelationships } from '../../src/application/schema/relationships/buildRelationships';
 import { renderDdl } from '../../src/application/schema/rendering/ddl/renderDdl';
 import { scanStatements } from '../../src/application/query/analysis/statements/scanStatements';
+import { readQueryPlan } from '../../src/application/query/plan/readQueryPlan';
 import type { ConnectionTarget } from '../../src/domain/connection/model/ConnectionTarget';
 import type { DatabaseAdapter } from '../../src/domain/database/ports/DatabaseAdapter';
 import type { DriverId } from '../../src/domain/driver/model/DriverId';
@@ -260,6 +261,17 @@ describe.each(engines)('$kind adapter', (engine) => {
         expect(result.columnTypes).toHaveLength(2);
         expect(result.columnTypes?.[0]).toMatch(/int|numeric|decimal/);
         expect(result.columnTypes?.[1]).toMatch(/char|text|string/);
+      });
+
+      it('returns an Explain plan the plan view can read where the database prints one', async () => {
+        const plan = readQueryPlan(await adapter.explain('SELECT * FROM customers c JOIN orders o ON o.customer_id = c.id', 100));
+        if (!['postgres', 'yugabytedb', 'sqlserver'].includes(engine.kind)) {
+          expect(plan).toBeUndefined();
+          return;
+        }
+        expect(plan?.operation).toBeTruthy();
+        expect(plan?.children.length).toBeGreaterThan(0);
+        expect(plan?.totalCost).toBeGreaterThan(0);
       });
 
       it('stops at the row limit and reports truncation', async () => {
