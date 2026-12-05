@@ -20,7 +20,7 @@ Extensão open source para VS Code que conecta aos seus bancos Postgres, MySQL, 
 
 ## Recursos
 
-- **Descoberta automática**: detecta containers de Postgres, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB e SQL Server (incluindo PostGIS, TimescaleDB, pgvector e Percona) e lê usuário, senha e banco das variáveis de ambiente do container.
+- **Descoberta automática**: detecta containers de Postgres, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB e SQL Server (incluindo PostGIS, TimescaleDB, pgvector, Percona e as imagens da Bitnami) e lê usuário, senha e banco das variáveis de ambiente do container.
 - **Conexões salvas**: bancos locais ou remotos, com TLS, túnel SSH e connection string. O Docker é opcional.
 - **Todos os bancos do servidor**: uma conexão Postgres se expande nos bancos do servidor, então um container que cria vários bancos mostra todos eles.
 - **Seção DB Schema**: schemas, tabelas, views, colunas, índices e chaves estrangeiras da conexão selecionada, com filtro e ações no menu.
