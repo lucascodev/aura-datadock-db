@@ -454,7 +454,7 @@
         },
         {
           "command": "auraDataDockDb.newTableQuery",
-          "when": "view == auraDataDockDb.schema && viewItem =~ /^(table|view)( |$)/",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^(table|view) .*relational/",
           "group": "1_data@3"
         },
         {
@@ -469,7 +469,7 @@
         },
         {
           "command": "auraDataDockDb.showTableDdl",
-          "when": "view == auraDataDockDb.schema && viewItem =~ /^(table|view)( |$)/",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^(table|view) .*relational/",
           "group": "2_structure@3"
         },
         {
@@ -744,6 +744,7 @@
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",
     "@codemirror/commands": "^6.11.1",
+    "@codemirror/lang-javascript": "^6.2.5",
     "@codemirror/lang-sql": "^6.10.0",
     "@codemirror/language": "^6.13.1",
     "@codemirror/state": "^6.7.6",
@@ -751,6 +752,7 @@
     "@lezer/highlight": "^1.2.5",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "echarts": "^6.1.0",
+    "mongodb": "^7.10.0",
     "mysql2": "^3.24.6",
     "pg": "^8.23.1",
     "pg-cursor": "^2.22.1",
