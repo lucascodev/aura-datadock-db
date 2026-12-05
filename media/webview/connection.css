@@ -253,6 +253,9 @@ input:not([type='checkbox']), select {
 .driver-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  /* Each row takes the height of its tiles and the list scrolls; otherwise a tall list squeezes the rows to the
+     minimum height of a button and the notes spill onto the next tile. */
+  grid-auto-rows: max-content;
   align-content: start;
   gap: 10px;
   max-height: calc(100vh - 220px);

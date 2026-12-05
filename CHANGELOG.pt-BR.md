@@ -8,6 +8,7 @@ Todas as mudanças relevantes deste projeto são registradas aqui. O formato seg
 
 ### Adicionado
 
+- Driver do DuckDB: a conexão abre um arquivo `.duckdb`, com navegação, queries, edição numa transação, chaves e views, filtros tipados, exportação, IA e planos em texto. A biblioteca nativa dele é baixada no primeiro uso, as queries são canceladas na hora, e uma conexão somente leitura abre o arquivo no modo somente leitura do DuckDB.
 - Drivers que dependem de bibliotecas grandes ou nativas podem ser baixados no primeiro uso: a extensão pergunta antes, dizendo o tamanho e a licença, busca a versão fixada no registry npm por HTTPS, confere cada tarball com um checksum sha512 fixado e não roda script de instalação. **Instalar driver de arquivo…** instala sem internet, **Remover drivers baixados** apaga, e `auraDataDockDb.drivers.registry` define um mirror.
 - Driver do ClickHouse: bancos como namespaces, com navegação, queries, filtros tipados na tela de tabela, planos em texto, exportação, IA e MCP, e descoberta de containers `clickhouse/clickhouse-server`. Ele usa a interface HTTP e lê as linhas à medida que chegam; uma conexão somente leitura é garantida pelo próprio ClickHouse, e cancelar para a query no servidor.
 - Driver do Trino: catálogos como bancos e seus schemas como namespaces, com navegação, queries, filtros na tela de tabela, planos em texto, exportação, IA e MCP, e descoberta de containers `trinodb/trino`. Ele fala o protocolo HTTP do Trino diretamente, então cancelar para a query no servidor.

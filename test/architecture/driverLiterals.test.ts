@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { listDrivers } from '../../src/drivers/catalog/listDrivers';
 import { listSourceFiles, toSourcePath } from '../fixtures/sourceTree';
 
-const DRIVER_SPECIFIC_FOLDERS = ['drivers/', 'infrastructure/database/'];
+// The manifest of downloaded drivers names the package of each driver it lists.
+const DRIVER_SPECIFIC_FOLDERS = ['drivers/', 'infrastructure/database/', 'infrastructure/driverPackages/constants/'];
 
 describe('driver literals', () => {
   it('keeps decisions by driver inside the driver folders', () => {

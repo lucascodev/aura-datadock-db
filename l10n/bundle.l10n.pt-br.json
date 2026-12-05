@@ -549,7 +549,6 @@
   "Database files": "Arquivos de banco",
   "All files": "Todos os arquivos",
   "Database file": "Arquivo do banco",
-  "The file of the database. SQLite creates it when it does not exist.": "O arquivo do banco. O SQLite o cria quando ele não existe.",
   "The query was canceled.": "A query foi cancelada.",
   "A database in a single file": "Um banco num único arquivo",
   "The SQLite process stopped.": "O processo do SQLite parou.",
@@ -580,5 +579,8 @@
   "Download the {0} driver ({1} MB, {2} license)?": "Baixar o driver do {0} ({1} MB, licença {2})?",
   "The {0} library {1} is not shipped with the extension. It is fetched from the npm registry once, checked against the checksum the extension pins, and kept for the next connections.": "A biblioteca {0} {1} não vem com a extensão. Ela é baixada do registry npm uma vez, conferida com o checksum fixado pela extensão e guardada para as próximas conexões.",
   "Downloading the {0} driver…": "Baixando o driver do {0}…",
-  "A driver is still loaded, so its files are removed the next time VS Code starts.": "Um driver ainda está carregado, então os arquivos dele são removidos na próxima vez que o VS Code abrir."
+  "A driver is still loaded, so its files are removed the next time VS Code starts.": "Um driver ainda está carregado, então os arquivos dele são removidos na próxima vez que o VS Code abrir.",
+  "Analytics in a single file": "Análise num único arquivo",
+  "The file of the database. It is created when it does not exist.": "O arquivo do banco. Ele é criado quando não existe.",
+  "file": "arquivo"
 }

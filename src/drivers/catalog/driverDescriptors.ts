@@ -15,6 +15,7 @@ import { starrocksDriver } from '../starrocks/descriptor';
 import { cockroachdbDriver } from '../cockroachdb/descriptor';
 import { clickhouseDriver } from '../clickhouse/descriptor';
 import { sqliteDriver } from '../sqlite/descriptor';
+import { duckdbDriver } from '../duckdb/descriptor';
 import { mariadbDriver } from '../mariadb/descriptor';
 import { mongodbDriver } from '../mongodb/descriptor';
 import { mysqlDriver } from '../mysql/descriptor';
@@ -48,5 +49,6 @@ export const DRIVER_DESCRIPTORS: readonly DriverDescriptor[] = [
   trinoDriver,
   clickhouseDriver,
   sqliteDriver,
+  duckdbDriver,
   mongodbDriver,
 ];
