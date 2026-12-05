@@ -16,6 +16,10 @@ Todas as mudanças relevantes deste projeto são registradas aqui. O formato seg
 
 - O driver de uma conexão é escolhido num diálogo com busca e categorias, em vez de uma lista suspensa.
 
+### Corrigido
+
+- Containers de Postgres, MySQL e MariaDB das imagens da Bitnami pediam senha: as variáveis `POSTGRESQL_*`, `*_ROOT_USER` e `ALLOW_EMPTY_PASSWORD` agora são lidas.
+
 ## [0.1.7] - 2026-11-20
 
 ### Adicionado

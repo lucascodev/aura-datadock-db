@@ -20,7 +20,7 @@ Open source VS Code extension that connects to your Postgres, MySQL, MariaDB, Co
 
 ## Features
 
-- **Automatic discovery**: detects Postgres, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB and SQL Server containers (including PostGIS, TimescaleDB, pgvector and Percona) and reads the user, password and database from the container's environment variables.
+- **Automatic discovery**: detects Postgres, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB and SQL Server containers (including PostGIS, TimescaleDB, pgvector, Percona and the Bitnami images) and reads the user, password and database from the container's environment variables.
 - **Saved connections**: local or remote databases, with TLS, SSH tunnel and connection string. Docker is optional.
 - **Every database on the server**: a Postgres connection expands into the databases of the server, so a container that creates several databases shows all of them.
 - **DB Schema section**: schemas, tables, views, columns, indexes and foreign keys of the selected connection, with a filter and menu actions.
