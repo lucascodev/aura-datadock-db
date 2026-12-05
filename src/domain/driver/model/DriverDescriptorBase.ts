@@ -17,6 +17,8 @@ interface DriverDatabaseField {
 
 interface DriverDockerSupport {
   readonly imagePatterns: readonly RegExp[];
+  /** The port the server listens on inside its container, when it is not the default port, as 9050 for the BigQuery emulator. */
+  readonly containerPort?: number;
   /** Reads the credentials from the environment of the container and, for images configured that way, its command. */
   resolveCredentials(env: Readonly<Record<string, string>>, command: readonly string[]): ResolvedCredentials;
 }
