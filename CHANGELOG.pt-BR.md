@@ -18,6 +18,7 @@ Todas as mudanças relevantes deste projeto são registradas aqui. O formato seg
 ### Alterado
 
 - O driver de uma conexão é escolhido num diálogo com busca e categorias, em vez de uma lista suspensa.
+- As telas compartilham um mesmo conjunto de estilos que segue as cores do tema do VS Code, e os botões da tela de tabela mostram ícones no lugar de símbolos.
 
 ### Corrigido
 

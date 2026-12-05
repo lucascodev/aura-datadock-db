@@ -18,6 +18,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 ### Changed
 
 - The driver of a connection is chosen in a dialog with search and categories, instead of a dropdown list.
+- The screens share one set of styles that follows the colors of the VS Code theme, and the buttons of the table screen show icons instead of symbols.
 
 ### Fixed
 
