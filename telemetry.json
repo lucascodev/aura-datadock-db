@@ -19,7 +19,7 @@
       "driver": {
         "classification": "SystemMetaData",
         "purpose": "FeatureInsight",
-        "comment": "Database type: postgres, mysql, mariadb, cockroachdb, yugabytedb, tidb or sqlserver."
+        "comment": "Database type: postgres, mysql, mariadb, cockroachdb, yugabytedb, tidb, sqlserver or mongodb."
       },
       "source": {
         "classification": "SystemMetaData",

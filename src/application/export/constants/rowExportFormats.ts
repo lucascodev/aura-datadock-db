@@ -11,5 +11,5 @@ export const ROW_EXPORT_FORMATS: readonly RowExportFormat[] = [
   { id: 'json', label: () => 'JSON', extension: 'json', createEncoder: createJsonEncoder },
   { id: 'ndjson', label: () => 'NDJSON', extension: 'ndjson', createEncoder: createNdjsonEncoder },
   { id: 'markdown', label: () => l10n.t('Markdown table'), extension: 'md', createEncoder: createMarkdownEncoder },
-  { id: 'sql', label: () => 'SQL INSERT', extension: 'sql', createEncoder: createSqlInsertEncoder },
+  { id: 'sql', label: () => 'SQL INSERT', extension: 'sql', isRelationalOnly: true, createEncoder: createSqlInsertEncoder },
 ];

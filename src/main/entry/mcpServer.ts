@@ -3,10 +3,10 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod';
 import { ConnectionManager } from '../../application/connections/lifecycle/ConnectionManager';
 import { describeSchema } from '../../application/schema/loading/describeSchema';
-import { classifyQuery } from '../../application/query/analysis/classification/classifyQuery';
+import { classifyQueryText } from '../../application/query/language/classifyQueryText';
 import { formatValue } from '../../application/format/text/formatValue';
 import { uniqueColumnNames } from '../../application/format/text/uniqueColumnNames';
-import { scanStatements } from '../../application/query/analysis/statements/scanStatements';
+import { scanQueryStatements } from '../../application/query/language/scanQueryStatements';
 import { type ConnectionTarget } from '../../domain/connection/model/ConnectionTarget';
 import { isReachable } from '../../domain/connection/rules/isReachable';
 import { isMissingPassword } from '../../application/connections/readiness/isMissingPassword';
@@ -30,7 +30,7 @@ const server = new McpServer({ name: 'aura-datadock-db', version: '0.1.7' });
 server.registerTool(
   'list_databases',
   {
-    description: 'Lists databases running in local Docker containers (Postgres, MySQL, MariaDB) and whether they can be queried.',
+    description: 'Lists databases running in local Docker containers (Postgres, MySQL, SQL Server, MongoDB and others) and whether they can be queried.',
     inputSchema: {},
   },
   async () => {
@@ -58,10 +58,10 @@ server.registerTool(
 server.registerTool(
   'describe_schema',
   {
-    description: 'Returns tables, columns and foreign keys of a container database. Use it before writing queries.',
+    description: 'Returns tables, columns and foreign keys of a container database; for MongoDB, collections with the fields of a sample of documents. Use it before writing queries.',
     inputSchema: {
       container: z.string().describe('Container name from list_databases'),
-      namespace: z.string().optional().describe('Schema (Postgres) or database (MySQL) to restrict the output'),
+      namespace: z.string().optional().describe('Schema (Postgres, SQL Server) or database (MySQL, MongoDB) to restrict the output'),
     },
   },
   async ({ container, namespace }) => {
@@ -74,15 +74,15 @@ server.registerTool(
 server.registerTool(
   'run_query',
   {
-    description: `Runs a read-only SQL query (SELECT, WITH, SHOW, EXPLAIN) and returns up to ${MAX_ROWS} rows as JSON. Writes are rejected.`,
+    description: `Runs a read-only query and returns up to ${MAX_ROWS} rows as JSON: SQL (SELECT, WITH, SHOW, EXPLAIN) in the dialect of the engine, or one mongosh find, aggregate, countDocuments or distinct for MongoDB. Writes are rejected.`,
     inputSchema: {
       container: z.string().describe('Container name from list_databases'),
-      sql: z.string().describe('SQL in the dialect of the container engine'),
+      sql: z.string().describe('SQL in the dialect of the container engine, or one mongosh statement for MongoDB'),
     },
   },
   async ({ container, sql }) => {
     const target = await requireTarget(container);
-    const classification = classifyQuery(sql, target.kind);
+    const classification = classifyQueryText(sql, target.kind);
     if (classification.risk !== 'read') {
       return error(`Rejected: only read-only queries are allowed through MCP. ${classification.reasons.join('; ')}`);
     }
@@ -90,7 +90,7 @@ server.registerTool(
       return error('Rejected: send one statement at a time.');
     }
 
-    const [statement] = scanStatements(sql, target.kind);
+    const [statement] = scanQueryStatements(sql, target.kind);
     const adapter = await connections.getAdapter(target.id);
     const result = await adapter.runQuery(statement.text, MAX_ROWS);
     const columns = uniqueColumnNames(result.columns);

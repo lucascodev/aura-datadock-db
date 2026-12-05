@@ -26,7 +26,8 @@ src/
     catalog/          Busca no catálogo e quoting de identificadores
     postgres/, mysql/, mariadb/,
     cockroachdb/, yugabytedb/, tidb/,
-    sqlserver/        Descrição e dialeto de cada banco
+    sqlserver/, mongodb/   Descrição e dialeto de cada banco
+    sql/              Acesso ao dialeto SQL, que drivers de documentos não têm
     standard/         Statements e capacidades comuns aos drivers que seguem o SQL padrão
   application/      Regras e casos de uso, sem bibliotecas externas
     ai/               Contrato de provedor e montagem do prompt
@@ -103,6 +104,8 @@ Tudo o que muda de um banco para outro fica em `drivers/` e em `infrastructure/d
 `DriverId` é uma string, e não uma união fechada: o catálogo é a fonte da verdade, e ids desconhecidos são recusados na borda, ao ler as conexões salvas.
 
 O dialeto é dividido em conjuntos pequenos de regras (`LexicalRules`, `LiteralRules`, `StatementRules`, `TypeRules`), para que o código que só lê SQL dependa só das regras léxicas. Paginação e mudanças de coluna vêm do dialeto, porque SQL Server e Oracle não escrevem `LIMIT`. A descrição também declara o que o driver sabe fazer (`capabilities`: alterar linhas, alterar estrutura) e se ele precisa de senha (`authentication`). A tela de tabela e os menus da árvore de schema seguem as capacidades, e um driver com senha opcional, como o Trino, abre sem pedir senha.
+
+Os drivers têm dois modelos de dados. Um driver relacional (`SqlDriverDescriptor`) traz um dialeto SQL; um driver de documentos (`DocumentDriverDescriptor`), como o MongoDB, não traz nenhum. O código que escreve ou lê SQL pede o dialeto por `getSqlDialect`, que falha alto para um driver de documentos, então nenhum caminho SQL roda por engano. O port do adapter é o mesmo para os dois: um comando é texto na linguagem do banco. No MongoDB, a tela de tabela monta comandos de documentos (`DocumentCommand`, em `domain/database/model`) e os envia como JSON em Extended JSON, então os valores mantêm o tipo sem que a aplicação importe o driver; o editor envia texto mongosh, que `application/query/mongosh` lê para os mesmos comandos sem executar JavaScript. O adapter converte o JSON em BSON e executa. `scanQueryStatements`, `classifyQueryText` e `describeQueryLanguage` escolhem as regras de SQL ou de mongosh pelo modelo de dados, e o risco de um comando mongosh vem da operação, não de palavras-chave.
 
 Driver e adapter são coisas separadas porque vários bancos falam o mesmo protocolo: MySQL, MariaDB e TiDB usam o adapter do MySQL, e Postgres, CockroachDB e YugabyteDB usam o do Postgres. O que muda entre eles fica num flavor entregue ao adapter: o CockroachDB cancela uma query com `CANCEL QUERIES` em vez de `pg_cancel_backend`, e o TiDB não tem sessão somente leitura. Um banco baseado em arquivo, como o SQLite, ainda precisaria de um formulário sem host e porta.
 

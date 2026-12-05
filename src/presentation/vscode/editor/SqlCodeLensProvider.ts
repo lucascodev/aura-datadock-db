@@ -1,7 +1,8 @@
 import * as vscode from 'vscode';
-import { scanStatements } from '../../../application/query/analysis/statements/scanStatements';
+import { scanQueryStatements } from '../../../application/query/language/scanQueryStatements';
 import type { ConnectionTarget } from '../../../domain/connection/model/ConnectionTarget';
 import { l10n } from '../../../domain/i18n/translation/l10n';
+import { SQL_LANGUAGE_ID } from '../constants/sqlLanguageId';
 
 const MAX_STATEMENT_LENSES = 200;
 
@@ -25,6 +26,10 @@ export class SqlCodeLensProvider implements vscode.CodeLensProvider {
       return [];
     }
     const target = this.dependencies.connectionFor(document);
+    // Only SQL files ask for a database; other files get lenses once they are bound to one.
+    if (!target && document.languageId !== SQL_LANGUAGE_ID) {
+      return [];
+    }
     return [connectionLens(target), ...statementLenses(document, target)];
   }
 }
@@ -38,7 +43,7 @@ function connectionLens(target: ConnectionTarget | undefined): vscode.CodeLens {
 }
 
 function statementLenses(document: vscode.TextDocument, target: ConnectionTarget | undefined): vscode.CodeLens[] {
-  const statements = scanStatements(document.getText(), target?.kind).slice(0, MAX_STATEMENT_LENSES);
+  const statements = scanQueryStatements(document.getText(), target?.kind).slice(0, MAX_STATEMENT_LENSES);
 
   return statements.flatMap((statement) => {
     const position = document.positionAt(statement.start);

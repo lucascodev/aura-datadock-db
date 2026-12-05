@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { chooseDefaultNamespace } from '../../../../application/schema/loading/chooseDefaultNamespace';
-import { SCHEMA_EXPORT_FORMATS } from '../../../../application/schema/constants/schemaExportFormats';
+import { listSchemaExportFormats } from '../../../../application/schema/exporting/listSchemaExportFormats';
 import type { ConnectionTarget } from '../../../../domain/connection/model/ConnectionTarget';
 import type { DataDockContext } from '../model/DataDockContext';
 import { l10n } from '../../../../domain/i18n/translation/l10n';
@@ -20,7 +20,7 @@ export async function exportSchema(context: DataDockContext, argument: SchemaCom
       return;
     }
     const picked = await vscode.window.showQuickPick(
-      SCHEMA_EXPORT_FORMATS.map((format) => ({ label: format.label(), description: `.${format.extension}`, id: format.id })),
+      listSchemaExportFormats(location.target.kind).map((format) => ({ label: format.label(), description: `.${format.extension}`, id: format.id })),
       { placeHolder: l10n.t('Export {0} as', namespace) },
     );
     if (picked) {

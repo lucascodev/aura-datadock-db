@@ -11,7 +11,7 @@ export async function newTableQuery(context: DataDockContext, node: TableNode): 
   try {
     const adapter = await context.connections.getAdapter(target.id);
     const limit = context.config().get<number>('table.pageSize', 100);
-    await openBoundDocument(context, target.key, `${adapter.buildSelectPreview(node.table, limit)}\n`);
+    await openBoundDocument(context, target, `${adapter.buildSelectPreview(node.table, limit)}\n`);
   } catch (error) {
     vscode.window.showErrorMessage(error instanceof Error ? error.message : String(error));
   }

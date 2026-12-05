@@ -19,7 +19,8 @@ export interface TableColumnView {
 export interface TablePropertiesView {
   readonly table: TableDefinition;
   readonly incomingReferences: readonly IncomingReference[];
-  readonly ddl: string;
+  /** Missing for collections, which have no DDL. */
+  readonly ddl?: string;
   readonly diagramSchema: NamespaceSchema;
 }
 

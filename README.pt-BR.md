@@ -2,7 +2,7 @@
 
 [English](README.md) | **Português (Brasil)**
 
-Extensão open source para VS Code que conecta aos seus bancos Postgres, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB e SQL Server. Os que rodam em containers Docker aparecem sozinhos, sem nenhuma configuração, e os demais você adiciona com conexão direta ou por túnel SSH. Ela mostra schemas, tabelas e colunas na barra lateral, desenha o diagrama do banco, executa queries, exporta dados e schema, e entrega o schema para a IA que você já usa.
+Extensão open source para VS Code que conecta aos seus bancos Postgres, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB, SQL Server e MongoDB. Os que rodam em containers Docker aparecem sozinhos, sem nenhuma configuração, e os demais você adiciona com conexão direta ou por túnel SSH. Ela mostra schemas, tabelas e colunas na barra lateral, desenha o diagrama do banco, executa queries, exporta dados e schema, e entrega o schema para a IA que você já usa.
 
 ## Capturas de tela
 
@@ -20,12 +20,12 @@ Extensão open source para VS Code que conecta aos seus bancos Postgres, MySQL, 
 
 ## Recursos
 
-- **Descoberta automática**: detecta containers de Postgres, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB e SQL Server (incluindo PostGIS, TimescaleDB, pgvector, Percona e as imagens da Bitnami) e lê usuário, senha e banco das variáveis de ambiente do container.
+- **Descoberta automática**: detecta containers de Postgres, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB, SQL Server e MongoDB (incluindo PostGIS, TimescaleDB, pgvector, Percona e as imagens da Bitnami) e lê usuário, senha e banco das variáveis de ambiente do container.
 - **Conexões salvas**: bancos locais ou remotos, com TLS, túnel SSH e connection string. O Docker é opcional.
 - **Todos os bancos do servidor**: uma conexão Postgres se expande nos bancos do servidor, então um container que cria vários bancos mostra todos eles.
 - **Seção DB Schema**: schemas, tabelas, views, colunas, índices e chaves estrangeiras da conexão selecionada, com filtro e ações no menu.
 - **Tela de tabela**: abas Propriedades, Dados e Diagrama. Edite células, adicione, duplique e exclua linhas, filtre por expressão SQL, veja os dados em grade, texto ou registro, e rode SQL embaixo da grade, com gravação em transação.
-- **Drivers**: PostgreSQL, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB e SQL Server, com arquitetura pronta para novos bancos.
+- **Drivers**: PostgreSQL, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB, SQL Server e MongoDB, com arquitetura pronta para novos bancos.
 - **Diagrama ER / MER**: tabelas e relacionamentos em notação pé-de-galinha, com cardinalidade derivada das constraints, nos níveis todas as colunas, só chaves e só entidades.
 - **Editor de queries**: executa a seleção, o comando sob o cursor ou o arquivo inteiro, com autocomplete de tabelas e colunas, `EXPLAIN`, cancelamento e histórico. Cada arquivo fica ligado ao seu banco.
 - **Grade de resultados**: uma aba por comando, ordenação, filtro, cópia de célula, linha ou coluna, e rolagem fluida com muitas linhas.
@@ -63,7 +63,7 @@ Se a senha do container vier de um arquivo de secret (`POSTGRES_PASSWORD_FILE`, 
 
 ### Adicionando uma conexão
 
-O formulário de **Adicionar conexão** tem três abas. Cole uma connection string (`postgres://`, `mysql://`, `mariadb://`, `cockroachdb://`, `yugabytedb://`, `tidb://`, `sqlserver://`, as formas `jdbc:` ou uma string `Server=...;Database=...` do SQL Server) para preencher os campos, e use **Testar conexão** antes de salvar. O driver é escolhido num diálogo com busca e categorias.
+O formulário de **Adicionar conexão** tem três abas. Cole uma connection string (`postgres://`, `mysql://`, `mariadb://`, `cockroachdb://`, `yugabytedb://`, `tidb://`, `sqlserver://`, `mongodb://`, as formas `jdbc:` ou uma string `Server=...;Database=...` do SQL Server) para preencher os campos, e use **Testar conexão** antes de salvar. O driver é escolhido num diálogo com busca e categorias.
 
 No SQL Server, um host escrito como `servidor\INSTANCIA` chega a uma instância nomeada pelo SQL Browser, então a porta não é usada, e um usuário escrito como `DOMINIO\usuario` entra com login do Windows (NTLM). Nenhum dos dois funciona por túnel SSH.
 
@@ -149,7 +149,7 @@ O menu da árvore tem **Criar tabela**, **Adicionar coluna**, **Renomear tabela*
 
 Um banco remoto pode ser produção, por isso:
 
-- Novas conexões remotas vêm em **somente leitura**. A proteção vale na extensão e na sessão do banco. O TiDB e o SQL Server não têm sessão somente leitura, então neles a proteção vale só na extensão.
+- Novas conexões remotas vêm em **somente leitura**. A proteção vale na extensão e na sessão do banco. O TiDB, o SQL Server e o MongoDB não têm sessão somente leitura, então neles a proteção vale só na extensão.
 - Sem o somente leitura, **qualquer escrita pede confirmação**, mesmo com `auraDataDockDb.confirmDestructiveQueries` desligado.
 - Uma conexão salva **nunca vira a conexão ativa sozinha**. Ela só é usada depois de você escolher.
 - A árvore, o editor e a barra de status mostram quando o banco é remoto.
@@ -165,6 +165,15 @@ Um banco remoto pode ser produção, por isso:
 | Trocar o banco do arquivo | Clique no nome do banco no topo do arquivo ou na barra de status |
 
 Comandos em sequência rodam um por vez e param no primeiro erro, com um resultado por comando. Cada um é confirmado separadamente; para agrupar, use `BEGIN` e `COMMIT` no próprio arquivo. Clique duas vezes em uma célula para abrir o valor completo em um editor, com JSON formatado.
+
+### MongoDB
+
+As coleções aparecem na árvore como as tabelas do seu banco. Como documentos não têm colunas fixas, os campos vêm de uma amostra de até 100 documentos de cada coleção, com `_id` como chave, o tipo que o MongoDB dá a cada campo (`mixed` quando varia) e os índices.
+
+- **Tela de tabela**: o campo de filtro recebe um documento de filtro, como `{"status": "paid"}`, e os filtros rápidos viram operadores do MongoDB. Uma célula editada volta com o tipo do seu campo: número continua número, `_id` vira ObjectId, e documentos embutidos e arrays recebem JSON. `_id` e campos binários não podem ser editados. **Adicionar linha** insere um documento, e um `_id` vazio é gerado pelo MongoDB.
+- **Editor**: **Nova query** abre um arquivo mongosh do banco. Ele executa uma chamada por comando, como `db.orders.find({ status: 'paid' }).sort({ total: -1 }).limit(10)`, `aggregate`, `countDocuments`, `distinct`, `insertOne`, `updateMany`, `deleteOne`, `createIndex` ou `drop`, com `ObjectId`, `ISODate`, `NumberLong`, `NumberDecimal`, `UUID` e expressões regulares como valores. O texto é lido pela extensão e nunca executado como JavaScript, então variáveis, funções e laços não são aceitos. **Explain** mostra o plano de um `find` ou `aggregate`.
+- **Proteção**: escritas são reconhecidas pela operação, não por palavras-chave: `deleteMany({})` e `drop()` contam como destrutivos, e um `aggregate` com `$out` ou `$merge` como escrita.
+- **Exportação**: JSON, NDJSON, CSV e Markdown. Exportações em SQL, o DDL e o diagrama de relacionamentos não se aplicam.
 
 ### Gráficos
 
@@ -220,7 +229,8 @@ O DDL é gerado a partir do catálogo do banco e inclui colunas, chaves primári
 
 - **SQL Server**: valores `decimal`, `numeric` e `money` com mais de 15 dígitos significativos perdem precisão, porque o driver os entrega como números do JavaScript. Valores `datetimeoffset` vêm em UTC, sem o fuso original.
 - **CockroachDB**: cancelar uma query exige o privilégio `CANCELQUERY`, ou o papel `admin`.
-- **TiDB e SQL Server**: conexões somente leitura são protegidas só pela extensão, já que esses bancos não têm sessão somente leitura.
+- **TiDB, SQL Server e MongoDB**: conexões somente leitura são protegidas só pela extensão, já que esses bancos não têm sessão somente leitura.
+- **MongoDB**: os campos de uma coleção vêm de uma amostra, então um campo que só aparece em documentos fora dela não vira coluna. Num servidor sem replica set, as alterações de um salvamento rodam em ordem, sem transação, e param na primeira falha. Strings `mongodb+srv://` e listas de hosts ainda não são suportadas: a extensão conecta direto no host e na porta informados.
 
 ## Configurações
 
@@ -257,7 +267,7 @@ O que é enviado:
 
 - Que a extensão iniciou.
 - O identificador de cada comando executado, como `runQuery` ou `showDiagram`.
-- Quando uma conexão abre: o tipo do banco (`postgres`, `mysql`, `mariadb`, `cockroachdb`, `yugabytedb`, `tidb` ou `sqlserver`), se veio do Docker ou de uma conexão salva, e se usa SSH ou é remota.
+- Quando uma conexão abre: o tipo do banco (`postgres`, `mysql`, `mariadb`, `cockroachdb`, `yugabytedb`, `tidb`, `sqlserver` ou `mongodb`), se veio do Docker ou de uma conexão salva, e se usa SSH ou é remota.
 - A versão da extensão, o editor (VS Code, Cursor e outros), o sistema operacional e o identificador anônimo da máquina gerado pelo VS Code.
 
 O que nunca é enviado: host, porta, usuário, senha, nomes de banco, schema, tabela ou coluna, texto das queries, dados das linhas, caminhos de arquivo e mensagens de erro.

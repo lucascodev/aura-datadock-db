@@ -54,7 +54,7 @@ services:
       retries: 90
 
   # Engines whose images are slow to pull and start, so they only run when asked for:
-  # npm run test:integration -- --engines cockroachdb,yugabytedb,tidb,sqlserver
+  # npm run test:integration -- --engines cockroachdb,yugabytedb,tidb,sqlserver,mongodb
   cockroachdb:
     image: cockroachdb/cockroach:v26.4.2
     profiles: [cockroachdb]
@@ -99,6 +99,23 @@ services:
       interval: 2s
       timeout: 5s
       retries: 90
+
+  mongodb:
+    image: mongo:8
+    profiles: [mongodb]
+    environment:
+      # Must match MONGODB_ROOT in scripts/seedIntegrationEngines.mjs.
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: "Datadock!2026"
+    ports:
+      - "127.0.0.1:57017:27017"
+    tmpfs:
+      - /data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
 
   postgres-tls:
     image: postgres:17

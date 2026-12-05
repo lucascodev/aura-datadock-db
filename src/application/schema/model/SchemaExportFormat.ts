@@ -7,5 +7,7 @@ export interface SchemaExportFormat {
   readonly label: () => string;
   readonly extension: string;
   readonly languageId: string;
+  /** Describes tables and their keys, which a database of documents does not have. */
+  readonly isRelationalOnly?: boolean;
   render(schema: NamespaceSchema): string;
 }

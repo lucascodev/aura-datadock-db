@@ -1,17 +1,17 @@
 import * as vscode from 'vscode';
-import type { DriverCapabilities } from '../../../../../domain/driver/model/DriverCapabilities';
+import type { DriverDescriptor } from '../../../../../domain/driver/model/DriverDescriptor';
 import { schemaContextValue } from './schemaContextValue';
 
 export class NamespaceNode extends vscode.TreeItem {
   constructor(
     readonly targetId: string,
     readonly namespace: string,
-    capabilities: DriverCapabilities,
+    driver: DriverDescriptor,
     isExpanded = false,
   ) {
     super(namespace, isExpanded ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed);
     this.id = `namespace:${targetId}:${namespace}`;
-    this.contextValue = schemaContextValue('namespace', capabilities);
+    this.contextValue = schemaContextValue('namespace', driver);
     this.iconPath = new vscode.ThemeIcon('symbol-namespace');
   }
 }

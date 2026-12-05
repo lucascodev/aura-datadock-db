@@ -8,7 +8,7 @@ import { EditorView, keymap, placeholder } from '@codemirror/view';
 import { classHighlighter } from '@lezer/highlight';
 import type { DriverId } from '../../../../../domain/driver/model/DriverId';
 import { createElement } from '../../../shared/dom/createElement';
-import { createSqlLanguage } from '../language/createSqlLanguage';
+import { createFieldLanguage } from '../language/createFieldLanguage';
 
 interface SqlFieldOptions {
   readonly className: string;
@@ -25,12 +25,13 @@ export class SqlField {
   readonly element: HTMLElement;
   private readonly view: EditorView;
   private readonly language = new Compartment();
+  private readonly hint = new Compartment();
 
   constructor(options: SqlFieldOptions) {
     this.element = createElement('div', { className: options.className });
     this.view = new EditorView({
       parent: this.element,
-      state: EditorState.create({ extensions: [this.language.of([]), createExtensions(options)] }),
+      state: EditorState.create({ extensions: [this.language.of([]), this.hint.of(createHint(options.placeholder ?? '', options.ariaLabel)), createExtensions(options)] }),
     });
   }
 
@@ -45,8 +46,16 @@ export class SqlField {
   }
 
   setDriver(kind: DriverId): void {
-    this.view.dispatch({ effects: this.language.reconfigure(createSqlLanguage(kind)) });
+    this.view.dispatch({ effects: this.language.reconfigure(createFieldLanguage(kind)) });
   }
+
+  setHint(placeholderText: string, ariaLabel: string): void {
+    this.view.dispatch({ effects: this.hint.reconfigure(createHint(placeholderText, ariaLabel)) });
+  }
+}
+
+function createHint(placeholderText: string, ariaLabel: string): Extension {
+  return [placeholder(placeholderText), EditorView.contentAttributes.of({ 'aria-label': ariaLabel, spellcheck: 'false' })];
 }
 
 function createExtensions(options: SqlFieldOptions): Extension {
@@ -55,9 +64,7 @@ function createExtensions(options: SqlFieldOptions): Extension {
     history(),
     syntaxHighlighting(classHighlighter),
     autocompletion({ override: [options.completions] }),
-    placeholder(options.placeholder ?? ''),
     options.wrapsLines ? EditorView.lineWrapping : [],
-    EditorView.contentAttributes.of({ 'aria-label': options.ariaLabel, spellcheck: 'false' }),
     EditorView.updateListener.of((update) => {
       if (update.docChanged) {
         options.onChange(update.state.doc.toString());

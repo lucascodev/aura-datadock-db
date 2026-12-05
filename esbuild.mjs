@@ -18,9 +18,13 @@ const nodeBundle = {
   platform: 'node',
   format: 'cjs',
   target: 'node20',
-  external: ['vscode', 'pg-native'],
-  // tedious loads the Azure identity SDK only for Microsoft Entra ID sign-in, which the extension does not offer.
-  alias: { '@azure/identity': './scripts/stubs/azureIdentity.cjs' },
+  // The mongodb driver loads these only for compression, Kerberos, field encryption or cloud sign-in, none of which the extension offers.
+  external: ['vscode', 'pg-native', 'kerberos', 'snappy', '@mongodb-js/zstd', 'mongodb-client-encryption', '@aws-sdk/credential-providers', 'gcp-metadata', 'socks'],
+  alias: {
+    // tedious loads the Azure identity SDK only for Microsoft Entra ID sign-in, which the extension does not offer.
+    '@azure/identity': './scripts/stubs/azureIdentity.cjs',
+    'whatwg-url': './scripts/stubs/whatwgUrl.cjs',
+  },
 };
 
 const webviewBundle = {

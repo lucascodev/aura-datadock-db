@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { DEFAULT_HOST } from '../../constants/defaultHost';
 import type { ConnectionConfiguration } from 'tedious';
 import type { ConnectionTarget } from '../../../../domain/connection/model/ConnectionTarget';
 import type { ConnectionTls } from '../../../../domain/connection/model/ConnectionTls';
@@ -6,7 +7,6 @@ import { CONNECT_TIMEOUT_MS } from '../../constants/connectTimeout';
 import { APPLICATION_NAME } from '../../constants/applicationName';
 import { splitSqlServerName } from './splitSqlServerName';
 
-const DEFAULT_HOST = 'localhost';
 // Long reads are stopped by the user, not by a timer.
 const NO_REQUEST_TIMEOUT = 0;
 

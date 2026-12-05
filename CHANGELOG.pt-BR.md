@@ -12,6 +12,7 @@ Todas as mudanças relevantes deste projeto são registradas aqui. O formato seg
 - Driver de SQL Server, com descoberta de containers `mcr.microsoft.com/mssql/server` e Azure SQL Edge. Scripts são divididos nas linhas `GO` e nomes entre colchetes são reconhecidos. O SQL Server não tem sessão somente leitura, e como o T-SQL não tem `EXPLAIN`, o **Explicar query** mostra o plano estimado do `SHOWPLAN_ALL`, sem executar o comando.
 - O campo de connection string também lê strings `jdbc:`, com usuário e senha passados como parâmetros, e as formas ADO.NET (`Server=...;Database=...`) e JDBC do SQL Server.
 - Instâncias nomeadas (`servidor\INSTANCIA`) e login do Windows (`DOMINIO\usuario`) no SQL Server.
+- Driver de MongoDB: descoberta de containers `mongo`, Bitnami e Community Server, coleções com campos deduzidos de uma amostra, filtro e edição de documentos na tela de tabela, queries mongosh no editor (lidas pela extensão, nunca executadas como JavaScript), plano de `find` e `aggregate`, exportação, IA e MCP. Conexões somente leitura são protegidas só pela extensão.
 - Certificado do cliente (TLS mútuo) para Postgres, CockroachDB, YugabyteDB, MySQL, MariaDB e TiDB, na aba Segurança.
 
 ### Alterado

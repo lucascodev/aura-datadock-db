@@ -12,6 +12,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 - SQL Server driver, with discovery of `mcr.microsoft.com/mssql/server` and Azure SQL Edge containers. Scripts split on `GO` lines and bracketed names are understood. SQL Server has no read-only session, and since T-SQL has no `EXPLAIN`, **Explain Query** shows the estimated plan from `SHOWPLAN_ALL`, without running the statement.
 - The connection string field also reads `jdbc:` strings, with the user and password given as parameters, and the ADO.NET (`Server=...;Database=...`) and JDBC forms of SQL Server.
 - SQL Server named instances (`server\INSTANCE`) and Windows sign-in (`DOMAIN\user`).
+- MongoDB driver: discovery of `mongo`, Bitnami and Community Server containers, collections with fields inferred from a sample, filtering and editing documents on the table screen, mongosh queries in the editor (read by the extension, never run as JavaScript), plans of `find` and `aggregate`, export, AI and MCP. Read-only connections are protected by the extension alone.
 - Client certificates (mutual TLS) for Postgres, CockroachDB, YugabyteDB, MySQL, MariaDB and TiDB, on the Security tab.
 
 ### Changed

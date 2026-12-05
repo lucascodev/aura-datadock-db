@@ -3,7 +3,7 @@ import { open, rm } from 'node:fs/promises';
 import { writeRowBatches } from '../../../../../application/export/encoders/writing/writeRowBatches';
 import type { WriteRowBatchesResult } from '../../../../../application/export/model/WriteRowBatchesResult';
 import type { RowExportFormat } from '../../../../../application/export/model/RowExportFormat';
-import { ROW_EXPORT_FORMATS } from '../../../../../application/export/constants/rowExportFormats';
+import { listRowExportFormats } from '../../../../../application/export/formats/listRowExportFormats';
 import type { ConnectionTarget } from '../../../../../domain/connection/model/ConnectionTarget';
 import type { DatabaseAdapter } from '../../../../../domain/database/ports/DatabaseAdapter';
 import type { ParameterizedStatement } from '../../../../../domain/database/model/ParameterizedStatement';
@@ -26,7 +26,7 @@ interface ExportJob {
 
 export async function exportRows(context: DataDockContext, target: ConnectionTarget, table: TableLocation, statement: ParameterizedStatement): Promise<void> {
   const picked = await vscode.window.showQuickPick(
-    ROW_EXPORT_FORMATS.map((format) => ({ label: format.label(), description: `.${format.extension}`, format })),
+    listRowExportFormats(target.kind).map((format) => ({ label: format.label(), description: `.${format.extension}`, format })),
     { placeHolder: l10n.t('Export the rows of {0} as', table.name) },
   );
   if (!picked) {

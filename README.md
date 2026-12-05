@@ -2,7 +2,7 @@
 
 **English** | [Português (Brasil)](README.pt-BR.md)
 
-Open source VS Code extension that connects to your Postgres, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB and SQL Server databases. Databases running in Docker containers show up on their own, with no configuration, and you add the rest with a direct connection or an SSH tunnel. It shows schemas, tables and columns in the sidebar, draws the database diagram, runs queries, exports data and schema, and hands the schema to the AI you already use.
+Open source VS Code extension that connects to your Postgres, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB, SQL Server and MongoDB databases. Databases running in Docker containers show up on their own, with no configuration, and you add the rest with a direct connection or an SSH tunnel. It shows schemas, tables and columns in the sidebar, draws the database diagram, runs queries, exports data and schema, and hands the schema to the AI you already use.
 
 ## Screenshots
 
@@ -20,12 +20,12 @@ Open source VS Code extension that connects to your Postgres, MySQL, MariaDB, Co
 
 ## Features
 
-- **Automatic discovery**: detects Postgres, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB and SQL Server containers (including PostGIS, TimescaleDB, pgvector, Percona and the Bitnami images) and reads the user, password and database from the container's environment variables.
+- **Automatic discovery**: detects Postgres, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB, SQL Server and MongoDB containers (including PostGIS, TimescaleDB, pgvector, Percona and the Bitnami images) and reads the user, password and database from the container's environment variables.
 - **Saved connections**: local or remote databases, with TLS, SSH tunnel and connection string. Docker is optional.
 - **Every database on the server**: a Postgres connection expands into the databases of the server, so a container that creates several databases shows all of them.
 - **DB Schema section**: schemas, tables, views, columns, indexes and foreign keys of the selected connection, with a filter and menu actions.
 - **Table screen**: Properties, Data and Diagram tabs. Edit cells, add, duplicate and delete rows, filter by SQL expression, view the data as a grid, text or record, and run SQL below the grid, with writes in a transaction.
-- **Drivers**: PostgreSQL, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB and SQL Server, with an architecture ready for new databases.
+- **Drivers**: PostgreSQL, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB, SQL Server and MongoDB, with an architecture ready for new databases.
 - **ER diagram**: tables and relationships in crow's foot notation, with cardinality derived from the constraints, at the levels all columns, keys only and entities only.
 - **Query editor**: runs the selection, the statement under the cursor or the whole file, with table and column autocomplete, `EXPLAIN`, cancellation and history. Each file is bound to its database.
 - **Results grid**: one tab per statement, sorting, filtering, copying a cell, row or column, and smooth scrolling with many rows.
@@ -63,7 +63,7 @@ If the container password comes from a secret file (`POSTGRES_PASSWORD_FILE`, fo
 
 ### Adding a connection
 
-The **Add New Connection** form has three tabs. Paste a connection string (`postgres://`, `mysql://`, `mariadb://`, `cockroachdb://`, `yugabytedb://`, `tidb://`, `sqlserver://`, the `jdbc:` forms or a SQL Server `Server=...;Database=...` string) to fill in the fields, and use **Test Connection** before saving. The driver is chosen in a dialog with search and categories.
+The **Add New Connection** form has three tabs. Paste a connection string (`postgres://`, `mysql://`, `mariadb://`, `cockroachdb://`, `yugabytedb://`, `tidb://`, `sqlserver://`, `mongodb://`, the `jdbc:` forms or a SQL Server `Server=...;Database=...` string) to fill in the fields, and use **Test Connection** before saving. The driver is chosen in a dialog with search and categories.
 
 For SQL Server, a host written as `server\INSTANCE` reaches a named instance through the SQL Browser, so the port is not used, and a user written as `DOMAIN\user` signs in with Windows (NTLM). Neither works through an SSH tunnel.
 
@@ -149,7 +149,7 @@ The tree menu has **Create Table**, **Add Column**, **Rename Table**, **Rename C
 
 A remote database may be production, so:
 
-- New remote connections come as **read-only**. The protection applies in the extension and in the database session. TiDB and SQL Server have no read-only session, so there it applies only in the extension.
+- New remote connections come as **read-only**. The protection applies in the extension and in the database session. TiDB, SQL Server and MongoDB have no read-only session, so there it applies only in the extension.
 - Without read-only, **any write asks for confirmation**, even with `auraDataDockDb.confirmDestructiveQueries` turned off.
 - A saved connection **never becomes the active connection on its own**. It is only used after you choose it.
 - The tree, the editor and the status bar show when the database is remote.
@@ -165,6 +165,15 @@ A remote database may be production, so:
 | Change the file's database | Click the database name at the top of the file or in the status bar |
 
 Statements in sequence run one at a time and stop at the first error, with one result per statement. Each one is confirmed separately; to group them, use `BEGIN` and `COMMIT` in the file itself. Double-click a cell to open the full value in an editor, with formatted JSON.
+
+### MongoDB
+
+Collections appear in the tree as the tables of their database. Since documents have no fixed columns, the fields come from a sample of up to 100 documents of each collection, with `_id` as the key, the type MongoDB gives each field (`mixed` when it varies) and the indexes.
+
+- **Table screen**: the filter field takes a filter document, such as `{"status": "paid"}`, and the filter chips become MongoDB operators. A cell edit goes back with the type of its field: a number stays a number, an `_id` an ObjectId, and embedded documents and arrays take JSON. `_id` and binary fields cannot be edited. **Add row** inserts a document, and an empty `_id` is generated by MongoDB.
+- **Editor**: **New Query** opens a mongosh file for the database. It runs one call per statement, such as `db.orders.find({ status: 'paid' }).sort({ total: -1 }).limit(10)`, `aggregate`, `countDocuments`, `distinct`, `insertOne`, `updateMany`, `deleteOne`, `createIndex` or `drop`, with `ObjectId`, `ISODate`, `NumberLong`, `NumberDecimal`, `UUID` and regular expressions as values. The text is read by the extension and never runs as JavaScript, so variables, functions and loops are not accepted. **Explain** shows the plan of a `find` or `aggregate`.
+- **Protection**: writes are told apart by the operation, not by keywords: `deleteMany({})` and `drop()` count as destructive, and an `aggregate` with `$out` or `$merge` as a write.
+- **Export**: JSON, NDJSON, CSV and Markdown. Exports in SQL, the DDL and the diagram of relationships do not apply.
 
 ### Charts
 
@@ -220,7 +229,8 @@ The DDL is generated from the database catalog and includes columns, primary and
 
 - **SQL Server**: `decimal`, `numeric` and `money` values with more than 15 significant digits lose precision, because the driver hands them over as JavaScript numbers. `datetimeoffset` values come in UTC, without the original offset.
 - **CockroachDB**: cancelling a query needs the `CANCELQUERY` privilege, or the `admin` role.
-- **TiDB and SQL Server**: read-only connections are protected by the extension alone, since these databases have no read-only session.
+- **TiDB, SQL Server and MongoDB**: read-only connections are protected by the extension alone, since these databases have no read-only session.
+- **MongoDB**: the fields of a collection come from a sample, so a field present only in documents outside it does not show as a column. On a server without a replica set, the changes of a save run in order, without a transaction, and stop at the first failure. `mongodb+srv://` strings and lists of hosts are not supported yet: the extension connects straight to the host and port given.
 
 ## Settings
 
@@ -257,7 +267,7 @@ What is sent:
 
 - That the extension started.
 - The identifier of each command that runs, such as `runQuery` or `showDiagram`.
-- When a connection opens: the database type (`postgres`, `mysql`, `mariadb`, `cockroachdb`, `yugabytedb`, `tidb` or `sqlserver`), whether it came from Docker or a saved connection, and whether it uses SSH or is remote.
+- When a connection opens: the database type (`postgres`, `mysql`, `mariadb`, `cockroachdb`, `yugabytedb`, `tidb`, `sqlserver` or `mongodb`), whether it came from Docker or a saved connection, and whether it uses SSH or is remote.
 - The extension version, the editor (VS Code, Cursor and others), the operating system and the anonymous machine identifier that VS Code generates.
 
 What is never sent: host, port, user, password, database, schema, table or column names, query text, row data, file paths and error messages.

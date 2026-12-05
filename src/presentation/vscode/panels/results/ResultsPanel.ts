@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { encodeRows } from '../../../../application/export/encoders/writing/encodeRows';
 import { ROW_EXPORT_FORMATS } from '../../../../application/export/constants/rowExportFormats';
+import { listRowExportFormats } from '../../../../application/export/formats/listRowExportFormats';
 import type { RowExportFormatId } from '../../../../application/export/model/RowExportFormat';
 import type { StatementOutcome } from '../../../../application/query/model/StatementOutcome';
 import type { DriverId } from '../../../../domain/driver/model/DriverId';
@@ -38,7 +39,7 @@ export class ResultsPanel {
       connectionName,
       opensAsChart,
       results: outcomes.map(toResultSetView),
-      exportFormats: ROW_EXPORT_FORMATS.map(({ id, label }) => ({ id, label: label() })),
+      exportFormats: listRowExportFormats(kind).map(({ id, label }) => ({ id, label: label() })),
     });
     this.reveal(l10n.t('Results · {0}', connectionName));
   }

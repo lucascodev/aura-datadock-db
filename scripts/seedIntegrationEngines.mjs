@@ -2,11 +2,15 @@ import { readFileSync } from 'node:fs';
 import mysql from 'mysql2/promise';
 import pg from 'pg';
 import { Connection, Request } from 'tedious';
+import { BSON, MongoClient } from 'mongodb';
 
 // These images have no docker-entrypoint-initdb.d, so their seed is applied here.
 const POSTGRES_SEED = 'docs/seed/postgres.sql';
 const MYSQL_SEED = 'docs/seed/mysql.sql';
 const SQLSERVER_SEED = 'docs/seed/sqlserver.sql';
+const MONGODB_SEED = 'docs/seed/mongodb.json';
+// Must match MONGO_INITDB_ROOT_* in docker-compose.test.yml.
+const MONGODB_ROOT = { username: 'root', password: 'Datadock!2026' };
 // Must match MSSQL_SA_PASSWORD in docker-compose.test.yml.
 const SQLSERVER_ADMIN_PASSWORD = 'Datadock!2026';
 const TEST_USER = 'datadock';
@@ -113,4 +117,24 @@ async function seedSqlServer(port) {
   await seedSqlServerDatabase(port, 'shop', seedStatements(SQLSERVER_SEED));
 }
 
-export const SEEDERS = { cockroachdb: seedCockroach, yugabytedb: seedYugabyte, tidb: seedTidb, sqlserver: seedSqlServer };
+async function seedMongo(port) {
+  const client = await retryUntilReady(async () => {
+    const candidate = new MongoClient(`mongodb://127.0.0.1:${port}`, { auth: MONGODB_ROOT, authSource: 'admin', directConnection: true, serverSelectionTimeoutMS: READY_INTERVAL_MS });
+    await candidate.connect();
+    return candidate;
+  });
+  try {
+    await client.db('admin').command({ createUser: TEST_USER, pwd: TEST_PASSWORD, roles: ['root'] });
+    const shop = client.db('shop');
+    for (const [name, documents] of Object.entries(BSON.EJSON.parse(readFileSync(MONGODB_SEED, 'utf8'), { relaxed: false }))) {
+      await shop.collection(name).insertMany(documents);
+    }
+    await shop.collection('orders').createIndex({ status: 1 }, { name: 'orders_status_idx' });
+    await shop.collection('customers').createIndex({ email: 1 }, { name: 'customers_email_key', unique: true });
+    await shop.createCollection('paid_orders', { viewOn: 'orders', pipeline: [{ $match: { status: 'paid' } }] });
+  } finally {
+    await client.close();
+  }
+}
+
+export const SEEDERS = { cockroachdb: seedCockroach, yugabytedb: seedYugabyte, tidb: seedTidb, sqlserver: seedSqlServer, mongodb: seedMongo };

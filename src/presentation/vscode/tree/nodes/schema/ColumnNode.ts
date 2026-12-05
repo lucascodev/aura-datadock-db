@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import type { DriverCapabilities } from '../../../../../domain/driver/model/DriverCapabilities';
+import type { DriverDescriptor } from '../../../../../domain/driver/model/DriverDescriptor';
 import type { ForeignKey } from '../../../../../domain/schema/model/ForeignKey';
 import type { TableColumn } from '../../../../../domain/schema/model/TableColumn';
 import type { TableRef } from '../../../../../domain/schema/model/TableRef';
@@ -11,12 +11,12 @@ export class ColumnNode extends vscode.TreeItem {
     readonly targetId: string,
     readonly table: TableRef,
     readonly column: TableColumn,
-    capabilities: DriverCapabilities,
+    driver: DriverDescriptor,
     foreignKey?: ForeignKey,
   ) {
     super(column.name, vscode.TreeItemCollapsibleState.None);
     this.id = `column:${targetId}:${table.namespace}.${table.name}.${column.name}`;
-    this.contextValue = schemaContextValue(table.kind === 'view' ? 'view-column' : 'column', capabilities);
+    this.contextValue = schemaContextValue(table.kind === 'view' ? 'view-column' : 'column', driver);
     this.description = column.nullable ? column.dataType : l10n.t('{0} not null', column.dataType);
     this.iconPath = new vscode.ThemeIcon(chooseIcon(column, foreignKey));
     this.tooltip = buildTooltip(column, foreignKey);

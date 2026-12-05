@@ -3,6 +3,7 @@ import type { DataDockContext } from '../../model/DataDockContext';
 import { resolveConnection } from '../../registry/resolveConnection';
 import { l10n } from '../../../../../domain/i18n/translation/l10n';
 import { openBoundDocument } from './openBoundDocument';
+import { describeQueryLanguage } from '../../../../../application/query/language/describeQueryLanguage';
 
 export async function newQuery(context: DataDockContext, node?: TargetNode, initialSql = ''): Promise<void> {
   if (node) {
@@ -13,6 +14,6 @@ export async function newQuery(context: DataDockContext, node?: TargetNode, init
     return;
   }
 
-  const header = `-- ${l10n.t('{0} ({1}) · Ctrl+Enter runs the selection or the statement under the cursor, Ctrl+Shift+Enter runs the file', target.name, target.kind)}\n`;
-  await openBoundDocument(context, target.key, `${header}${initialSql}`);
+  const header = `${describeQueryLanguage(target.kind).lineComment} ${l10n.t('{0} ({1}) · Ctrl+Enter runs the selection or the statement under the cursor, Ctrl+Shift+Enter runs the file', target.name, target.kind)}\n`;
+  await openBoundDocument(context, target, `${header}${initialSql}`);
 }
