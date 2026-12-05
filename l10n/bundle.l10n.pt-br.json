@@ -583,5 +583,8 @@
   "Analytics in a single file": "Análise num único arquivo",
   "The file of the database. It is created when it does not exist.": "O arquivo do banco. Ele é criado quando não existe.",
   "file": "arquivo",
-  "Schemas, PL/SQL and services": "Schemas, PL/SQL e serviços"
+  "Schemas, PL/SQL and services": "Schemas, PL/SQL e serviços",
+  "Wide-column, keyspaces and CQL": "Colunas largas, keyspaces e CQL",
+  "Cassandra-compatible, in C++": "Compatível com o Cassandra, em C++",
+  "\"{0}\" is not a number.": "\"{0}\" não é um número."
 }

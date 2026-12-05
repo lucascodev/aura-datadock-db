@@ -16,7 +16,7 @@ describe('driver picker', () => {
   });
 
   it('shows the drivers of the chosen category', () => {
-    expect(ids(filterDrivers(drivers, '', 'distributed'))).toEqual(['cockroachdb', 'yugabytedb', 'tidb', 'oceanbase']);
+    expect(ids(filterDrivers(drivers, '', 'distributed'))).toEqual(['cockroachdb', 'yugabytedb', 'tidb', 'oceanbase', 'cassandra', 'scylladb']);
     expect(filterDrivers(drivers, '', 'all')).toHaveLength(drivers.length);
   });
 
@@ -30,7 +30,7 @@ describe('driver picker', () => {
 
   it('needs every word of the search to match', () => {
     expect(ids(filterDrivers(drivers, 'sql ser', 'all'))).toEqual(['sqlserver']);
-    expect(filterDrivers(drivers, 'cassandra', 'all')).toEqual([]);
+    expect(filterDrivers(drivers, 'redis', 'all')).toEqual([]);
   });
 
   it('gives each driver a stable color', () => {
