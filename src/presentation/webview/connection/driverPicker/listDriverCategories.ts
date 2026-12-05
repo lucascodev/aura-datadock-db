@@ -9,6 +9,7 @@ function categoryLabels(): Readonly<Record<DriverCategory, string>> {
     distributed: l10n.t('Distributed SQL'),
     analytical: l10n.t('Analytics'),
     embedded: l10n.t('Embedded'),
+    document: l10n.t('Documents'),
   };
 }
 

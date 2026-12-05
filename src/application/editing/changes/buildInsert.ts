@@ -1,7 +1,7 @@
 import type { DriverId } from '../../../domain/driver/model/DriverId';
+import { getSqlDialect } from '../../../drivers/sql/getSqlDialect';
 import type { ParameterizedStatement } from '../../../domain/database/model/ParameterizedStatement';
 import type { TableDefinition } from '../../../domain/schema/model/TableDefinition';
-import { getDriver } from '../../../drivers/catalog/getDriver';
 import { quoteIdentifier } from '../../../drivers/catalog/quoteIdentifier';
 import { quoteTable } from '../../../drivers/catalog/quoteTable';
 import { SINGLE_ROW } from '../constants/singleRow';
@@ -16,7 +16,7 @@ export function buildInsert(table: TableDefinition, kind: DriverId, values: Cell
   const entries = Object.entries(editableValues(table, kind, values));
   const target = `INSERT INTO ${quoteTable(kind, table)} `;
   if (entries.length === 0) {
-    return toStatement(kind, [`${target}${getDriver(kind).dialect.insertAllDefaults}`], SINGLE_ROW);
+    return toStatement(kind, [`${target}${getSqlDialect(kind).insertAllDefaults}`], SINGLE_ROW);
   }
   const columns = entries.map(([column]) => quoteIdentifier(kind, column)).join(', ');
   const placeholders = joinParts(entries.map(([, value]): TemplatePart[] => [bound(value)]), ', ');

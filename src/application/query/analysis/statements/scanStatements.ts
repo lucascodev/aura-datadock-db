@@ -1,6 +1,6 @@
 import type { DriverId } from '../../../../domain/driver/model/DriverId';
+import { getSqlDialect } from '../../../../drivers/sql/getSqlDialect';
 import type { LexicalRules } from '../../../../domain/dialect/model/LexicalRules';
-import { getDriver } from '../../../../drivers/catalog/getDriver';
 import type { SqlStatement } from '../../model/SqlStatement';
 
 const STRING_PLACEHOLDER = " '?' ";
@@ -16,7 +16,7 @@ const CONDITIONAL_COMMENT_OPENING = /^\/\*M?!\d*/;
 const LINE_BREAK = '\n';
 
 export function scanStatements(sql: string, kind?: DriverId): SqlStatement[] {
-  return new SqlScanner(sql, kind ? getDriver(kind).dialect : undefined).scan();
+  return new SqlScanner(sql, kind ? getSqlDialect(kind) : undefined).scan();
 }
 
 class SqlScanner {

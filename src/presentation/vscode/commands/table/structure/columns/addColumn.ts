@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
+import { getSqlDialect } from '../../../../../../drivers/sql/getSqlDialect';
 import { buildAddColumn } from '../../../../../../application/editing/structure/buildAddColumn';
 import type { ConnectionTarget } from '../../../../../../domain/connection/model/ConnectionTarget';
-import { getDriver } from '../../../../../../drivers/catalog/getDriver';
 import type { TableNode } from '../../../../tree/nodes/schema/TableNode';
 import type { DataDockContext } from '../../../model/DataDockContext';
 import { l10n } from '../../../../../../domain/i18n/translation/l10n';
@@ -24,7 +24,7 @@ export async function addColumn(context: DataDockContext, node: TableNode): Prom
 
 async function askDataType(target: ConnectionTarget): Promise<string | undefined> {
   const otherTypeLabel = l10n.t('Other…');
-  const picked = await vscode.window.showQuickPick([...getDriver(target.kind).dialect.commonTypes, otherTypeLabel], { placeHolder: l10n.t('Column type') });
+  const picked = await vscode.window.showQuickPick([...getSqlDialect(target.kind).commonTypes, otherTypeLabel], { placeHolder: l10n.t('Column type') });
   if (picked !== otherTypeLabel) {
     return picked;
   }

@@ -1,6 +1,6 @@
 import type { DriverId } from '../../../domain/driver/model/DriverId';
+import { getSqlDialect } from '../../../drivers/sql/getSqlDialect';
 import type { TableDefinition } from '../../../domain/schema/model/TableDefinition';
-import { getDriver } from '../../../drivers/catalog/getDriver';
 import { bound } from '../../sql/building/bound';
 import { joinParts } from '../../sql/building/joinParts';
 import type { TemplatePart } from '../../sql/model/TemplatePart';
@@ -20,7 +20,7 @@ export function buildWhere(table: TableDefinition, kind: DriverId, selection: Ta
 
 function buildCondition(table: TableDefinition, kind: DriverId, filter: TableFilter): TemplatePart[] {
   const column = quoteColumn(table, kind, filter.column);
-  const { caseInsensitiveLike, castToText, likeEscape } = getDriver(kind).dialect;
+  const { caseInsensitiveLike, castToText, likeEscape } = getSqlDialect(kind);
 
   switch (filter.operator) {
     case 'equals':

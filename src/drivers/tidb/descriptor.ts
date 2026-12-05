@@ -1,9 +1,10 @@
-import type { DriverDescriptor } from '../../domain/driver/model/DriverDescriptor';
+import type { SqlDriverDescriptor } from '../../domain/driver/model/SqlDriverDescriptor';
 import { mysqlDialect } from '../mysql/mysqlDialect';
 import { fullCapabilities } from '../standard/fullCapabilities';
 import { resolveTidbCredentials } from './resolveTidbCredentials';
 
-export const tidbDriver: DriverDescriptor = {
+export const tidbDriver: SqlDriverDescriptor = {
+  dataModel: 'relational',
   id: 'tidb',
   label: 'TiDB',
   monogram: 'Ti',

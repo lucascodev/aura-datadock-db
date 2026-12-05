@@ -1,4 +1,5 @@
 import type { DriverId } from '../../../domain/driver/model/DriverId';
+import { getSqlDialect } from '../../../drivers/sql/getSqlDialect';
 import type { TableDefinition } from '../../../domain/schema/model/TableDefinition';
 import { getDriver } from '../../../drivers/catalog/getDriver';
 import { l10n } from '../../../domain/i18n/translation/l10n';
@@ -27,6 +28,6 @@ export function describeEditability(table: TableDefinition, kind: DriverId, isRe
 }
 
 function hasBinaryKeyColumn(table: TableDefinition, kind: DriverId): boolean {
-  const { isBinaryType } = getDriver(kind).dialect;
+  const { isBinaryType } = getSqlDialect(kind);
   return table.columns.some((column) => column.isPrimaryKey && isBinaryType(column.dataType));
 }

@@ -1,11 +1,11 @@
 import type { DriverId } from '../../../domain/driver/model/DriverId';
+import { getSqlDialect } from '../../../drivers/sql/getSqlDialect';
 import type { CellValue, ParameterizedStatement } from '../../../domain/database/model/ParameterizedStatement';
-import { getDriver } from '../../../drivers/catalog/getDriver';
 import { toSqlLiteral } from './toSqlLiteral';
 import type { TemplatePart } from '../model/TemplatePart';
 
 export function toStatement(kind: DriverId, parts: readonly TemplatePart[], expectedRows?: number): ParameterizedStatement {
-  const { placeholder } = getDriver(kind).dialect;
+  const { placeholder } = getSqlDialect(kind);
   const params: CellValue[] = [];
 
   const sql = parts

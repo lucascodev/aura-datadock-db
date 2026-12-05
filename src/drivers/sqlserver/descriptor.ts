@@ -1,10 +1,11 @@
-import type { DriverDescriptor } from '../../domain/driver/model/DriverDescriptor';
+import type { SqlDriverDescriptor } from '../../domain/driver/model/SqlDriverDescriptor';
 import { fullCapabilities } from '../standard/fullCapabilities';
 import { readSqlServerConnectionString } from './readSqlServerConnectionString';
 import { resolveSqlServerCredentials } from './resolveSqlServerCredentials';
 import { sqlserverDialect } from './sqlserverDialect';
 
-export const sqlserverDriver: DriverDescriptor = {
+export const sqlserverDriver: SqlDriverDescriptor = {
+  dataModel: 'relational',
   id: 'sqlserver',
   label: 'SQL Server',
   monogram: 'Ss',

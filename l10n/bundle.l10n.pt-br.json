@@ -470,5 +470,7 @@
   "Client key": "Chave do cliente",
   "The private key of the client certificate, without a passphrase.": "A chave privada do certificado do cliente, sem senha.",
   "Choose the key of the client certificate.": "Escolha a chave do certificado do cliente.",
-  "Choose the client certificate of this key.": "Escolha o certificado do cliente desta chave."
+  "Choose the client certificate of this key.": "Escolha o certificado do cliente desta chave.",
+  "Documents": "Documentos",
+  "{0} does not use SQL.": "O {0} não usa SQL."
 }
