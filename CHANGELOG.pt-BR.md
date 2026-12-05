@@ -11,6 +11,7 @@ Todas as mudanças relevantes deste projeto são registradas aqui. O formato seg
 - Drivers de CockroachDB, YugabyteDB e TiDB, com descoberta dos containers Docker deles. O TiDB não tem sessão somente leitura, então as conexões somente leitura dele são protegidas só pela extensão.
 - Driver de SQL Server, com descoberta de containers `mcr.microsoft.com/mssql/server` e Azure SQL Edge. Scripts são divididos nas linhas `GO` e nomes entre colchetes são reconhecidos. O SQL Server não tem sessão somente leitura, e o T-SQL não tem `EXPLAIN`, então o **Explicar query** não está disponível nele.
 - O campo de connection string também lê strings `jdbc:`, com usuário e senha passados como parâmetros, e as formas ADO.NET (`Server=...;Database=...`) e JDBC do SQL Server.
+- Instâncias nomeadas (`servidor\INSTANCIA`) e login do Windows (`DOMINIO\usuario`) no SQL Server.
 
 ### Alterado
 
