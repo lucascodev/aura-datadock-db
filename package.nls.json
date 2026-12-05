@@ -1,6 +1,6 @@
 {
   "extension.displayName": "Aura DataDock DB - Database Manager",
-  "extension.description": "Browse, query and edit Postgres, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB, SQL Server, Oracle and MongoDB, plus PostgreSQL-compatible databases such as TimescaleDB, Supabase, RisingWave and Materialize, and MySQL-compatible ones such as Percona and StarRocks, plus Trino, ClickHouse, SQLite and DuckDB. Databases in Docker connect with zero configuration; others connect directly or over SSH. ER diagrams, exports and AI agents.",
+  "extension.description": "Browse, query and edit Postgres, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB, SQL Server, Oracle, MongoDB, Cassandra and ScyllaDB, plus PostgreSQL-compatible databases such as TimescaleDB, Supabase, RisingWave and Materialize, and MySQL-compatible ones such as Percona and StarRocks, plus Trino, ClickHouse, SQLite and DuckDB. Databases in Docker connect with zero configuration; others connect directly or over SSH. ER diagrams, exports and AI agents.",
   "command.refresh.title": "Refresh",
   "command.selectConnection.title": "Select Active Connection",
   "command.newQuery.title": "New Query",

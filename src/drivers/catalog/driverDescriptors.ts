@@ -13,6 +13,8 @@ import { oceanbaseDriver } from '../oceanbase/descriptor';
 import { perconaDriver } from '../percona/descriptor';
 import { starrocksDriver } from '../starrocks/descriptor';
 import { cockroachdbDriver } from '../cockroachdb/descriptor';
+import { cassandraDriver } from '../cassandra/descriptor';
+import { scylladbDriver } from '../scylladb/descriptor';
 import { clickhouseDriver } from '../clickhouse/descriptor';
 import { sqliteDriver } from '../sqlite/descriptor';
 import { duckdbDriver } from '../duckdb/descriptor';
@@ -50,6 +52,8 @@ export const DRIVER_DESCRIPTORS: readonly DriverDescriptor[] = [
   dorisDriver,
   trinoDriver,
   clickhouseDriver,
+  cassandraDriver,
+  scylladbDriver,
   sqliteDriver,
   duckdbDriver,
   mongodbDriver,

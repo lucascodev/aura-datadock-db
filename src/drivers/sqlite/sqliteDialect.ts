@@ -1,6 +1,5 @@
 import type { SqlDialect } from '../../domain/dialect/model/SqlDialect';
-
-const BINARY_TYPE = /^blob\b/i;
+import { BLOB_TYPE } from '../standard/blobType';
 
 export const sqliteDialect: SqlDialect = {
   identifierQuote: '"',
@@ -26,7 +25,7 @@ export const sqliteDialect: SqlDialect = {
   booleanLiteral: (value) => (value ? '1' : '0'),
   binaryLiteral: (hex) => `X'${hex}'`,
   castToText: (column) => `CAST(${column} AS TEXT)`,
-  isBinaryType: (dataType) => BINARY_TYPE.test(dataType),
+  isBinaryType: (dataType) => BLOB_TYPE.test(dataType),
   pageClause: (limit, offset) => ` LIMIT ${limit} OFFSET ${offset}`,
   explain: (statement) => `EXPLAIN QUERY PLAN ${statement}`,
   renameTable: (table, _namespace, newName) => `ALTER TABLE ${table} RENAME TO ${newName}`,
