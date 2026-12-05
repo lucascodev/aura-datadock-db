@@ -144,6 +144,60 @@ describe.skipIf(!port)('MongoDB against a real server', () => {
     });
   });
 
+  describe('mongosh queries', () => {
+    it('runs find with chained calls and stops at the row limit', async () => {
+      const result = await adapter.runQuery("db.orders.find({}, { status: 1 }).sort({ _id: -1 })", 3);
+      expect(result.columns).toEqual(['_id', 'status']);
+      expect(result.rows).toEqual([[4, 'canceled'], [3, 'paid'], [2, 'pending']]);
+      expect(result.truncated).toBe(true);
+    });
+
+    it('takes ObjectId and ISODate in filters', async () => {
+      const byId = await adapter.runQuery('db.customers.find({ _id: ObjectId("665f00000000000000000002") }, { name: 1, _id: 0 })', 10);
+      expect(byId.rows).toEqual([['Bruno Lima']]);
+      const byDate = await adapter.runQuery('db.customers.countDocuments({ created_at: { $gte: ISODate("2024-01-03T00:00:00Z") } })', 10);
+      expect(byDate.rows).toEqual([[2]]);
+    });
+
+    it('runs aggregate and distinct', async () => {
+      const totals = await adapter.runQuery('db.orders.aggregate([{ $match: { status: "paid" } }, { $group: { _id: null, total: { $sum: "$total" } } }])', 10);
+      expect(totals.rows).toEqual([[null, 381]]);
+      const statuses = await adapter.runQuery('db.orders.distinct("status")', 10);
+      expect(statuses.rows.map((row) => row[0]).sort()).toEqual(['canceled', 'paid', 'pending']);
+    });
+
+    it('writes and reports the documents it changed', async () => {
+      expect((await adapter.runQuery("db.audit.insertMany([{ entry: 'a' }, { entry: 'b' }])", 10)).affectedRows).toBe(2);
+      expect((await adapter.runQuery("db.audit.updateMany({ entry: 'a' }, { $set: { seen: true } })", 10)).affectedRows).toBe(1);
+      expect((await adapter.runQuery("db.audit.deleteMany({ entry: { $in: ['a', 'b'] } })", 10)).affectedRows).toBe(2);
+      await adapter.runQuery('db.audit.drop()', 10);
+    });
+
+    it('explains a find without running it', async () => {
+      const plan = await adapter.explain('db.orders.find({ status: "paid" })', 10);
+      expect(plan.columns).toEqual(['plan']);
+      expect(String(plan.rows[0][0])).toContain('winningPlan');
+    });
+
+    it('fails on text it cannot read, and stays usable', async () => {
+      await expect(adapter.runQuery('db.orders.find({', 10)).rejects.toThrow(/ends too early/);
+      expect((await adapter.runQuery('db.orders.countDocuments()', 10)).rows).toEqual([[4]]);
+    });
+
+    it('stops a slow query', async () => {
+      const startedAt = Date.now();
+      const running = adapter.runQuery('db.orders.find({ $where: "sleep(30000) || true" })', 10).then(
+        () => 'finished',
+        () => 'failed',
+      );
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      await adapter.cancelRunningQuery();
+      await running;
+      expect(Date.now() - startedAt).toBeLessThan(10_000);
+      expect((await adapter.runQuery('db.orders.countDocuments()', 10)).rows).toEqual([[4]]);
+    });
+  });
+
   describe('protection', () => {
     it('has no read-only session to turn on, and cancelling while idle does nothing', async () => {
       await expect(adapter.enforceReadOnly()).resolves.toBeUndefined();

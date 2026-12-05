@@ -1,6 +1,6 @@
 import { getDriver } from '../../../../drivers/catalog/getDriver';
 import * as vscode from 'vscode';
-import { classifyQuery } from '../../../../application/query/analysis/classification/classifyQuery';
+import { classifyQueryText } from '../../../../application/query/language/classifyQueryText';
 import { selectTableNeighborhood } from '../../../../application/diagram/building/selectTableNeighborhood';
 import { buildRowChangeStatements } from '../../../../application/editing/rows/buildRowChangeStatements';
 import { buildBrowsePage } from '../../../../application/editing/browsing/buildBrowsePage';
@@ -13,7 +13,7 @@ import { formatValue } from '../../../../application/format/text/formatValue';
 import { decideQueryGuard } from '../../../../application/query/execution/decideQueryGuard';
 import { findIncomingReferences } from '../../../../application/schema/relationships/findIncomingReferences';
 import { renderDdl } from '../../../../application/schema/rendering/ddl/renderDdl';
-import { scanStatements } from '../../../../application/query/analysis/statements/scanStatements';
+import { scanQueryStatements } from '../../../../application/query/language/scanQueryStatements';
 import type { ConnectionTarget } from '../../../../domain/connection/model/ConnectionTarget';
 import type { DatabaseAdapter } from '../../../../domain/database/ports/DatabaseAdapter';
 import type { NamespaceSchema } from '../../../../domain/schema/model/NamespaceSchema';
@@ -197,13 +197,13 @@ export class TableEditorPanel {
 
   private async runSql(sql: string, limit: number): Promise<void> {
     try {
-      const classification = classifyQuery(sql, this.target.kind);
+      const classification = classifyQueryText(sql, this.target.kind);
       if (classification.statementCount !== 1 || classification.risk !== 'read') {
         const hasRun = await this.dependencies.runScript(this.target, sql);
         this.post(hasRun ? { type: 'scriptFinished' } : { type: 'failed', message: '' });
         return;
       }
-      const [statement] = scanStatements(sql, this.target.kind);
+      const [statement] = scanQueryStatements(sql, this.target.kind);
       const adapter = await this.dependencies.getAdapter(this.target.id);
       const result = await adapter.runQuery(statement.text, limit);
       this.post({
@@ -217,7 +217,7 @@ export class TableEditorPanel {
 
   private async runChart(sql: string): Promise<void> {
     try {
-      const classification = classifyQuery(sql, this.target.kind);
+      const classification = classifyQueryText(sql, this.target.kind);
       if (classification.statementCount !== 1 || classification.risk !== 'read') {
         this.post({ type: 'failed', message: l10n.t('A chart needs a single query that reads data.') });
         return;

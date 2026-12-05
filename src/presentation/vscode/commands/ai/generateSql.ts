@@ -24,7 +24,7 @@ export async function generateSql(context: DataDockContext): Promise<void> {
   try {
     const sql = await requestSql(context, target, question);
     const content = `-- ${l10n.t('{0} · AI: {1}', target.name, question)}\n-- ${l10n.t('Review before running')}\n${sql}\n`;
-    await openBoundDocument(context, target.key, content);
+    await openBoundDocument(context, target, content);
   } catch (error) {
     if (error instanceof Error && error.name === 'AbortError') {
       return;

@@ -11,7 +11,7 @@ export async function showTableDdl(context: DataDockContext, node: TableNode): P
   }
   try {
     const schema = await context.schemas.get(target.id, node.table.namespace);
-    await openBoundDocument(context, target.key, renderDdl(schema, { tableNames: [node.table.name] }));
+    await openBoundDocument(context, target, renderDdl(schema, { tableNames: [node.table.name] }));
   } catch (error) {
     showError(error);
   }

@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { statementAtOffset } from '../../../../../application/query/analysis/statements/statementAtOffset';
-import { scanStatements } from '../../../../../application/query/analysis/statements/scanStatements';
+import { scanQueryStatements } from '../../../../../application/query/language/scanQueryStatements';
 import type { DataDockContext } from '../../model/DataDockContext';
 import { executeQuery } from './executeQuery';
 import { resolveDocumentConnection } from '../../registry/resolveDocumentConnection';
@@ -20,5 +20,5 @@ export async function runFromEditor(context: DataDockContext, editor: vscode.Tex
 
 function statementUnderCursor(editor: vscode.TextEditor, kind: DriverId): string | undefined {
   const offset = editor.document.offsetAt(editor.selection.active);
-  return statementAtOffset(scanStatements(editor.document.getText(), kind), offset)?.text;
+  return statementAtOffset(scanQueryStatements(editor.document.getText(), kind), offset)?.text;
 }

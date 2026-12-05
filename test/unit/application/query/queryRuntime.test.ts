@@ -45,11 +45,11 @@ describe('runStatements', () => {
 
 describe('summarizeOutcomes', () => {
   it('sums durations and reports the failure', () => {
-    const entry = summarizeOutcomes('SELECT 1; BAD', { key: 'docker:db', name: 'db' }, 100, [
+    const entry = summarizeOutcomes('SELECT 1; BAD', { key: 'docker:db', name: 'db', kind: 'postgres' }, 100, [
       { status: 'success', sql: 'SELECT 1', result: emptyResult },
       { status: 'failure', sql: 'BAD', message: 'boom' },
     ]);
-    expect(entry).toMatchObject({ connectionKey: 'docker:db', connectionName: 'db', executedAt: 100, durationMs: 5, rowCount: 1, errorMessage: 'boom' });
+    expect(entry).toMatchObject({ connectionKey: 'docker:db', connectionName: 'db', kind: 'postgres', executedAt: 100, durationMs: 5, rowCount: 1, errorMessage: 'boom' });
   });
 });
 

@@ -3,10 +3,10 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod';
 import { ConnectionManager } from '../../application/connections/lifecycle/ConnectionManager';
 import { describeSchema } from '../../application/schema/loading/describeSchema';
-import { classifyQuery } from '../../application/query/analysis/classification/classifyQuery';
+import { classifyQueryText } from '../../application/query/language/classifyQueryText';
 import { formatValue } from '../../application/format/text/formatValue';
 import { uniqueColumnNames } from '../../application/format/text/uniqueColumnNames';
-import { scanStatements } from '../../application/query/analysis/statements/scanStatements';
+import { scanQueryStatements } from '../../application/query/language/scanQueryStatements';
 import { type ConnectionTarget } from '../../domain/connection/model/ConnectionTarget';
 import { isReachable } from '../../domain/connection/rules/isReachable';
 import { isMissingPassword } from '../../application/connections/readiness/isMissingPassword';
@@ -82,7 +82,7 @@ server.registerTool(
   },
   async ({ container, sql }) => {
     const target = await requireTarget(container);
-    const classification = classifyQuery(sql, target.kind);
+    const classification = classifyQueryText(sql, target.kind);
     if (classification.risk !== 'read') {
       return error(`Rejected: only read-only queries are allowed through MCP. ${classification.reasons.join('; ')}`);
     }
@@ -90,7 +90,7 @@ server.registerTool(
       return error('Rejected: send one statement at a time.');
     }
 
-    const [statement] = scanStatements(sql, target.kind);
+    const [statement] = scanQueryStatements(sql, target.kind);
     const adapter = await connections.getAdapter(target.id);
     const result = await adapter.runQuery(statement.text, MAX_ROWS);
     const columns = uniqueColumnNames(result.columns);

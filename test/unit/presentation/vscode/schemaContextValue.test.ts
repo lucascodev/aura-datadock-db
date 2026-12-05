@@ -44,9 +44,9 @@ describe('schema item context values', () => {
     expect(isOffered('renameColumn', schemaContextValue('view-column', fullSql))).toBe(false);
   });
 
-  it('opens and exports collections, but offers no DDL for them', () => {
+  it('opens, queries and exports collections, but offers no DDL for them', () => {
     const collection = schemaContextValue('table', documents);
-    expect(['openTable', 'exportTable', 'copySelect'].every((command) => isOffered(command, collection))).toBe(true);
+    expect(['openTable', 'exportTable', 'copySelect', 'newTableQuery'].every((command) => isOffered(command, collection))).toBe(true);
     expect(isOffered('showTableDdl', collection)).toBe(false);
   });
 });

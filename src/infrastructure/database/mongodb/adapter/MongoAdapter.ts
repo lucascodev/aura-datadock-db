@@ -1,30 +1,50 @@
-import { MongoClient, MongoServerError } from 'mongodb';
+import { MongoClient, MongoServerError, type ClientSession, type Collection, type Document } from 'mongodb';
+import { parseMongoshStatement } from '../../../../application/query/mongosh/commands/parseMongoshStatement';
 import type { ConnectionTarget } from '../../../../domain/connection/model/ConnectionTarget';
-import type { DatabaseAdapter } from '../../../../domain/database/ports/DatabaseAdapter';
+import type { DocumentCommand } from '../../../../domain/database/model/DocumentCommand';
 import type { ParameterizedStatement } from '../../../../domain/database/model/ParameterizedStatement';
 import type { QueryResult } from '../../../../domain/database/model/QueryResult';
 import type { RowBatch } from '../../../../domain/database/model/RowBatch';
+import type { DatabaseAdapter } from '../../../../domain/database/ports/DatabaseAdapter';
+import { assertExpectedRows } from '../../../../domain/database/rules/assertExpectedRows';
 import type { NamespaceSchema } from '../../../../domain/schema/model/NamespaceSchema';
 import type { TableRef } from '../../../../domain/schema/model/TableRef';
 import { l10n } from '../../../../domain/i18n/translation/l10n';
-import { findRows } from '../commands/findRows';
+import { executeDocumentCommand } from '../commands/executeDocumentCommand';
+import { explainDocumentCommand } from '../commands/explainDocumentCommand';
 import { parseDocumentCommand } from '../commands/parseDocumentCommand';
-import type { ParsedDocumentCommand } from '../model/ParsedDocumentCommand';
+import type { DocumentOutcome } from '../model/DocumentOutcome';
 import { listUserCollections } from '../schema/listUserCollections';
 import { readCollectionDefinitions } from '../schema/readCollectionDefinitions';
-import { toCellValue } from '../values/toCellValue';
+import { toDocumentRows } from '../values/toDocumentRows';
 import { toMongoConnection } from './toMongoConnection';
 
 const ADMIN_DATABASE = 'admin';
 const SYSTEM_DATABASES = new Set([ADMIN_DATABASE, 'local', 'config']);
 const UNAUTHORIZED = 13;
+const MONGOS = 'isdbgrid';
 
-// MongoDB through the same port as the SQL drivers: statements carry document commands in JSON, rows come back
-// with one column per field, and collections play the part of tables inside a single namespace, the database.
+interface PlannedChange {
+  readonly statement: ParameterizedStatement;
+  readonly command: DocumentCommand;
+}
+
+// The mongosh text becomes a command in Extended JSON, which parsing turns into BSON values for the driver.
+function toBsonCommand(text: string): DocumentCommand {
+  return parseDocumentCommand(JSON.stringify(parseMongoshStatement(text)));
+}
+
+function toQueryResult(outcome: DocumentOutcome, startedAt: number): QueryResult {
+  return { columns: outcome.columns, rows: outcome.rows, affectedRows: outcome.affectedRows, truncated: outcome.truncated, durationMs: Date.now() - startedAt };
+}
+
+// MongoDB through the same port as the SQL drivers: the editor speaks mongosh, the table screen sends document
+// commands in JSON, rows come back with one column per field, and collections are the tables of the database.
 export class MongoAdapter implements DatabaseAdapter {
   private readonly connection: ReturnType<typeof toMongoConnection>;
   private readonly database?: string;
   private client?: MongoClient;
+  private supportsTransactions = false;
   private running?: AbortController;
   private disconnectListener?: () => void;
 
@@ -37,9 +57,12 @@ export class MongoAdapter implements DatabaseAdapter {
     this.disconnectListener = listener;
   }
 
+  // Transactions need a replica set or a mongos; a standalone server, like the default Docker image, has neither.
   async connect(): Promise<void> {
     this.client = new MongoClient(this.connection.uri, this.connection.options);
     await this.client.connect();
+    const hello = await this.client.db(ADMIN_DATABASE).command({ hello: 1 });
+    this.supportsTransactions = Boolean(hello.setName) || hello.msg === MONGOS;
     this.client.on('topologyClosed', () => this.disconnectListener?.());
   }
 
@@ -74,28 +97,42 @@ export class MongoAdapter implements DatabaseAdapter {
     return { kind: 'mongodb', namespace, tables: await readCollectionDefinitions(this.mongo.db(namespace), namespace) };
   }
 
-  runQuery(): Promise<QueryResult> {
-    return Promise.reject(new Error(l10n.t('Running MongoDB queries from an editor is not available yet.')));
+  runQuery(text: string, maxRows: number): Promise<QueryResult> {
+    return this.track(async (signal) => {
+      const startedAt = Date.now();
+      const command = toBsonCommand(text);
+      return toQueryResult(await executeDocumentCommand(this.collectionOf(command), command, { maxRows, signal }), startedAt);
+    });
   }
 
-  explain(): Promise<QueryResult> {
-    return Promise.reject(new Error(l10n.t('Running MongoDB queries from an editor is not available yet.')));
+  explain(text: string): Promise<QueryResult> {
+    return this.track(async (signal) => {
+      const startedAt = Date.now();
+      const command = toBsonCommand(text);
+      return toQueryResult(await explainDocumentCommand(this.collectionOf(command), command, signal), startedAt);
+    });
   }
 
   queryPage(statement: ParameterizedStatement): Promise<QueryResult> {
     return this.track(async (signal) => {
       const startedAt = Date.now();
       const command = parseDocumentCommand(statement.sql);
-      const collection = this.collectionOf(command);
-      if (command.op === 'count') {
-        return { columns: ['count'], rows: [[await collection.countDocuments(command.filter, { signal })]], truncated: false, durationMs: Date.now() - startedAt };
-      }
-      return { columns: command.columns, rows: await findRows(collection, command, signal), truncated: false, durationMs: Date.now() - startedAt };
+      return toQueryResult(await executeDocumentCommand(this.collectionOf(command), command, { signal }), startedAt);
     });
   }
 
-  applyStatements(): Promise<number> {
-    return Promise.reject(new Error(l10n.t('Editing MongoDB documents is not available yet.')));
+  // Without transactions the changes run in order and stop at the first failure, so earlier ones stay saved.
+  async applyStatements(statements: readonly ParameterizedStatement[]): Promise<number> {
+    const changes = statements.map((statement) => ({ statement, command: parseDocumentCommand(statement.sql) }));
+    if (!this.supportsTransactions) {
+      return this.applyInOrder(changes);
+    }
+    const session = this.mongo.startSession();
+    try {
+      return await session.withTransaction(() => this.applyInOrder(changes, session));
+    } finally {
+      await session.endSession();
+    }
   }
 
   async cancelRunningQuery(): Promise<void> {
@@ -104,23 +141,23 @@ export class MongoAdapter implements DatabaseAdapter {
 
   async *streamRows(statement: ParameterizedStatement, batchSize: number): AsyncIterable<RowBatch> {
     const command = parseDocumentCommand(statement.sql);
-    if (command.op !== 'find') {
+    if (command.op !== 'find' || !command.columns) {
       throw new Error(l10n.t('This is not a command MongoDB can run here.'));
     }
-    const cursor = this.collectionOf(command).find(command.filter, { sort: command.sort, batchSize });
+    const cursor = this.collectionOf(command).find(command.filter as Document, { sort: command.sort as Document, batchSize });
     try {
-      let rows: unknown[][] = [];
+      let documents = [];
       let hasYielded = false;
       for await (const document of cursor) {
-        rows.push(command.columns.map((column) => toCellValue(document[column])));
-        if (rows.length === batchSize) {
-          yield { columns: command.columns, rows };
+        documents.push(document);
+        if (documents.length === batchSize) {
+          yield toDocumentRows(documents, command.columns);
           hasYielded = true;
-          rows = [];
+          documents = [];
         }
       }
-      if (rows.length > 0 || !hasYielded) {
-        yield { columns: command.columns, rows };
+      if (documents.length > 0 || !hasYielded) {
+        yield toDocumentRows(documents, command.columns);
       }
     } finally {
       await cursor.close();
@@ -136,7 +173,17 @@ export class MongoAdapter implements DatabaseAdapter {
     return `db.getCollection(${JSON.stringify(table.name)}).find({}).limit(${limit})`;
   }
 
-  private collectionOf(command: ParsedDocumentCommand) {
+  private async applyInOrder(changes: readonly PlannedChange[], session?: ClientSession): Promise<number> {
+    let affectedRows = 0;
+    for (const { statement, command } of changes) {
+      const outcome = await executeDocumentCommand(this.collectionOf(command), command, {}, session);
+      assertExpectedRows(statement, outcome.affectedRows ?? 0);
+      affectedRows += outcome.affectedRows ?? 0;
+    }
+    return affectedRows;
+  }
+
+  private collectionOf(command: DocumentCommand): Collection {
     if (!this.database) {
       throw new Error(l10n.t('Choose a database to run this on.'));
     }

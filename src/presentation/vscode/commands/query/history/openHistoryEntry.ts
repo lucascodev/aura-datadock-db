@@ -3,5 +3,5 @@ import type { DataDockContext } from '../../model/DataDockContext';
 import { openBoundDocument } from '../editor/openBoundDocument';
 
 export async function openHistoryEntry(context: DataDockContext, entry: QueryHistoryEntry): Promise<void> {
-  await openBoundDocument(context, entry.connectionKey, `${entry.sql}\n`);
+  await openBoundDocument(context, { key: entry.connectionKey, kind: entry.kind }, `${entry.sql}\n`);
 }

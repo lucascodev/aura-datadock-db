@@ -454,7 +454,7 @@
         },
         {
           "command": "auraDataDockDb.newTableQuery",
-          "when": "view == auraDataDockDb.schema && viewItem =~ /^(table|view) .*relational/",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^(table|view)( |$)/",
           "group": "1_data@3"
         },
         {
@@ -511,17 +511,17 @@
       "editor/title": [
         {
           "command": "auraDataDockDb.runQuery",
-          "when": "editorLangId == sql",
+          "when": "editorLangId == sql || auraDataDockDb.isMongoshDocument",
           "group": "navigation"
         },
         {
           "command": "auraDataDockDb.runFile",
-          "when": "editorLangId == sql",
+          "when": "editorLangId == sql || auraDataDockDb.isMongoshDocument",
           "group": "navigation"
         },
         {
           "command": "auraDataDockDb.explainQuery",
-          "when": "editorLangId == sql",
+          "when": "editorLangId == sql || auraDataDockDb.isMongoshDocument",
           "group": "navigation"
         }
       ],
@@ -613,13 +613,13 @@
         "command": "auraDataDockDb.runQuery",
         "key": "ctrl+enter",
         "mac": "cmd+enter",
-        "when": "editorTextFocus && editorLangId == sql"
+        "when": "editorTextFocus && (editorLangId == sql || auraDataDockDb.isMongoshDocument)"
       },
       {
         "command": "auraDataDockDb.runFile",
         "key": "ctrl+shift+enter",
         "mac": "cmd+shift+enter",
-        "when": "editorTextFocus && editorLangId == sql"
+        "when": "editorTextFocus && (editorLangId == sql || auraDataDockDb.isMongoshDocument)"
       }
     ],
     "configuration": {
