@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { ResultsViewState } from '../../../../src/presentation/contracts/ResultsMessages';
 import { nextResultView } from '../../../../src/presentation/webview/results/session/nextResultView';
 
-const done = (opensAsChart?: boolean): ResultsViewState => ({ phase: 'done', connectionName: 'db', opensAsChart, results: [], exportFormats: [] });
+const done = (opensAsChart?: boolean): ResultsViewState => ({ phase: 'done', connectionName: 'db', executedAt: 0, opensAsChart, results: [], exportFormats: [] });
 
 describe('nextResultView', () => {
   it('stays on the grid by default', () => {
@@ -19,6 +19,6 @@ describe('nextResultView', () => {
   });
 
   it('does not change the view while a query is running', () => {
-    expect(nextResultView('grid', { phase: 'running', connectionName: 'db', sql: 'SELECT 1' })).toBe('grid');
+    expect(nextResultView('grid', { phase: 'running', connectionName: 'db', sql: 'SELECT 1', startedAt: 0, isRemote: false, viaSsh: false })).toBe('grid');
   });
 });

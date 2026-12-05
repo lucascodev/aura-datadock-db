@@ -42,7 +42,7 @@ describe('ResultsPanel', () => {
 
   function open(): ResultsPanel {
     const panel = new ResultsPanel(Uri as never);
-    panel.showRunning('db', 'SELECT 1');
+    panel.showRunning({ name: 'db', isRemote: false }, 'SELECT 1');
     return panel;
   }
 

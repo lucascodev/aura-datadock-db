@@ -126,7 +126,12 @@ describe('toResultSetView', () => {
   });
 
   it('shows failures', () => {
-    expect(toResultSetView({ status: 'failure', sql: 'BAD', message: 'boom' })).toEqual({ status: 'error', sql: 'BAD', message: 'boom' });
+    expect(toResultSetView({ status: 'failure', sql: 'BAD', message: 'boom', durationMs: 3, position: 1 })).toEqual({ status: 'error', sql: 'BAD', message: 'boom', durationMs: 3, position: 1 });
+  });
+
+  it('says whether each statement reads or writes', () => {
+    const result = { columns: [], rows: [], affectedRows: 1, truncated: false, durationMs: 1 };
+    expect(toResultSetView({ status: 'success', sql: 'DELETE FROM orders WHERE id = 1', result }, 'postgres')).toMatchObject({ risk: 'write' });
   });
 });
 

@@ -4,6 +4,7 @@ import { classifyQueryText } from '../../../../../application/query/language/cla
 import type { QueryClassification } from '../../../../../application/query/model/QueryClassification';
 import { decideQueryGuard } from '../../../../../application/query/execution/decideQueryGuard';
 import { runStatements } from '../../../../../application/query/execution/runStatements';
+import { describeQueryError } from '../../../../../application/query/execution/describeQueryError';
 import type { StatementOutcome } from '../../../../../application/query/model/StatementOutcome';
 import { summarizeOutcomes } from '../../../../../application/query/execution/summarizeOutcomes';
 import { scanQueryStatements } from '../../../../../application/query/language/scanQueryStatements';
@@ -23,7 +24,7 @@ export async function executeQuery(context: DataDockContext, target: ConnectionT
     return false;
   }
   const executedAt = Date.now();
-  context.results.showRunning(target.name, sql);
+  context.results.showRunning(target, sql);
   try {
     const outcomes = await vscode.window.withProgress(
       { location: vscode.ProgressLocation.Window, title: l10n.t('Running query on {0}', target.name) },
@@ -87,7 +88,7 @@ async function runOnConnection(
     const runner = explains ? { runQuery: (statement: string, maxRows: number) => adapter.explain(statement, maxRows) } : adapter;
     return await runStatements(runner, statements, { maxRows: context.config().get<number>('maxRows', 500), signal: controller.signal });
   } catch (error) {
-    return [{ status: 'failure', sql, message: toMessage(error) }];
+    return [{ status: 'failure', sql, durationMs: 0, ...describeQueryError(error) }];
   }
 }
 
