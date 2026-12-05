@@ -51,6 +51,35 @@ html, body {
   font-weight: 700;
 }
 
+/* Tab lists inside a tab, such as the sections of Properties, keep the underlined look */
+.tab-list:not(.segmented) {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--dd-border);
+}
+
+.tab-list:not(.segmented) .tab {
+  min-height: 0;
+  margin-bottom: -1px;
+  padding: 6px 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--dd-muted);
+  background: transparent;
+}
+
+.tab-list:not(.segmented) .tab:hover:not(:disabled) {
+  color: var(--dd-text);
+  background: transparent;
+}
+
+.tab-list:not(.segmented) .tab.active {
+  color: var(--dd-text);
+  border-bottom-color: var(--dd-accent);
+  font-weight: 600;
+}
+
 .tab-list.segmented .tab {
   min-height: calc(var(--dd-control-height) - 2px);
   padding: 0 14px;
