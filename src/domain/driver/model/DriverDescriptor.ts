@@ -1,5 +1,6 @@
 import type { DriverAuthentication } from './DriverAuthentication';
 import type { DriverCapabilities } from './DriverCapabilities';
+import type { DriverCategory } from './DriverCategory';
 import type { DriverId } from './DriverId';
 import type { ResolvedCredentials } from '../../connection/model/ResolvedCredentials';
 import type { SqlDialect } from '../../dialect/model/SqlDialect';
@@ -12,6 +13,9 @@ interface DriverDockerSupport {
 export interface DriverDescriptor {
   readonly id: DriverId;
   readonly label: string;
+  /** Two letters shown in place of a logo when choosing the driver. */
+  readonly monogram: string;
+  readonly category: DriverCategory;
   readonly defaultPort: number;
   readonly connectionSchemes: readonly string[];
   readonly defaultNamespace?: string;

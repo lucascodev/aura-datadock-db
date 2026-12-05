@@ -6,6 +6,8 @@ import { resolveCockroachCredentials } from './resolveCockroachCredentials';
 export const cockroachdbDriver: DriverDescriptor = {
   id: 'cockroachdb',
   label: 'CockroachDB',
+  monogram: 'Cr',
+  category: 'distributed',
   defaultPort: 26257,
   connectionSchemes: ['cockroachdb'],
   defaultNamespace: 'public',

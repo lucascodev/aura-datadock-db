@@ -6,6 +6,8 @@ import { sqlserverDialect } from './sqlserverDialect';
 export const sqlserverDriver: DriverDescriptor = {
   id: 'sqlserver',
   label: 'SQL Server',
+  monogram: 'Ss',
+  category: 'relational',
   defaultPort: 1433,
   connectionSchemes: ['sqlserver', 'mssql'],
   defaultNamespace: 'dbo',

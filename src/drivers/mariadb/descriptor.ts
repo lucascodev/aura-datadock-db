@@ -6,6 +6,8 @@ import { resolveMysqlCredentials } from '../mysql/resolveMysqlCredentials';
 export const mariadbDriver: DriverDescriptor = {
   id: 'mariadb',
   label: 'MariaDB',
+  monogram: 'Ma',
+  category: 'relational',
   defaultPort: 3306,
   connectionSchemes: ['mariadb'],
   dialect: { ...mysqlDialect, assistantName: 'MariaDB' },

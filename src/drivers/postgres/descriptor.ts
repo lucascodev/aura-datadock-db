@@ -6,6 +6,8 @@ import { resolvePostgresCredentials } from './resolvePostgresCredentials';
 export const postgresDriver: DriverDescriptor = {
   id: 'postgres',
   label: 'PostgreSQL',
+  monogram: 'Pg',
+  category: 'relational',
   defaultPort: 5432,
   connectionSchemes: ['postgres', 'postgresql'],
   defaultNamespace: 'public',

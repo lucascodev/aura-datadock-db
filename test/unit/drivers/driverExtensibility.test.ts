@@ -31,6 +31,8 @@ const { FAKE_ADAPTER, fakeDriver, readOnlyDriver } = vi.hoisted(() => {
   const fakeDriver: DriverDescriptor = {
     id: 'fakedb',
     label: 'FakeDB',
+    monogram: 'Fk',
+    category: 'embedded',
     defaultPort: 7777,
     connectionSchemes: ['fakedb'],
     defaultNamespace: 'main',

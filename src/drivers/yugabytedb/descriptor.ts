@@ -6,6 +6,8 @@ import { resolveYugabyteCredentials } from './resolveYugabyteCredentials';
 export const yugabytedbDriver: DriverDescriptor = {
   id: 'yugabytedb',
   label: 'YugabyteDB',
+  monogram: 'Yb',
+  category: 'distributed',
   defaultPort: 5433,
   connectionSchemes: ['yugabytedb'],
   defaultNamespace: 'public',

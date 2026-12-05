@@ -6,6 +6,8 @@ import { resolveMysqlCredentials } from './resolveMysqlCredentials';
 export const mysqlDriver: DriverDescriptor = {
   id: 'mysql',
   label: 'MySQL',
+  monogram: 'My',
+  category: 'relational',
   defaultPort: 3306,
   connectionSchemes: ['mysql'],
   dialect: mysqlDialect,
