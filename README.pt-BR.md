@@ -65,6 +65,8 @@ Se a senha do container vier de um arquivo de secret (`POSTGRES_PASSWORD_FILE`, 
 
 O formulário de **Adicionar conexão** tem três abas. Cole uma connection string (`postgres://`, `mysql://`, `mariadb://`, `cockroachdb://`, `yugabytedb://`, `tidb://`, `sqlserver://`) para preencher os campos, e use **Testar conexão** antes de salvar. O driver é escolhido num diálogo com busca e categorias.
 
+No SQL Server, um host escrito como `servidor\INSTANCIA` chega a uma instância nomeada pelo SQL Browser, então a porta não é usada, e um usuário escrito como `DOMINIO\usuario` entra com login do Windows (NTLM). Nenhum dos dois funciona por túnel SSH.
+
 | Aba | O que configura |
 | --- | --- |
 | **Conexão** | Nome, banco, host, porta, usuário, senha e database |

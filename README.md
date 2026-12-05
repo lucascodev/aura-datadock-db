@@ -65,6 +65,8 @@ If the container password comes from a secret file (`POSTGRES_PASSWORD_FILE`, fo
 
 The **Add New Connection** form has three tabs. Paste a connection string (`postgres://`, `mysql://`, `mariadb://`, `cockroachdb://`, `yugabytedb://`, `tidb://`, `sqlserver://`) to fill in the fields, and use **Test Connection** before saving. The driver is chosen in a dialog with search and categories.
 
+For SQL Server, a host written as `server\INSTANCE` reaches a named instance through the SQL Browser, so the port is not used, and a user written as `DOMAIN\user` signs in with Windows (NTLM). Neither works through an SSH tunnel.
+
 | Tab | What it configures |
 | --- | --- |
 | **Connection** | Name, database type, host, port, user, password and database |

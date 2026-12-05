@@ -18,7 +18,7 @@ import { closeSqlServerConnection } from './closeSqlServerConnection';
 import { openSqlServerConnection } from './openSqlServerConnection';
 import { runInSqlServerTransaction } from './runInSqlServerTransaction';
 import { runInDiscardedTransaction } from './runInDiscardedTransaction';
-import { toTediousConfig } from './toTediousConfig';
+import { toTediousConfig } from '../config/toTediousConfig';
 
 export class SqlServerAdapter implements DatabaseAdapter {
   private readonly config: ConnectionConfiguration;
