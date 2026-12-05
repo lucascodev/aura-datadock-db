@@ -28,7 +28,7 @@ Open source VS Code extension that connects to your Postgres, MySQL, MariaDB, Co
 - **Drivers**: PostgreSQL, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB, SQL Server and MongoDB, with an architecture ready for new databases.
 - **ER diagram**: tables and relationships in crow's foot notation, with cardinality derived from the constraints, at the levels all columns, keys only and entities only.
 - **Query editor**: runs the selection, the statement under the cursor or the whole file, with table and column autocomplete, `EXPLAIN`, cancellation and history. Each file is bound to its database.
-- **Results grid**: one tab per statement, sorting, filtering, copying a cell, row or column, and smooth scrolling with many rows.
+- **Results grid**: a list of the statements of a run with how each one ended, the type of each column, sorting, filtering, copying a cell, row or column, smooth scrolling with many rows, and errors that point at the line and position. **Explain** draws the plan of PostgreSQL, YugabyteDB and SQL Server as a tree with the share of the cost of each step.
 - **Charts**: view a query result as a line, area, bar, pie, scatter with regression, histogram, boxplot or heatmap, and export it as PNG or SVG.
 - **Export**: results and whole tables as CSV, JSON, NDJSON, Markdown and SQL `INSERT`; schema as DDL, Mermaid, DBML and JSON; diagram as SVG and PNG.
 - **Safeguards**: read-only globally or per connection, confirmation before `DROP`, `TRUNCATE`, `ALTER` and `DELETE` or `UPDATE` without `WHERE`, and confirmation of any write on a remote database.

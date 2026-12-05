@@ -1,3 +1,4 @@
+import { l10n } from '../../domain/i18n/translation/l10n';
 import type { SqlDriverDescriptor } from '../../domain/driver/model/SqlDriverDescriptor';
 import { mysqlDialect } from '../mysql/mysqlDialect';
 import { fullCapabilities } from '../standard/fullCapabilities';
@@ -8,6 +9,7 @@ export const tidbDriver: SqlDriverDescriptor = {
   id: 'tidb',
   label: 'TiDB',
   monogram: 'Ti',
+  note: () => l10n.t('MySQL wire protocol'),
   category: 'distributed',
   defaultPort: 4000,
   connectionSchemes: ['tidb'],

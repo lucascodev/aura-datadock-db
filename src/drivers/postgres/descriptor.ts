@@ -1,3 +1,4 @@
+import { l10n } from '../../domain/i18n/translation/l10n';
 import type { SqlDriverDescriptor } from '../../domain/driver/model/SqlDriverDescriptor';
 import { postgresDialect } from './postgresDialect';
 import { fullCapabilities } from '../standard/fullCapabilities';
@@ -8,6 +9,7 @@ export const postgresDriver: SqlDriverDescriptor = {
   id: 'postgres',
   label: 'PostgreSQL',
   monogram: 'Pg',
+  note: () => l10n.t('Schemas, views and JSON'),
   category: 'relational',
   defaultPort: 5432,
   connectionSchemes: ['postgres', 'postgresql'],

@@ -1,3 +1,4 @@
+import { l10n } from '../../domain/i18n/translation/l10n';
 import type { DocumentDriverDescriptor } from '../../domain/driver/model/DocumentDriverDescriptor';
 import { resolveMongoCredentials } from './resolveMongoCredentials';
 
@@ -6,6 +7,7 @@ export const mongodbDriver: DocumentDriverDescriptor = {
   id: 'mongodb',
   label: 'MongoDB',
   monogram: 'Mg',
+  note: () => l10n.t('Collections and mongosh queries'),
   category: 'document',
   defaultPort: 27017,
   connectionSchemes: ['mongodb'],

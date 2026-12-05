@@ -30,7 +30,7 @@ export class DiagramToolbar {
 
   constructor(private readonly actions: ToolbarActions) {
     this.detailButtons = getDetailOptions().map((option) =>
-      createElement('button', { text: option.label, title: option.title, className: 'segment', onClick: () => actions.onDetailChange(option.id) }),
+      createElement('button', { text: option.label, title: option.title, onClick: () => actions.onDetailChange(option.id) }),
     );
     this.bindInputs();
     this.element = this.createLayout();
@@ -93,7 +93,7 @@ export class DiagramToolbar {
     const { actions } = this;
     return createElement('div', { className: 'toolbar' }, [
       this.namespaceSelect,
-      createElement('div', { className: 'segments' }, this.detailButtons),
+      createElement('div', { className: 'segmented' }, this.detailButtons),
       this.searchInput,
       this.statusLabel,
       createElement('span', { className: 'flex' }),

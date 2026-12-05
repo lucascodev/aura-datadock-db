@@ -13,6 +13,7 @@ import type { FormTabId } from '../model/FormTabId';
 import { createFormControls } from './createFormControls';
 import { createTabs } from './createTabs';
 import { describeProtection } from './describeProtection';
+import { SummaryCard } from '../summary/SummaryCard';
 import { fillForm } from './fillForm';
 import { readInput } from './readInput';
 import { revealFirstError } from './revealFirstError';
@@ -22,6 +23,7 @@ export class ConnectionFormController {
   private readonly controls: ConnectionFormControls;
   private readonly tabs: Tabs<FormTabId>;
   private hasChosenProtection = false;
+  private readonly summary = new SummaryCard();
 
   constructor(
     private readonly host: ConnectionHost,
@@ -30,12 +32,9 @@ export class ConnectionFormController {
     this.fields = new FormFields((field) => host.postMessage({ type: 'chooseFile', field }));
     this.controls = createFormControls((type) => this.submit(type));
     this.tabs = createTabs(this.controls, this.fields);
-    app.append(
-      this.controls.heading,
-      this.tabs.element,
-      createElement('div', { className: 'actions' }, [this.controls.saveButton, this.controls.testButton, createElement('button', { className: 'secondary', text: l10n.t('Cancel'), onClick: () => host.postMessage({ type: 'cancel' }) })]),
-      this.controls.testStatus,
-    );
+    const actions = createElement('div', { className: 'actions' }, [this.controls.saveButton, this.controls.testButton, createElement('button', { className: 'secondary', text: l10n.t('Cancel'), onClick: () => host.postMessage({ type: 'cancel' }) })]);
+    const form = createElement('div', { className: 'form-main' }, [this.controls.heading, this.tabs.element, actions, this.controls.testStatus]);
+    app.append(createElement('div', { className: 'form-layout' }, [form, this.summary.element]));
     this.registerBehavior();
   }
 
@@ -67,6 +66,8 @@ export class ConnectionFormController {
       this.updateVisibility();
     });
     this.fields.listenToInput('host', () => this.applySuggestedProtection());
+    this.fields.listenToInput('name', () => this.summary.render(this.controls, this.fields));
+    this.fields.listenToInput('port', () => this.summary.render(this.controls, this.fields));
     usesSshCheckbox.addEventListener('change', () => {
       this.applySuggestedProtection();
       this.updateVisibility();
@@ -153,6 +154,7 @@ export class ConnectionFormController {
     sshSection.hidden = !usesSshCheckbox.checked;
     this.tabs.setBadge('ssh', usesSshCheckbox.checked ? 'on' : '');
     protectionSummary.textContent = describeProtection(this.controls);
+    this.summary.render(this.controls, this.fields);
   }
 
   private submit(type: 'save' | 'test'): void {

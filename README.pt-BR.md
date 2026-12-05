@@ -28,7 +28,7 @@ Extensão open source para VS Code que conecta aos seus bancos Postgres, MySQL, 
 - **Drivers**: PostgreSQL, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB, SQL Server e MongoDB, com arquitetura pronta para novos bancos.
 - **Diagrama ER / MER**: tabelas e relacionamentos em notação pé-de-galinha, com cardinalidade derivada das constraints, nos níveis todas as colunas, só chaves e só entidades.
 - **Editor de queries**: executa a seleção, o comando sob o cursor ou o arquivo inteiro, com autocomplete de tabelas e colunas, `EXPLAIN`, cancelamento e histórico. Cada arquivo fica ligado ao seu banco.
-- **Grade de resultados**: uma aba por comando, ordenação, filtro, cópia de célula, linha ou coluna, e rolagem fluida com muitas linhas.
+- **Grade de resultados**: uma lista dos comandos de uma execução com o desfecho de cada um, o tipo de cada coluna, ordenação, filtro, cópia de célula, linha ou coluna, rolagem fluida com muitas linhas, e erros que apontam a linha e a posição. O **Explicar** desenha o plano do PostgreSQL, YugabyteDB e SQL Server como uma árvore com a fatia do custo de cada etapa.
 - **Gráficos**: veja o resultado de uma query como linha, área, barras, pizza, dispersão com regressão, histograma, boxplot ou heatmap, e exporte em PNG ou SVG.
 - **Export**: resultados e tabelas inteiras em CSV, JSON, NDJSON, Markdown e SQL `INSERT`; schema em DDL, Mermaid, DBML e JSON; diagrama em SVG e PNG.
 - **Proteções**: somente leitura global ou por conexão, confirmação antes de `DROP`, `TRUNCATE`, `ALTER` e de `DELETE` ou `UPDATE` sem `WHERE`, e confirmação de qualquer escrita em banco remoto.

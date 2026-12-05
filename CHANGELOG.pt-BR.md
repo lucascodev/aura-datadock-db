@@ -18,6 +18,7 @@ Todas as mudanças relevantes deste projeto são registradas aqui. O formato seg
 ### Alterado
 
 - O driver de uma conexão é escolhido num diálogo com busca e categorias, em vez de uma lista suspensa.
+- O formulário de conexão mantém um resumo da conexão ao lado, com o servidor e se ela é somente leitura, criptografada ou por túnel, e cada driver do diálogo de drivers diz para que serve e qual a porta padrão.
 - A tela de tabela abre com um cabeçalho que mostra a tabela, o tipo dela, quantas linhas tem, o banco e a versão, e se a conexão é somente leitura, com as abas Propriedades, Dados e Diagrama ao lado. A grade mostra o tipo completo de cada coluna.
 - O **Explicar query** abre o plano do PostgreSQL, YugabyteDB e SQL Server como uma árvore de etapas, cada uma com as linhas estimadas e a fatia do custo que acrescenta, com a etapa mais cara destacada; o **Bruto** mostra o plano como o banco devolveu.
 - Os resultados de queries mostram o tipo de cada coluna no cabeçalho da grade, no PostgreSQL, CockroachDB, YugabyteDB, MySQL, MariaDB, TiDB e SQL Server.
