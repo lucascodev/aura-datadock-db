@@ -20,7 +20,7 @@ Extensão open source para VS Code que conecta aos seus bancos Postgres, MySQL, 
 
 ## Recursos
 
-- **Descoberta automática**: detecta containers de Postgres, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB e SQL Server (incluindo PostGIS, TimescaleDB, pgvector e Percona) e lê usuário, senha e banco das variáveis de ambiente do container.
+- **Descoberta automática**: detecta containers de Postgres, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB e SQL Server (incluindo PostGIS, TimescaleDB, pgvector, Percona e as imagens da Bitnami) e lê usuário, senha e banco das variáveis de ambiente do container.
 - **Conexões salvas**: bancos locais ou remotos, com TLS, túnel SSH e connection string. O Docker é opcional.
 - **Todos os bancos do servidor**: uma conexão Postgres se expande nos bancos do servidor, então um container que cria vários bancos mostra todos eles.
 - **Seção DB Schema**: schemas, tabelas, views, colunas, índices e chaves estrangeiras da conexão selecionada, com filtro e ações no menu.
@@ -63,7 +63,7 @@ Se a senha do container vier de um arquivo de secret (`POSTGRES_PASSWORD_FILE`, 
 
 ### Adicionando uma conexão
 
-O formulário de **Adicionar conexão** tem três abas. Cole uma connection string (`postgres://`, `mysql://`, `mariadb://`, `cockroachdb://`, `yugabytedb://`, `tidb://`, `sqlserver://`) para preencher os campos, e use **Testar conexão** antes de salvar. O driver é escolhido num diálogo com busca e categorias.
+O formulário de **Adicionar conexão** tem três abas. Cole uma connection string (`postgres://`, `mysql://`, `mariadb://`, `cockroachdb://`, `yugabytedb://`, `tidb://`, `sqlserver://`, as formas `jdbc:` ou uma string `Server=...;Database=...` do SQL Server) para preencher os campos, e use **Testar conexão** antes de salvar. O driver é escolhido num diálogo com busca e categorias.
 
 No SQL Server, um host escrito como `servidor\INSTANCIA` chega a uma instância nomeada pelo SQL Browser, então a porta não é usada, e um usuário escrito como `DOMINIO\usuario` entra com login do Windows (NTLM). Nenhum dos dois funciona por túnel SSH.
 

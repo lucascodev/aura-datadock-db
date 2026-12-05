@@ -407,7 +407,7 @@
   "This column has no numbers to summarize.": "Esta coluna não tem números para resumir.",
   "This connection is read-only, so the data cannot be changed.": "Esta conexão é somente leitura, então os dados não podem ser alterados.",
   "This database has no schemas to show.": "Este banco não tem schemas para mostrar.",
-  "This does not look like a postgres:// or mysql:// connection string.": "Isto não parece uma connection string postgres:// ou mysql://.",
+  "This does not look like a connection string of a supported database.": "Isto não parece uma connection string de um banco suportado.",
   "This is a view, so its data cannot be changed here.": "Isto é uma view, então os dados não podem ser alterados aqui.",
   "This server does not accept TLS. Change TLS to \"Off\" only if the network is trusted, or connect over SSH.": "Este servidor não aceita TLS. Mude o TLS para \"Desligado\" só se a rede for confiável, ou conecte por SSH.",
   "This server requires TLS. Change TLS to \"Required\" or \"Verified\".": "Este servidor exige TLS. Mude o TLS para \"Obrigatório\" ou \"Verificado\".",
