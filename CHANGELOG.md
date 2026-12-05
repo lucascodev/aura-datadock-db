@@ -10,6 +10,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 - CockroachDB, YugabyteDB and TiDB drivers, with discovery of their Docker containers. TiDB has no read-only session, so its read-only connections are protected by the extension alone.
 - SQL Server driver, with discovery of `mcr.microsoft.com/mssql/server` and Azure SQL Edge containers. Scripts split on `GO` lines and bracketed names are understood. SQL Server has no read-only session, and T-SQL has no `EXPLAIN`, so **Explain Query** is not available there.
+- The connection string field also reads `jdbc:` strings, with the user and password given as parameters, and the ADO.NET (`Server=...;Database=...`) and JDBC forms of SQL Server.
 
 ### Changed
 

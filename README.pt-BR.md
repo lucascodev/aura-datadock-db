@@ -63,7 +63,7 @@ Se a senha do container vier de um arquivo de secret (`POSTGRES_PASSWORD_FILE`, 
 
 ### Adicionando uma conexão
 
-O formulário de **Adicionar conexão** tem três abas. Cole uma connection string (`postgres://`, `mysql://`, `mariadb://`, `cockroachdb://`, `yugabytedb://`, `tidb://`, `sqlserver://`) para preencher os campos, e use **Testar conexão** antes de salvar. O driver é escolhido num diálogo com busca e categorias.
+O formulário de **Adicionar conexão** tem três abas. Cole uma connection string (`postgres://`, `mysql://`, `mariadb://`, `cockroachdb://`, `yugabytedb://`, `tidb://`, `sqlserver://`, as formas `jdbc:` ou uma string `Server=...;Database=...` do SQL Server) para preencher os campos, e use **Testar conexão** antes de salvar. O driver é escolhido num diálogo com busca e categorias.
 
 | Aba | O que configura |
 | --- | --- |
