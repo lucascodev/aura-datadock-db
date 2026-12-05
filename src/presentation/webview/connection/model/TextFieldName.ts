@@ -1,1 +1,1 @@
-export type TextFieldName = 'name' | 'host' | 'port' | 'user' | 'database' | 'databaseFile' | 'caFile' | 'certFile' | 'keyFile' | 'sshHost' | 'sshPort' | 'sshUser' | 'sshIdentityFile' | 'sshJumpHost';
+export type TextFieldName = 'name' | 'host' | 'port' | 'user' | 'database' | 'databaseFile' | 'caFile' | 'certFile' | 'keyFile' | 'credentialsFile' | 'sshHost' | 'sshPort' | 'sshUser' | 'sshIdentityFile' | 'sshJumpHost';

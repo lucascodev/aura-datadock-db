@@ -10,6 +10,11 @@ interface DriverDatabaseFile {
   readonly extensions: readonly string[];
 }
 
+interface DriverDatabaseField {
+  readonly label: () => string;
+  readonly hint: () => string;
+}
+
 interface DriverDockerSupport {
   readonly imagePatterns: readonly RegExp[];
   /** Reads the credentials from the environment of the container and, for images configured that way, its command. */
@@ -26,6 +31,10 @@ export interface DriverDescriptorBase {
   readonly note: () => string;
   readonly category: DriverCategory;
   readonly defaultPort: number;
+  /** The host a new connection starts with, for services reached at a fixed address such as BigQuery. */
+  readonly defaultHost?: string;
+  /** What the database field means for the driver, when it is not the name of a database, as the project of BigQuery. */
+  readonly databaseField?: DriverDatabaseField;
   readonly connectionSchemes: readonly string[];
   readonly defaultNamespace?: string;
   readonly isConnectionScopedToDatabase?: boolean;

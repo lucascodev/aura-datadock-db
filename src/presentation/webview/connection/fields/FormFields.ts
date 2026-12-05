@@ -10,6 +10,7 @@ import { toInputField } from './toInputField';
 export class FormFields {
   private readonly textInputs = new Map<TextFieldName, HTMLInputElement>();
   private readonly errorLabels = new Map<string, HTMLElement>();
+  private readonly descriptions = new Map<string, { readonly label: HTMLElement; readonly hint: HTMLElement }>();
 
   constructor(private readonly onBrowse: (field: ConnectionFileField) => void) {}
 
@@ -48,13 +49,21 @@ export class FormFields {
     const labelElement = createElement('label', { text: label });
     labelElement.htmlFor = id;
     const error = createElement('div', { className: 'error' });
+    const hintElement = createElement('div', { className: 'hint', text: hint ?? '' });
+    hintElement.hidden = !hint;
     this.errorLabels.set(id, error);
-    return createElement('div', { className: 'field' }, [
-      labelElement,
-      control,
-      ...(hint ? [createElement('div', { className: 'hint', text: hint })] : []),
-      error,
-    ]);
+    this.descriptions.set(id, { label: labelElement, hint: hintElement });
+    return createElement('div', { className: 'field' }, [labelElement, control, hintElement, error]);
+  }
+
+  // A field can mean something else for another driver, as the database field holds the project of BigQuery.
+  describeField(name: TextFieldName, label: string, hint?: string): void {
+    const description = this.descriptions.get(name);
+    if (description) {
+      description.label.textContent = label;
+      description.hint.textContent = hint ?? '';
+      description.hint.hidden = !hint;
+    }
   }
 
   private renderBrowse(field: ConnectionFileField): HTMLElement {

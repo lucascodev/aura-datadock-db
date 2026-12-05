@@ -39,10 +39,12 @@ function createSshContent(controls: ConnectionFormControls): HTMLElement[] {
 export function createTabs(controls: ConnectionFormControls, fields: FormFields): Tabs<FormTabId> {
   controls.networkSection.append(
     createElement('div', { className: 'row' }, [fields.renderTextField('host'), fields.renderTextField('port')]),
-    fields.renderTextField('user'),
-    fields.renderField(l10n.t('Password'), 'password', controls.passwordInput),
+    controls.signInRow,
+    controls.credentialsFileRow,
     fields.renderTextField('database'),
   );
+  controls.signInRow.append(fields.renderTextField('user'), fields.renderField(l10n.t('Password'), 'password', controls.passwordInput));
+  controls.credentialsFileRow.append(fields.renderTextField('credentialsFile'));
   controls.fileSection.append(fields.renderTextField('databaseFile'));
   controls.caFileRow.append(fields.renderTextField('caFile'));
   controls.clientCertificateRow.append(fields.renderTextField('certFile'), fields.renderTextField('keyFile'));

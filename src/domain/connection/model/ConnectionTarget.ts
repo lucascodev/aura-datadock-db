@@ -20,6 +20,7 @@ export interface ConnectionTarget {
   readonly user: string;
   readonly password?: string;
   readonly database?: string;
+  readonly credentialsFile?: string;
   readonly credentialSource: CredentialSource;
   readonly credentialScope?: string;
   readonly isRemote: boolean;
