@@ -19,7 +19,8 @@ export const postgresDriver: SqlDriverDescriptor = {
   capabilities: fullCapabilities,
   authentication: 'password',
   docker: {
-    imagePatterns: [/(^|\/)(postgres|postgis|timescaledb|pgvector|supabase\/postgres)/i],
+    // supabase/postgres is the Supabase driver, though it holds the word postgres.
+    imagePatterns: [/(^|(?<!supabase)\/)(postgres|postgis|pgvector)/i],
     resolveCredentials: resolvePostgresCredentials,
   },
 };

@@ -24,7 +24,8 @@ describe('driver picker', () => {
     expect(ids(filterDrivers(drivers, 'server', 'distributed'))).toEqual(['sqlserver']);
     expect(ids(filterDrivers(drivers, 'MSSQL', 'all'))).toEqual(['sqlserver']);
     expect(ids(filterDrivers(drivers, 'postgresql', 'all'))).toEqual(['postgres']);
-    expect(ids(filterDrivers(drivers, 'tí', 'all'))).toEqual(['tidb']);
+    expect(ids(filterDrivers(drivers, 'tí', 'all'))).toEqual(['tidb', 'timescaledb']);
+    expect(ids(filterDrivers(drivers, 'tidb', 'all'))).toEqual(['tidb']);
   });
 
   it('needs every word of the search to match', () => {

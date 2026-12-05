@@ -10,6 +10,8 @@ describe('extractServerVersion', () => {
     ['11.2.2-MariaDB-1:11.2.2+maria~ubu2204', '11.2.2'],
     ['8.0.11-TiDB-v7.5.0', '7.5.0'],
     ['16.0.4105.2', '16.0.4105.2'],
+    ['PostgreSQL 13.14.0-RisingWave-3.1.2 (f9581c23)', '3.1.2'],
+    ['PostgreSQL 9.5 on x86_64-unknown-linux-gnu (Materialize 26.53.0)', '26.53.0'],
   ])('reads the version of %s', (text, version) => {
     expect(extractServerVersion(text)).toBe(version);
   });

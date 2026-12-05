@@ -82,13 +82,14 @@ export class PostgresAdapter implements DatabaseAdapter {
   }
 
   async listDatabases(): Promise<string[]> {
-    const result = await this.client.query<{ database_name: string }>(LIST_DATABASES_SQL);
+    const result = await this.client.query<{ database_name: string }>(this.flavor.catalog?.listDatabasesSql ?? LIST_DATABASES_SQL);
     return result.rows.map((row) => row.database_name);
   }
 
   async listNamespaces(): Promise<string[]> {
     const result = await this.client.query<{ schema_name: string }>(LIST_NAMESPACES_SQL);
-    return result.rows.map((row) => row.schema_name);
+    const hidden = this.flavor.hiddenNamespacePrefixes ?? [];
+    return result.rows.map((row) => row.schema_name).filter((name) => !hidden.some((prefix) => name.startsWith(prefix)));
   }
 
   async listTables(namespace: string): Promise<TableRef[]> {
@@ -102,9 +103,9 @@ export class PostgresAdapter implements DatabaseAdapter {
 
   async readSchema(namespace: string): Promise<NamespaceSchema> {
     const tables = await this.client.query<PostgresTableRow>(LIST_TABLES_SQL, [namespace]);
-    const columns = await this.client.query<PostgresColumnRow>(LIST_COLUMNS_SQL, [namespace]);
+    const columns = await this.client.query<PostgresColumnRow>(this.flavor.catalog?.listColumnsSql ?? LIST_COLUMNS_SQL, [namespace]);
     const constraints = await this.client.query<PostgresConstraintRow>(LIST_CONSTRAINTS_SQL, [namespace]);
-    const indexes = await this.client.query<PostgresIndexRow>(LIST_INDEXES_SQL, [namespace]);
+    const indexes = await this.client.query<PostgresIndexRow>(this.flavor.catalog?.listIndexesSql ?? LIST_INDEXES_SQL, [namespace]);
 
     return toPostgresSchema(namespace, {
       tables: tables.rows,
@@ -218,7 +219,7 @@ export class PostgresAdapter implements DatabaseAdapter {
   }
 
   enforceReadOnly(): Promise<void> {
-    return this.readOnly.enable();
+    return this.flavor.hasReadOnlySession === false ? Promise.resolve() : this.readOnly.enable();
   }
 
   buildSelectPreview(table: TableRef, limit: number): string {

@@ -5,7 +5,8 @@ describe('detectDatabaseKind', () => {
   it.each([
     ['postgres:17', 'postgres'],
     ['postgis/postgis:16-3.4', 'postgres'],
-    ['timescale/timescaledb:latest-pg16', 'postgres'],
+    ['timescale/timescaledb:latest-pg16', 'timescaledb'],
+    ['supabase/postgres:15.8.1.060', 'supabase'],
     ['pgvector/pgvector:pg17', 'postgres'],
     ['mysql:8.4', 'mysql'],
     ['percona:8', 'mysql'],

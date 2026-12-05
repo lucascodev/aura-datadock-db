@@ -12,7 +12,7 @@ import { quoteTable } from '../../../src/drivers/catalog/quoteTable';
 
 describe('driver catalog', () => {
   it('lists the supported drivers', () => {
-    expect(listDrivers().map((driver) => driver.id)).toEqual(['postgres', 'mysql', 'mariadb', 'cockroachdb', 'yugabytedb', 'tidb', 'sqlserver', 'mongodb']);
+    expect(listDrivers().map((driver) => driver.id)).toEqual(['postgres', 'mysql', 'mariadb', 'sqlserver', 'supabase', 'neon', 'alloydb', 'cockroachdb', 'yugabytedb', 'tidb', 'timescaledb', 'greenplum', 'risingwave', 'materialize', 'mongodb']);
   });
 
   it('has an adapter registered for every driver', () => {

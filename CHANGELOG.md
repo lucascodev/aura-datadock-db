@@ -8,6 +8,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Added
 
+- PostgreSQL-compatible drivers: TimescaleDB and Supabase, RisingWave and Materialize (browsing and queries, without editing on the table screen), and Neon, AlloyDB and Greenplum as previews. Drivers not yet checked against a running server carry a **Preview** badge in the driver dialog.
 - CockroachDB, YugabyteDB and TiDB drivers, with discovery of their Docker containers. TiDB has no read-only session, so its read-only connections are protected by the extension alone.
 - SQL Server driver, with discovery of `mcr.microsoft.com/mssql/server` and Azure SQL Edge containers. Scripts split on `GO` lines and bracketed names are understood. SQL Server has no read-only session, and since T-SQL has no `EXPLAIN`, **Explain Query** shows the estimated plan from `SHOWPLAN_ALL`, without running the statement.
 - The connection string field also reads `jdbc:` strings, with the user and password given as parameters, and the ADO.NET (`Server=...;Database=...`) and JDBC forms of SQL Server.

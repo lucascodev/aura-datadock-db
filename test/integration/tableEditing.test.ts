@@ -57,6 +57,7 @@ const engines: readonly Engine[] = [
   { ...mysqlEngine, kind: 'mariadb', port: process.env.DATADOCK_TEST_MARIADB_PORT },
   { ...postgresEngine, kind: 'cockroachdb', port: process.env.DATADOCK_TEST_COCKROACHDB_PORT },
   { ...postgresEngine, kind: 'yugabytedb', port: process.env.DATADOCK_TEST_YUGABYTEDB_PORT },
+  { ...postgresEngine, kind: 'timescaledb', port: process.env.DATADOCK_TEST_TIMESCALEDB_PORT },
   { ...mysqlEngine, kind: 'tidb', port: process.env.DATADOCK_TEST_TIDB_PORT, hasReadOnlySession: false },
   {
     kind: 'sqlserver',

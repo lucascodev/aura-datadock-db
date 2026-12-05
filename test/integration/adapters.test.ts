@@ -74,6 +74,7 @@ const engines: readonly Engine[] = [
     killSql: (id) => `CANCEL SESSION '${String(id)}'`,
   },
   { ...postgresProbes, kind: 'yugabytedb', port: process.env.DATADOCK_TEST_YUGABYTEDB_PORT },
+  { ...postgresProbes, kind: 'timescaledb', port: process.env.DATADOCK_TEST_TIMESCALEDB_PORT },
   { ...mysqlProbes, kind: 'tidb', port: process.env.DATADOCK_TEST_TIDB_PORT, hasReadOnlySession: false },
   {
     kind: 'sqlserver',
@@ -269,7 +270,7 @@ describe.each(engines)('$kind adapter', (engine) => {
 
       it('returns an Explain plan the plan view can read where the database prints one', async () => {
         const plan = readQueryPlan(await adapter.explain('SELECT * FROM customers c JOIN orders o ON o.customer_id = c.id', 100));
-        if (!['postgres', 'yugabytedb', 'sqlserver'].includes(engine.kind)) {
+        if (!['postgres', 'yugabytedb', 'timescaledb', 'sqlserver'].includes(engine.kind)) {
           expect(plan).toBeUndefined();
           return;
         }

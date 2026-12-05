@@ -79,6 +79,25 @@ services:
       timeout: 5s
       retries: 120
 
+  timescaledb:
+    image: timescale/timescaledb:latest-pg17
+    profiles: [timescaledb]
+    environment:
+      POSTGRES_USER: datadock
+      POSTGRES_PASSWORD: datadock
+      POSTGRES_DB: shop
+    ports:
+      - "127.0.0.1:55436:5432"
+    volumes:
+      - ./docs/seed/postgres.sql:/docker-entrypoint-initdb.d/seed.sql:ro
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U datadock -d shop"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
   tidb:
     image: pingcap/tidb:v8.5.4
     profiles: [tidb]
