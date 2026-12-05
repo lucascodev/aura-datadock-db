@@ -16,14 +16,14 @@ describe('driver picker', () => {
   });
 
   it('shows the drivers of the chosen category', () => {
-    expect(ids(filterDrivers(drivers, '', 'distributed'))).toEqual(['cockroachdb', 'yugabytedb', 'tidb']);
+    expect(ids(filterDrivers(drivers, '', 'distributed'))).toEqual(['cockroachdb', 'yugabytedb', 'tidb', 'oceanbase']);
     expect(filterDrivers(drivers, '', 'all')).toHaveLength(drivers.length);
   });
 
   it('searches every category by name, id or connection scheme, ignoring case and accents', () => {
-    expect(ids(filterDrivers(drivers, 'server', 'distributed'))).toEqual(['sqlserver']);
+    expect(ids(filterDrivers(drivers, 'server', 'distributed'))).toEqual(['sqlserver', 'percona']);
     expect(ids(filterDrivers(drivers, 'MSSQL', 'all'))).toEqual(['sqlserver']);
-    expect(ids(filterDrivers(drivers, 'postgresql', 'all'))).toEqual(['postgres']);
+    expect(ids(filterDrivers(drivers, 'postgresql', 'all'))).toEqual(['postgres', 'aurora-postgresql']);
     expect(ids(filterDrivers(drivers, 'tí', 'all'))).toEqual(['tidb', 'timescaledb']);
     expect(ids(filterDrivers(drivers, 'tidb', 'all'))).toEqual(['tidb']);
   });

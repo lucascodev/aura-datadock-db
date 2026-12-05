@@ -9,7 +9,8 @@ describe('detectDatabaseKind', () => {
     ['supabase/postgres:15.8.1.060', 'supabase'],
     ['pgvector/pgvector:pg17', 'postgres'],
     ['mysql:8.4', 'mysql'],
-    ['percona:8', 'mysql'],
+    ['percona:8', 'percona'],
+    ['starrocks/allin1-ubuntu:latest', 'starrocks'],
     ['bitnami/mariadb:11', 'mariadb'],
     ['mariadb@sha256:abc', 'mariadb'],
   ])('detects %s as %s', (image, kind) => {

@@ -6,6 +6,12 @@ import { risingwaveDriver } from '../risingwave/descriptor';
 import { neonDriver } from '../neon/descriptor';
 import { supabaseDriver } from '../supabase/descriptor';
 import { timescaledbDriver } from '../timescaledb/descriptor';
+import { auroraMysqlDriver } from '../aurora-mysql/descriptor';
+import { auroraPostgresqlDriver } from '../aurora-postgresql/descriptor';
+import { dorisDriver } from '../doris/descriptor';
+import { oceanbaseDriver } from '../oceanbase/descriptor';
+import { perconaDriver } from '../percona/descriptor';
+import { starrocksDriver } from '../starrocks/descriptor';
 import { cockroachdbDriver } from '../cockroachdb/descriptor';
 import { mariadbDriver } from '../mariadb/descriptor';
 import { mongodbDriver } from '../mongodb/descriptor';
@@ -23,12 +29,18 @@ export const DRIVER_DESCRIPTORS: readonly DriverDescriptor[] = [
   supabaseDriver,
   neonDriver,
   alloydbDriver,
+  perconaDriver,
+  auroraMysqlDriver,
+  auroraPostgresqlDriver,
   cockroachdbDriver,
   yugabytedbDriver,
   tidbDriver,
+  oceanbaseDriver,
   timescaledbDriver,
   greenplumDriver,
   risingwaveDriver,
   materializeDriver,
+  starrocksDriver,
+  dorisDriver,
   mongodbDriver,
 ];
