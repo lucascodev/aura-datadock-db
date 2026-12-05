@@ -20,6 +20,7 @@ import { mysqlDriver } from '../mysql/descriptor';
 import { postgresDriver } from '../postgres/descriptor';
 import { sqlserverDriver } from '../sqlserver/descriptor';
 import { tidbDriver } from '../tidb/descriptor';
+import { trinoDriver } from '../trino/descriptor';
 import { yugabytedbDriver } from '../yugabytedb/descriptor';
 
 export const DRIVER_DESCRIPTORS: readonly DriverDescriptor[] = [
@@ -43,6 +44,7 @@ export const DRIVER_DESCRIPTORS: readonly DriverDescriptor[] = [
   materializeDriver,
   starrocksDriver,
   dorisDriver,
+  trinoDriver,
   sqliteDriver,
   mongodbDriver,
 ];

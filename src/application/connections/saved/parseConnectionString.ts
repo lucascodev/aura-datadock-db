@@ -43,7 +43,8 @@ function readUrl(text: string): ParsedConnectionString | undefined {
     port: url.port || String(driver.defaultPort),
     user: decodeURIComponent(url.username) || (USER_PARAMETERS.map((name) => url.searchParams.get(name)).find(Boolean) ?? ''),
     password,
-    database: decodeURIComponent(url.pathname.replace(/^\//, '')),
+    // The first segment of the path names the database; Trino adds the schema after it, as in /tpch/tiny.
+    database: decodeURIComponent(url.pathname.split('/')[1] ?? ''),
     tlsMode: readTlsMode(url),
   };
 }

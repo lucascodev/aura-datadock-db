@@ -39,6 +39,7 @@
     "starrocks",
     "aurora",
     "sqlite",
+    "trino",
     "sql",
     "mcp",
     "ai",
