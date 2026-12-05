@@ -1,6 +1,6 @@
 {
   "extension.displayName": "Aura DataDock DB - Gerenciador de bancos",
-  "extension.description": "Navegue, consulte e edite Postgres, MySQL, MariaDB, CockroachDB, YugabyteDB e TiDB. Bancos no Docker conectam sem configuração; os demais conectam diretamente ou por SSH. Diagramas ER, exports e agentes de IA.",
+  "extension.description": "Navegue, consulte e edite Postgres, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB e SQL Server. Bancos no Docker conectam sem configuração; os demais conectam diretamente ou por SSH. Diagramas ER, exports e agentes de IA.",
   "command.refresh.title": "Atualizar",
   "command.selectConnection.title": "Selecionar conexão ativa",
   "command.newQuery.title": "Nova query",

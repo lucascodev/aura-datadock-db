@@ -27,6 +27,8 @@
     "cockroachdb",
     "yugabytedb",
     "tidb",
+    "sql server",
+    "mssql",
     "sql",
     "mcp",
     "ai",
@@ -752,6 +754,7 @@
     "mysql2": "^3.24.6",
     "pg": "^8.23.1",
     "pg-cursor": "^2.22.1",
+    "tedious": "^20.4.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {

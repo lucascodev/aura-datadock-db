@@ -1,5 +1,6 @@
 import { MysqlAdapter } from '../mysql/adapter/MysqlAdapter';
 import { PostgresAdapter } from '../postgres/adapter/PostgresAdapter';
+import { SqlServerAdapter } from '../sqlserver/adapter/SqlServerAdapter';
 import { STANDARD_MYSQL_FLAVOR } from '../mysql/constants/standardMysqlFlavor';
 import { STANDARD_POSTGRES_FLAVOR } from '../postgres/constants/standardPostgresFlavor';
 import { COCKROACH_FLAVOR } from '../cockroachdb/constants/cockroachFlavor';
@@ -17,4 +18,5 @@ export const ADAPTER_FACTORIES: Readonly<Record<DriverId, AdapterFactory>> = {
   mysql: (target) => new MysqlAdapter(target, STANDARD_MYSQL_FLAVOR),
   mariadb: (target) => new MysqlAdapter(target, STANDARD_MYSQL_FLAVOR),
   tidb: (target) => new MysqlAdapter(target, TIDB_FLAVOR),
+  sqlserver: (target) => new SqlServerAdapter(target),
 };

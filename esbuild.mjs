@@ -19,6 +19,8 @@ const nodeBundle = {
   format: 'cjs',
   target: 'node20',
   external: ['vscode', 'pg-native'],
+  // tedious loads the Azure identity SDK only for Microsoft Entra ID sign-in, which the extension does not offer.
+  alias: { '@azure/identity': './scripts/stubs/azureIdentity.cjs' },
 };
 
 const webviewBundle = {

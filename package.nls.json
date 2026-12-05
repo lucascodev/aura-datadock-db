@@ -1,6 +1,6 @@
 {
   "extension.displayName": "Aura DataDock DB - Database Manager",
-  "extension.description": "Browse, query and edit Postgres, MySQL, MariaDB, CockroachDB, YugabyteDB and TiDB. Databases in Docker connect with zero configuration; others connect directly or over SSH. ER diagrams, exports and AI agents.",
+  "extension.description": "Browse, query and edit Postgres, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB and SQL Server. Databases in Docker connect with zero configuration; others connect directly or over SSH. ER diagrams, exports and AI agents.",
   "command.refresh.title": "Refresh",
   "command.selectConnection.title": "Select Active Connection",
   "command.newQuery.title": "New Query",

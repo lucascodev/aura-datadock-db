@@ -15,9 +15,9 @@ import { toPostgresSsl } from './toPostgresSsl';
 import { isViewRelation } from './isViewRelation';
 import { toPostgresSchema } from './toPostgresSchema';
 import { CONNECT_TIMEOUT_MS } from '../../constants/connectTimeout';
+import { APPLICATION_NAME } from '../../constants/applicationName';
 import type { PostgresFlavor } from '../model/PostgresFlavor';
 
-const APPLICATION_NAME = 'Aura DataDock DB';
 const READ_ONLY_SESSION_SQL = 'SET SESSION CHARACTERISTICS AS TRANSACTION READ ONLY';
 const READ_ONLY_TRANSACTION_SQL = 'BEGIN TRANSACTION READ ONLY';
 const ROLLBACK_SQL = 'ROLLBACK';
