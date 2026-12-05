@@ -2,6 +2,7 @@ import { Client, types, type ClientConfig, type CustomTypesConfig, type FieldDef
 import Cursor from 'pg-cursor';
 import type { ConnectionTarget } from '../../../../domain/connection/model/ConnectionTarget';
 import type { DatabaseAdapter } from '../../../../domain/database/ports/DatabaseAdapter';
+import type { DriverId } from '../../../../domain/driver/model/DriverId';
 import type { NamespaceSchema } from '../../../../domain/schema/model/NamespaceSchema';
 import { type CellValue, type ParameterizedStatement } from '../../../../domain/database/model/ParameterizedStatement';
 import { assertExpectedRows } from '../../../../domain/database/rules/assertExpectedRows';
@@ -16,6 +17,7 @@ import { isViewRelation } from './isViewRelation';
 import { toPostgresSchema } from './toPostgresSchema';
 import { PostgresReadOnlySession } from './PostgresReadOnlySession';
 import { CONNECT_TIMEOUT_MS } from '../../constants/connectTimeout';
+import { buildExplain } from '../../../../application/query/analysis/statements/buildExplain';
 import { APPLICATION_NAME } from '../../constants/applicationName';
 import type { PostgresFlavor } from '../model/PostgresFlavor';
 
@@ -36,6 +38,7 @@ export class PostgresAdapter implements DatabaseAdapter {
   private readonly clientConfig: ClientConfig;
   private readonly client: Client;
   private readonly flavor: PostgresFlavor;
+  private readonly kind: DriverId;
   private sessionId?: unknown;
   private runningQueries = 0;
   private readonly readOnly: PostgresReadOnlySession;
@@ -43,6 +46,7 @@ export class PostgresAdapter implements DatabaseAdapter {
 
   constructor(target: ConnectionTarget, flavor: PostgresFlavor) {
     this.flavor = flavor;
+    this.kind = target.kind;
     this.clientConfig = {
       host: target.host,
       port: target.port,
@@ -132,6 +136,10 @@ export class PostgresAdapter implements DatabaseAdapter {
     } finally {
       this.runningQueries--;
     }
+  }
+
+  explain(statement: string, maxRows: number): Promise<QueryResult> {
+    return this.runQuery(buildExplain(statement, this.kind), maxRows);
   }
 
   queryPage(statement: ParameterizedStatement): Promise<QueryResult> {
