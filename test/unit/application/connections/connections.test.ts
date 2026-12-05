@@ -280,7 +280,7 @@ describe('SavedConnections', () => {
     ['a value that is not an object', 'text'],
     ['a missing host', { ...savedConnection, host: undefined }],
     ['a host that would be read as an option', { ...savedConnection, host: '-oProxyCommand=calc' }],
-    ['an unknown engine', { ...savedConnection, kind: 'oracle' }],
+    ['an unknown engine', { ...savedConnection, kind: 'db2' }],
     ['an unknown TLS mode', { ...savedConnection, tlsMode: 'maybe' }],
   ])('ignores %s edited by hand in the settings', async (_label, entry) => {
     expect(await new SavedConnections(createStore([entry])).discover()).toEqual([]);

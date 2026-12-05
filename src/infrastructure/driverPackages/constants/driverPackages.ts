@@ -147,5 +147,21 @@ export const DRIVER_PACKAGES: readonly DriverPackageEntry[] = [
         size: 7776
       }
     ]
+  },
+  {
+    id: 'oracledb',
+    label: 'Oracle',
+    packageName: 'oracledb',
+    version: '26.1.0',
+    license: '(Apache-2.0 OR UPL-1.0)',
+    tarballs: [
+      {
+        name: 'oracledb',
+        version: '26.1.0',
+        path: 'oracledb/-/oracledb-26.1.0.tgz',
+        integrity: 'sha512-pfxAMA9WrUU/vjTpbWEvB3y/XyKz5dnJRgcGnMDWVJricDqXUt1vjrYmPGiBesQrlOBbJMw+HD29aLdANnzu+Q==',
+        size: 1248971
+      }
+    ]
   }
 ];

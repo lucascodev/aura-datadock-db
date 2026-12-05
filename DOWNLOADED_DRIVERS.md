@@ -17,3 +17,9 @@ These libraries are not shipped with the extension. Each is downloaded from the 
 | @duckdb/node-bindings-win32-arm64 | 2.0.1-r.1 | MIT |
 | @duckdb/node-bindings-win32-x64 | 2.0.1-r.1 | MIT |
 | detect-libc | 2.1.2 | Apache-2.0 |
+
+## Oracle
+
+| Package | Version | License |
+| --- | --- | --- |
+| oracledb | 26.1.0 | (Apache-2.0 OR UPL-1.0) |

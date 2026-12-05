@@ -248,3 +248,18 @@ services:
       interval: 2s
       timeout: 5s
       retries: 60
+
+  oracle:
+    # Oracle AI Database 26ai Free, the official image of the Oracle Container Registry, pinned to its version.
+    image: container-registry.oracle.com/database/free:23.26.4.0
+    profiles: [oracle]
+    environment:
+      # Sets the SYS, SYSTEM and PDBADMIN passwords; the seeder creates the datadock user in FREEPDB1.
+      ORACLE_PWD: Datadock2026
+    ports:
+      - "127.0.0.1:51521:1521"
+    healthcheck:
+      test: ["CMD", "/opt/oracle/checkDBStatus.sh"]
+      interval: 10s
+      timeout: 10s
+      retries: 60
