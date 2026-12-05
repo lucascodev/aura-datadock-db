@@ -193,6 +193,10 @@ describe('parseConnectionString', () => {
     expect(parseConnectionString('sqlserver://app:pw@sql.example.com/shop')).toMatchObject({ kind: 'sqlserver', host: 'sql.example.com', user: 'app', password: 'pw', database: 'shop' });
   });
 
+  it('takes the database from the first segment of the path', () => {
+    expect(parseConnectionString('postgres://app@db.example.com/shop/extra')?.database).toBe('shop');
+  });
+
   it.each(['not a url', 'http://example.com', 'redis://cache', '', 'host=localhost port=5432 dbname=shop'])('rejects %s', (text) => {
     expect(parseConnectionString(text)).toBeUndefined();
   });
