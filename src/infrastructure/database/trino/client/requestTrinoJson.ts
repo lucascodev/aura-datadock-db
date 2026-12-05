@@ -1,25 +1,15 @@
 import { request as requestHttp } from 'node:http';
 import { request as requestHttps } from 'node:https';
+import { parseExactJson } from '../../http/client/parseExactJson';
 import type { TrinoEndpoint } from '../model/TrinoEndpoint';
 import type { TrinoHttpRequest, TrinoHttpResponse } from '../model/TrinoHttp';
-
-type ReviverContext = { readonly source?: string };
-
-// JSON numbers past 2^53 lose digits when parsed. Node 21 and later hand the reviver the source text of each
-// value, so a BIGINT that a number cannot hold keeps its digits as text, as the other drivers show it.
-function keepLargeIntegers(_key: string, value: unknown, context?: ReviverContext): unknown {
-  if (typeof value === 'number' && Number.isInteger(value) && !Number.isSafeInteger(value) && context?.source) {
-    return context.source;
-  }
-  return value;
-}
 
 // Errors of the HTTP layer, such as 401 or a proxy page, come as plain text and are kept as text.
 function parseBody(text: string, contentType: string | undefined): unknown {
   if (!text || !contentType?.includes('json')) {
     return text || undefined;
   }
-  return JSON.parse(text, keepLargeIntegers as Parameters<typeof JSON.parse>[1]);
+  return parseExactJson(text);
 }
 
 export function requestTrinoJson(endpoint: TrinoEndpoint, http: TrinoHttpRequest): Promise<TrinoHttpResponse> {

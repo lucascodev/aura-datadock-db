@@ -55,7 +55,7 @@ export class ContainerDiscovery implements ConnectionSource {
       credentialScope: this.docker.endpointLabel,
       isRemote: address !== undefined && !isLocalHost(address.host),
       isReadOnly: false,
-      tls: TLS_OFF,
+      tls: credentials.tlsMode ? { mode: credentials.tlsMode } : TLS_OFF,
       container: describeOrigin(container, privatePort),
     };
   }

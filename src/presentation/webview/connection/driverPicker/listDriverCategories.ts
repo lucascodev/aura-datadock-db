@@ -1,4 +1,4 @@
-import type { DriverCategory } from '../../../../domain/driver/model/DriverCategory';
+import type { DriverCategory } from '../../../../domain/driver/traits/model/DriverCategory';
 import type { DriverDescriptor } from '../../../../domain/driver/model/DriverDescriptor';
 import { l10n } from '../../../../domain/i18n/translation/l10n';
 import type { DriverCategoryEntry } from '../model/DriverCategoryEntry';
@@ -10,6 +10,7 @@ function categoryLabels(): Readonly<Record<DriverCategory, string>> {
     analytical: l10n.t('Analytics'),
     embedded: l10n.t('Embedded'),
     document: l10n.t('Documents'),
+    search: l10n.t('Search'),
   };
 }
 

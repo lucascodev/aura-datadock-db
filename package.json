@@ -45,6 +45,8 @@
     "oracle",
     "cassandra",
     "scylladb",
+    "elasticsearch",
+    "opensearch",
     "sql",
     "mcp",
     "ai",
@@ -537,17 +539,17 @@
       "editor/title": [
         {
           "command": "auraDataDockDb.runQuery",
-          "when": "editorLangId == sql || auraDataDockDb.isMongoshDocument",
+          "when": "editorLangId == sql || auraDataDockDb.isBoundQueryDocument",
           "group": "navigation"
         },
         {
           "command": "auraDataDockDb.runFile",
-          "when": "editorLangId == sql || auraDataDockDb.isMongoshDocument",
+          "when": "editorLangId == sql || auraDataDockDb.isBoundQueryDocument",
           "group": "navigation"
         },
         {
           "command": "auraDataDockDb.explainQuery",
-          "when": "editorLangId == sql || auraDataDockDb.isMongoshDocument",
+          "when": "editorLangId == sql || auraDataDockDb.isBoundQueryDocument",
           "group": "navigation"
         }
       ],
@@ -639,13 +641,13 @@
         "command": "auraDataDockDb.runQuery",
         "key": "ctrl+enter",
         "mac": "cmd+enter",
-        "when": "editorTextFocus && (editorLangId == sql || auraDataDockDb.isMongoshDocument)"
+        "when": "editorTextFocus && (editorLangId == sql || auraDataDockDb.isBoundQueryDocument)"
       },
       {
         "command": "auraDataDockDb.runFile",
         "key": "ctrl+shift+enter",
         "mac": "cmd+shift+enter",
-        "when": "editorTextFocus && (editorLangId == sql || auraDataDockDb.isMongoshDocument)"
+        "when": "editorTextFocus && (editorLangId == sql || auraDataDockDb.isBoundQueryDocument)"
       }
     ],
     "configuration": {
@@ -758,6 +760,22 @@
       {
         "id": "auraDataDockDb.mcp",
         "label": "Aura DataDock DB"
+      }
+    ],
+    "languages": [
+      {
+        "id": "datadock-search-console",
+        "aliases": [
+          "Search Console"
+        ],
+        "configuration": "./media/syntaxes/searchConsole.language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "datadock-search-console",
+        "scopeName": "source.datadock-search-console",
+        "path": "./media/syntaxes/searchConsole.tmLanguage.json"
       }
     ]
   },

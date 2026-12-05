@@ -66,7 +66,9 @@ export class FilterBar {
     this.field.setDriver(schema.kind);
     // The SQL of the view and SQL suggestions mean nothing for a collection, which takes a filter document instead.
     this.sqlButton.hidden = this.isDocument;
-    if (this.isDocument) {
+    if (describeDataModel(schema.kind).containerKind === 'index') {
+      this.field.setHint(l10n.t('Enter a Query DSL query, such as {"match": {"status": "paid"}}'), l10n.t('Query of the index'));
+    } else if (this.isDocument) {
       this.field.setHint(l10n.t('Enter a filter document, such as {"status": "paid"}'), l10n.t('Filter document of the collection'));
     }
   }

@@ -1,4 +1,4 @@
-import type { DriverCapabilities } from '../../domain/driver/model/DriverCapabilities';
+import type { DriverCapabilities } from '../../domain/driver/traits/model/DriverCapabilities';
 
 export const fullCapabilities: DriverCapabilities = {
   rowEditing: true,

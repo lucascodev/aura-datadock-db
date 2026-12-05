@@ -19,7 +19,7 @@ export interface TableColumnView {
 export interface TableHeaderView {
   readonly connectionName: string;
   readonly namespace: string;
-  readonly kind: 'table' | 'view' | 'collection';
+  readonly kind: 'table' | 'view' | 'collection' | 'index';
   readonly driverLabel: string;
   readonly isReadOnly: boolean;
 }

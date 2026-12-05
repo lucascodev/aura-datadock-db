@@ -22,7 +22,7 @@ import type { CellValue, ParameterizedStatement } from '../../../../domain/datab
 import type { TableDefinition } from '../../../../domain/schema/model/TableDefinition';
 import { renderWebviewHtml } from '../shared/renderWebviewHtml';
 import { webviewResourceRoots } from '../shared/webviewResourceRoots';
-import type { TableColumnView, TableEditorHostMessage, TableEditorWebviewMessage, TablePropertiesView } from '../../../contracts/TableEditorMessages';
+import type { TableColumnView, TableEditorHostMessage, TableEditorWebviewMessage, TableHeaderView, TablePropertiesView } from '../../../contracts/TableEditorMessages';
 import { l10n } from '../../../../domain/i18n/translation/l10n';
 import type { TableEditorDependencies, TableEditorOptions } from '../model/TableEditorDependencies';
 import { findTable } from './findTable';
@@ -100,7 +100,7 @@ export class TableEditorPanel {
       header: {
         connectionName: target.name,
         namespace: table.namespace,
-        kind: describeDataModel(target.kind).containerKind === 'collection' ? 'collection' : table.kind,
+        kind: describeContainer(table, target),
         driverLabel: getDriver(target.kind).label,
         isReadOnly: this.dependencies.isReadOnly(target),
       },
@@ -269,7 +269,7 @@ export class TableEditorPanel {
       this.updateTitle();
       this.post({ type: 'saved', affectedRows });
       await this.dependencies.recordHistory({
-        sql: joinPreviews(statements),
+        sql: joinPreviews(statements, this.target),
         connectionKey: this.target.key,
         connectionName: this.target.name,
         executedAt: startedAt,
@@ -305,7 +305,9 @@ export class TableEditorPanel {
 
   private async preview(changes: readonly RowChange[]): Promise<void> {
     try {
-      await this.dependencies.openSql(this.target, `-- ${l10n.t('Preview of the pending changes. Save Changes runs them in a transaction.')}\n${joinPreviews(this.buildStatements(changes))}\n`);
+      const { lineComment } = describeDataModel(this.target.kind);
+      const header = `${lineComment} ${l10n.t('Preview of the pending changes. Save Changes runs them in a transaction.')}`;
+      await this.dependencies.openSql(this.target, `${header}\n${joinPreviews(this.buildStatements(changes), this.target)}\n`);
     } catch (error) {
       this.post({ type: 'failed', message: toMessage(error) });
     }
@@ -316,8 +318,15 @@ function toCellRows(rows: readonly (readonly unknown[])[]): CellValue[][] {
   return rows.map((row) => row.map((value) => (value === null || value === undefined ? null : formatValue(value))));
 }
 
-function joinPreviews(statements: readonly ParameterizedStatement[]): string {
-  return statements.map((statement) => `${statement.preview};`).join('\n');
+// Console requests have no terminator, so a blank line keeps them apart.
+function joinPreviews(statements: readonly ParameterizedStatement[], target: ConnectionTarget): string {
+  const { statementTerminator } = describeDataModel(target.kind);
+  return statements.map((statement) => `${statement.preview}${statementTerminator}`).join(statementTerminator ? '\n' : '\n\n');
+}
+
+function describeContainer(table: TableDefinition, target: ConnectionTarget): TableHeaderView['kind'] {
+  const { containerKind } = describeDataModel(target.kind);
+  return containerKind === 'table' ? table.kind : containerKind;
 }
 
 function describeChanges(changes: readonly RowChange[], target: ConnectionTarget): string {
