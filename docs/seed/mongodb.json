@@ -1,0 +1,17 @@
+{
+  "customers": [
+    { "_id": { "$oid": "665f00000000000000000001" }, "name": "Ana Souza", "email": "ana@example.com", "referred_by": null, "created_at": { "$date": "2024-01-02T03:04:05.000Z" } },
+    { "_id": { "$oid": "665f00000000000000000002" }, "name": "Bruno Lima", "email": "bruno@example.com", "referred_by": { "$oid": "665f00000000000000000001" }, "created_at": { "$date": "2024-01-03T03:04:05.000Z" } },
+    { "_id": { "$oid": "665f00000000000000000003" }, "name": "Carla Mendes", "email": "carla@example.com", "referred_by": { "$oid": "665f00000000000000000001" }, "created_at": { "$date": "2024-01-04T03:04:05.000Z" }, "vip": true }
+  ],
+  "orders": [
+    { "_id": 1, "customer_id": { "$oid": "665f00000000000000000001" }, "total": 150.5, "status": "paid", "items": [{ "sku": "KB-01", "quantity": 1 }] },
+    { "_id": 2, "customer_id": { "$oid": "665f00000000000000000001" }, "total": 89.9, "status": "pending", "items": [{ "sku": "MS-02", "quantity": 2 }] },
+    { "_id": 3, "customer_id": { "$oid": "665f00000000000000000002" }, "total": 230.5, "status": "paid", "items": [{ "sku": "KB-01", "quantity": 3 }] },
+    { "_id": 4, "customer_id": { "$oid": "665f00000000000000000003" }, "total": 45, "status": "canceled", "items": [] }
+  ],
+  "products": [
+    { "_id": { "$oid": "665f00000000000000000101" }, "sku": "KB-01", "title": "Mechanical keyboard", "tags": ["peripherals"], "image": { "$binary": { "base64": "3q2+7w==", "subType": "00" } } },
+    { "_id": { "$oid": "665f00000000000000000102" }, "sku": "MS-02", "title": "Wireless mouse", "tags": ["peripherals", "wireless"], "image": null }
+  ]
+}
