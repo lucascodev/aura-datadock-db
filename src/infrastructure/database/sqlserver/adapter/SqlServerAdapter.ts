@@ -18,7 +18,7 @@ import { closeSqlServerConnection } from './closeSqlServerConnection';
 import { openSqlServerConnection } from './openSqlServerConnection';
 import { runInSqlServerTransaction } from './runInSqlServerTransaction';
 import { runInDiscardedTransaction } from './runInDiscardedTransaction';
-import { toTediousConfig } from './toTediousConfig';
+import { toTediousConfig } from '../config/toTediousConfig';
 
 const SHOWPLAN_ON_SQL = 'SET SHOWPLAN_ALL ON';
 const SHOWPLAN_OFF_SQL = 'SET SHOWPLAN_ALL OFF';

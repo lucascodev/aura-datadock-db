@@ -112,7 +112,7 @@ export class ConnectionFormController {
     const { connectionString, stringStatus, driverPicker, passwordInput, tlsSelect } = this.controls;
     const parsed = parseConnectionString(connectionString.value);
     if (!parsed) {
-      stringStatus.textContent = connectionString.value.trim() ? l10n.t('This does not look like a postgres:// or mysql:// connection string.') : '';
+      stringStatus.textContent = connectionString.value.trim() ? l10n.t('This does not look like a connection string of a supported database.') : '';
       return;
     }
     driverPicker.value = parsed.kind;
