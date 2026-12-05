@@ -1,9 +1,10 @@
-import type { DriverDescriptor } from '../../domain/driver/model/DriverDescriptor';
+import type { SqlDriverDescriptor } from '../../domain/driver/model/SqlDriverDescriptor';
 import { postgresDialect } from './postgresDialect';
 import { fullCapabilities } from '../standard/fullCapabilities';
 import { resolvePostgresCredentials } from './resolvePostgresCredentials';
 
-export const postgresDriver: DriverDescriptor = {
+export const postgresDriver: SqlDriverDescriptor = {
+  dataModel: 'relational',
   id: 'postgres',
   label: 'PostgreSQL',
   monogram: 'Pg',

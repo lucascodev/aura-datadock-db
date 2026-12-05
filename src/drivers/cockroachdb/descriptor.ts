@@ -1,9 +1,10 @@
-import type { DriverDescriptor } from '../../domain/driver/model/DriverDescriptor';
+import type { SqlDriverDescriptor } from '../../domain/driver/model/SqlDriverDescriptor';
 import { postgresDialect } from '../postgres/postgresDialect';
 import { fullCapabilities } from '../standard/fullCapabilities';
 import { resolveCockroachCredentials } from './resolveCockroachCredentials';
 
-export const cockroachdbDriver: DriverDescriptor = {
+export const cockroachdbDriver: SqlDriverDescriptor = {
+  dataModel: 'relational',
   id: 'cockroachdb',
   label: 'CockroachDB',
   monogram: 'Cr',

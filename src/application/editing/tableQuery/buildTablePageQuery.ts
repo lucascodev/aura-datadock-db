@@ -1,7 +1,7 @@
 import type { DriverId } from '../../../domain/driver/model/DriverId';
+import { getSqlDialect } from '../../../drivers/sql/getSqlDialect';
 import type { ParameterizedStatement } from '../../../domain/database/model/ParameterizedStatement';
 import type { TableDefinition } from '../../../domain/schema/model/TableDefinition';
-import { getDriver } from '../../../drivers/catalog/getDriver';
 import { quoteTable } from '../../../drivers/catalog/quoteTable';
 import { toStatement } from '../../sql/building/toStatement';
 import type { TablePageRequest } from '../model/tableFilters';
@@ -19,7 +19,7 @@ export function buildTablePageQuery(table: TableDefinition, kind: DriverId, requ
   const from = quoteTable(kind, table);
   const where = buildWhere(table, kind, request);
   const orderBy = buildOrderBy(table, kind, request);
-  const pageClause = getDriver(kind).dialect.pageClause(request.limit, request.offset, orderBy.length > 0);
+  const pageClause = getSqlDialect(kind).pageClause(request.limit, request.offset, orderBy.length > 0);
 
   return {
     page: toStatement(kind, [`SELECT * FROM ${from}`, ...where, orderBy, pageClause]),

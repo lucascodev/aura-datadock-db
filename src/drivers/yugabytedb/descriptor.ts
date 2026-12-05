@@ -1,9 +1,10 @@
-import type { DriverDescriptor } from '../../domain/driver/model/DriverDescriptor';
+import type { SqlDriverDescriptor } from '../../domain/driver/model/SqlDriverDescriptor';
 import { postgresDialect } from '../postgres/postgresDialect';
 import { fullCapabilities } from '../standard/fullCapabilities';
 import { resolveYugabyteCredentials } from './resolveYugabyteCredentials';
 
-export const yugabytedbDriver: DriverDescriptor = {
+export const yugabytedbDriver: SqlDriverDescriptor = {
+  dataModel: 'relational',
   id: 'yugabytedb',
   label: 'YugabyteDB',
   monogram: 'Yb',
