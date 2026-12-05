@@ -30,7 +30,7 @@ export async function executeQuery(context: DataDockContext, target: ConnectionT
       { location: vscode.ProgressLocation.Window, title: l10n.t('Running query on {0}', target.name) },
       () => runOnConnection(context, target, sql, controller, options.explains ?? false),
     );
-    context.results.showOutcomes(target.name, target.kind, outcomes, options.opensAsChart ?? false);
+    context.results.showOutcomes(target.name, target.kind, outcomes, options.opensAsChart ?? false, options.explains ?? false);
     logOutcomes(context, target, outcomes);
     await context.history.add(summarizeOutcomes(sql, target, executedAt, outcomes));
     if (classification.risk !== 'read') {
