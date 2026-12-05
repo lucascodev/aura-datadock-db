@@ -454,5 +454,15 @@
   "The connection is no longer available, refresh the view": "A conexão não está mais disponível; atualize a view",
   "{0} cannot show the plan of a query here.": "O {0} não mostra o plano de uma query aqui.",
   "SQL Server connection is not open": "A conexão com o SQL Server não está aberta",
-  "Only one statement can run here.": "Só um comando pode rodar aqui."
+  "Only one statement can run here.": "Só um comando pode rodar aqui.",
+  "Relational": "Relacional",
+  "Distributed SQL": "SQL distribuído",
+  "Analytics": "Analítico",
+  "Embedded": "Embarcado",
+  "All": "Todos",
+  "Search drivers": "Buscar drivers",
+  "Change": "Trocar",
+  "No driver matches this search.": "Nenhum driver corresponde a esta busca.",
+  "Choose a driver": "Escolha um driver",
+  "Close": "Fechar"
 }

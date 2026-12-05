@@ -1,13 +1,12 @@
 import type { ConnectionInput } from '../../../../application/connections/model/ConnectionInput';
 import type { TlsMode } from '../../../../domain/connection/model/ConnectionTls';
-import type { DriverId } from '../../../../domain/driver/model/DriverId';
 import type { FormFields } from '../fields/FormFields';
 import type { ConnectionFormControls } from '../model/ConnectionFormControls';
 
 export function readInput(controls: ConnectionFormControls, fields: FormFields): ConnectionInput {
   return {
     name: fields.readText('name'),
-    kind: controls.kindSelect.value as DriverId,
+    kind: controls.driverPicker.value,
     host: fields.readText('host'),
     port: fields.readText('port'),
     user: fields.readText('user'),

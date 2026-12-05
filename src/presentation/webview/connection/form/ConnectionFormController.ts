@@ -1,6 +1,5 @@
 import { parseConnectionString } from '../../../../application/connections/saved/parseConnectionString';
 import { suggestProtection } from '../../../../application/connections/guidance/suggestProtection';
-import type { DriverId } from '../../../../domain/driver/model/DriverId';
 import { getDriver } from '../../../../drivers/catalog/getDriver';
 import { listDrivers } from '../../../../drivers/catalog/listDrivers';
 import { l10n } from '../../../../domain/i18n/translation/l10n';
@@ -61,9 +60,9 @@ export class ConnectionFormController {
   }
 
   private registerBehavior(): void {
-    const { connectionString, kindSelect, usesSshCheckbox, tlsSelect, readOnlyCheckbox } = this.controls;
+    const { connectionString, driverPicker, usesSshCheckbox, tlsSelect, readOnlyCheckbox } = this.controls;
     connectionString.addEventListener('change', () => this.fillFromConnectionString());
-    kindSelect.addEventListener('change', () => this.suggestDefaultPort());
+    driverPicker.onChange(() => this.suggestDefaultPort());
     this.fields.listenToInput('host', () => this.applySuggestedProtection());
     usesSshCheckbox.addEventListener('change', () => {
       this.applySuggestedProtection();
@@ -81,7 +80,7 @@ export class ConnectionFormController {
     const port = this.fields.readText('port');
     const isDefaultPort = !port || listDrivers().some((driver) => driver.defaultPort === Number(port));
     if (isDefaultPort) {
-      this.fields.setText('port', String(getDriver(this.controls.kindSelect.value as DriverId).defaultPort));
+      this.fields.setText('port', String(getDriver(this.controls.driverPicker.value).defaultPort));
     }
   }
 
@@ -96,27 +95,28 @@ export class ConnectionFormController {
 
   private applyInit(message: Extract<ConnectionFormHostMessage, { type: 'init' }>): void {
     const { isEditing } = message;
-    const { heading, passwordInput, kindSelect } = this.controls;
+    const { heading, passwordInput, driverPicker } = this.controls;
     heading.textContent = isEditing ? l10n.t('Edit Connection') : l10n.t('Add New Connection');
     passwordInput.placeholder = isEditing && message.hasPassword ? l10n.t('Leave empty to keep the current password') : '';
     this.hasChosenProtection = isEditing;
     if (message.input) {
       fillForm(this.controls, this.fields, message.input);
     } else {
-      this.fields.setText('port', String(getDriver(kindSelect.value).defaultPort));
+      this.fields.setText('port', String(getDriver(driverPicker.value).defaultPort));
       this.applySuggestedProtection();
+      driverPicker.open();
     }
     this.updateVisibility();
   }
 
   private fillFromConnectionString(): void {
-    const { connectionString, stringStatus, kindSelect, passwordInput, tlsSelect } = this.controls;
+    const { connectionString, stringStatus, driverPicker, passwordInput, tlsSelect } = this.controls;
     const parsed = parseConnectionString(connectionString.value);
     if (!parsed) {
       stringStatus.textContent = connectionString.value.trim() ? l10n.t('This does not look like a postgres:// or mysql:// connection string.') : '';
       return;
     }
-    kindSelect.value = parsed.kind;
+    driverPicker.value = parsed.kind;
     this.fields.setText('host', parsed.host);
     this.fields.setText('port', parsed.port);
     this.fields.setText('user', parsed.user);

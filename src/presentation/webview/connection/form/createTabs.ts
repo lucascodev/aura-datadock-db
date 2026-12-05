@@ -13,7 +13,7 @@ function createConnectionContent(controls: ConnectionFormControls, fields: FormF
     fields.renderField(l10n.t('Connection string'), 'connection-string', controls.connectionString, l10n.t('Optional. Paste one to fill in the fields below. It is not stored.')),
     controls.stringStatus,
     fields.renderTextField('name'),
-    fields.renderField(l10n.t('Driver'), 'kind', controls.kindSelect),
+    fields.renderField(l10n.t('Driver'), 'kind', controls.driverPicker.element),
     createElement('div', { className: 'row' }, [fields.renderTextField('host'), fields.renderTextField('port')]),
     fields.renderTextField('user'),
     fields.renderField(l10n.t('Password'), 'password', controls.passwordInput),
