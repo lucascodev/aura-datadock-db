@@ -212,6 +212,12 @@ Os relacionamentos vêm das chaves estrangeiras declaradas no banco. Uma chave e
 
 O DDL é gerado a partir do catálogo do banco e inclui colunas, chaves primárias e estrangeiras, índices, defaults e views. Triggers, check constraints, functions e tipos personalizados não entram, e views materializadas saem como views comuns. Para um backup completo, use `pg_dump` ou `mysqldump`.
 
+### Limites conhecidos por banco
+
+- **SQL Server**: valores `decimal`, `numeric` e `money` com mais de 15 dígitos significativos perdem precisão, porque o driver os entrega como números do JavaScript. Valores `datetimeoffset` vêm em UTC, sem o fuso original.
+- **CockroachDB**: cancelar uma query exige o privilégio `CANCELQUERY`, ou o papel `admin`.
+- **TiDB e SQL Server**: conexões somente leitura são protegidas só pela extensão, já que esses bancos não têm sessão somente leitura.
+
 ## Configurações
 
 | Configuração | Padrão | Descrição |
