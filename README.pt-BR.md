@@ -32,7 +32,7 @@ Extensão open source para VS Code que conecta aos seus bancos Postgres, MySQL, 
 - **Gráficos**: veja o resultado de uma query como linha, área, barras, pizza, dispersão com regressão, histograma, boxplot ou heatmap, e exporte em PNG ou SVG.
 - **Export**: resultados e tabelas inteiras em CSV, JSON, NDJSON, Markdown e SQL `INSERT`; schema em DDL, Mermaid, DBML e JSON; diagrama em SVG e PNG.
 - **Proteções**: somente leitura global ou por conexão, confirmação antes de `DROP`, `TRUNCATE`, `ALTER` e de `DELETE` ou `UPDATE` sem `WHERE`, e confirmação de qualquer escrita em banco remoto.
-- **IA para gerar SQL**: descreva o que precisa e a extensão escreve a query a partir do schema real, incluindo as chaves estrangeiras. Funciona com uma ferramenta de linha de comando já instalada e logada (Claude Code, Codex CLI ou Gemini CLI), um Ollama local, os modelos do VS Code (GitHub Copilot) ou uma chave de API da Anthropic ou da OpenAI. Na primeira vez, a extensão lista o que esta máquina tem e pergunta qual usar.
+- **IA para gerar SQL**: descreva o que precisa e a extensão escreve a query a partir do schema real, incluindo as chaves estrangeiras. Funciona com uma ferramenta de linha de comando já instalada e logada (Claude Code, Codex, inclusive o aplicativo para desktop, ou Gemini CLI), um Ollama local, os modelos do VS Code (GitHub Copilot) ou uma chave de API da Anthropic ou da OpenAI. Na primeira vez, a extensão lista o que esta máquina tem e pergunta qual usar.
 - **Servidor MCP para leitura, desligado por padrão**: agentes como o modo agente do VS Code, Claude Code e Cursor conseguem listar bancos, ler o schema e rodar consultas de leitura.
 - **Interface em português e inglês**: a interface está disponível em inglês e em português do Brasil e segue o idioma de exibição do VS Code.
 
@@ -265,7 +265,7 @@ O DDL é gerado a partir do catálogo do banco e inclui colunas, chaves primári
 | `auraDataDockDb.mcp.enabled` | `false` | Expõe os bancos para agentes via MCP. Só vale nas configurações de usuário |
 | `auraDataDockDb.telemetry.enabled` | `true` | Envia estatísticas de uso. Veja [Telemetria](#telemetria) |
 
-O provedor é escolhido com **Aura DataDock DB: Escolher provedor de IA**, que lista as ferramentas de linha de comando encontradas no PATH, o Ollama quando instalado, os modelos do VS Code quando houver e as APIs. Uma ferramenta de linha de comando roda uma vez por pedido, com o prompt na entrada padrão, na conta em que está logada. Chaves de API são salvas pelo mesmo comando ou com **Aura DataDock DB: Definir chave de API do provedor de IA** e, como as senhas, ficam no cofre do sistema, nunca no `settings.json`.
+O provedor é escolhido com **Aura DataDock DB: Escolher provedor de IA**, que lista as ferramentas de linha de comando encontradas no PATH ou trazidas pelo aplicativo delas, como o do Codex, o Ollama quando instalado, os modelos do VS Code quando houver e as APIs. Uma ferramenta de linha de comando roda uma vez por pedido, com o prompt na entrada padrão, na conta em que está logada. Chaves de API são salvas pelo mesmo comando ou com **Aura DataDock DB: Definir chave de API do provedor de IA** e, como as senhas, ficam no cofre do sistema, nunca no `settings.json`.
 
 ## Drivers baixados no primeiro uso
 

@@ -34,7 +34,7 @@ export async function chooseAiProvider(context: DataDockContext): Promise<boolea
   const current = context.config().inspect<string>('ai.provider')?.globalValue;
   const picked = await vscode.window.showQuickPick(listChoices(context, current), {
     title: l10n.t('How should the AI write queries?'),
-    placeHolder: l10n.t('Claude Code, Codex CLI and Gemini CLI show up here when installed; Ollama when it runs.'),
+    placeHolder: l10n.t('Claude Code, Codex and Gemini CLI show up here when installed, the Codex app included; Ollama when it runs.'),
     ignoreFocusOut: true,
   });
   if (!picked?.provider) {

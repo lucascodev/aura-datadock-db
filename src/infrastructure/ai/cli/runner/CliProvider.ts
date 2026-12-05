@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import { AiConfigurationError } from '../../../../application/ai/errors/AiConfigurationError';
 import type { AiProvider, AiRequest } from '../../../../application/ai/ports/AiProvider';
 import { l10n } from '../../../../domain/i18n/translation/l10n';
-import { findExecutable } from './findExecutable';
+import { findToolBinary } from './findToolBinary';
 import type { CliTool } from '../model/CliTool';
 
 // A tool thinks for a while; past this it is stopped rather than left running.
@@ -20,9 +20,9 @@ export class CliProvider implements AiProvider {
   }
 
   async complete(request: AiRequest): Promise<string> {
-    const executable = await findExecutable(this.tool.command);
+    const executable = await findToolBinary(this.tool);
     if (!executable) {
-      throw new AiConfigurationError(l10n.t('{0} is not installed: the command {1} is not on the PATH.', this.tool.label, this.tool.command));
+      throw new AiConfigurationError(l10n.t('{0} is not installed: the command {1} is not on the PATH, and no app carries it.', this.tool.label, this.tool.command));
     }
     return this.run(executable, `${request.system}\n\n${request.prompt}`, request.signal);
   }

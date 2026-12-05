@@ -2,7 +2,7 @@ import type { AiProviderKind } from '../../../application/ai/model/AiProviderKin
 
 export const AI_PROVIDER_LABELS: Readonly<Record<AiProviderKind, string>> = {
   claudeCode: 'Claude Code',
-  codex: 'Codex CLI',
+  codex: 'Codex',
   gemini: 'Gemini CLI',
   ollama: 'Ollama',
   vscode: 'GitHub Copilot',

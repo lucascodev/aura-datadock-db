@@ -624,7 +624,6 @@
   "Enter a pattern of key names, such as user:1*": "Digite um padrão de nomes de chave, como user:1*",
   "Pattern of the keys": "Padrão das chaves",
   "Keys": "Chaves",
-  "{0} is not installed: the command {1} is not on the PATH.": "O {0} não está instalado: o comando {1} não está no PATH.",
   "{0} stopped with code {1}: {2}": "O {0} parou com o código {1}: {2}",
   "{0} · in use": "{0} · em uso",
   "Installed on this machine": "Instalados nesta máquina",
@@ -634,10 +633,11 @@
   "API key": "Chave de API",
   "Paste a key; it is kept in the keychain": "Cole uma chave; ela fica guardada no keychain",
   "How should the AI write queries?": "Como a IA deve escrever as queries?",
-  "Claude Code, Codex CLI and Gemini CLI show up here when installed; Ollama when it runs.": "Claude Code, Codex CLI e Gemini CLI aparecem aqui quando instalados; o Ollama, quando está rodando.",
   "Generate a query for {0}": "Gerar uma query para {0}",
   "Asking {0}": "Perguntando ao {0}",
   "Choose AI Provider": "Escolher provedor de IA",
   "{0} answered with no query. Try again, or choose another AI provider.": "O {0} respondeu sem nenhuma query. Tente de novo ou escolha outro provedor de IA.",
-  "Drag to resize; double-click to reset": "Arraste para redimensionar; clique duas vezes para voltar ao tamanho padrão"
+  "Drag to resize; double-click to reset": "Arraste para redimensionar; clique duas vezes para voltar ao tamanho padrão",
+  "{0} is not installed: the command {1} is not on the PATH, and no app carries it.": "O {0} não está instalado: o comando {1} não está no PATH, e nenhum aplicativo o traz.",
+  "Claude Code, Codex and Gemini CLI show up here when installed, the Codex app included; Ollama when it runs.": "Claude Code, Codex e Gemini CLI aparecem aqui quando instalados, inclusive o aplicativo do Codex; o Ollama, quando está rodando."
 }
