@@ -8,6 +8,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Added
 
+- DuckDB driver: a connection opens a `.duckdb` file, with browsing, queries, editing in one transaction, keys and views, typed filters, export, AI and plans as text. Its native library is downloaded on first use, queries are cancelled at once, and a read-only connection opens the file in DuckDB's read-only mode.
 - Drivers that depend on large or native libraries can be downloaded on first use: the extension asks first, saying the size and license, fetches the pinned version from the npm registry over HTTPS, checks every tarball against a pinned sha512 checksum and runs no install script. **Install Driver from File…** installs them without internet, **Remove Downloaded Drivers** deletes them, and `auraDataDockDb.drivers.registry` sets a mirror.
 - ClickHouse driver: databases as namespaces, with browsing, queries, typed filters on the table screen, plans as text, export, AI and MCP, and discovery of `clickhouse/clickhouse-server` containers. It uses the HTTP interface and streams the rows as they come; a read-only connection is enforced by ClickHouse itself, and cancelling stops the query on the server.
 - Trino driver: catalogs as databases and their schemas as namespaces, with browsing, queries, filters on the table screen, plans as text, export, AI and MCP, and discovery of `trinodb/trino` containers. It speaks the HTTP protocol of Trino directly, so cancelling stops the query on the server.
