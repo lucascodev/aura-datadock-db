@@ -18,9 +18,11 @@ export function buildTablePageQuery(table: TableDefinition, kind: DriverId, requ
   assertRowWindow(request.offset, request.limit);
   const from = quoteTable(kind, table);
   const where = buildWhere(table, kind, request);
+  const orderBy = buildOrderBy(table, kind, request);
+  const pageClause = getDriver(kind).dialect.pageClause(request.limit, request.offset, orderBy.length > 0);
 
   return {
-    page: toStatement(kind, [`SELECT * FROM ${from}`, ...where, buildOrderBy(table, kind, request), getDriver(kind).dialect.pageClause(request.limit, request.offset)]),
+    page: toStatement(kind, [`SELECT * FROM ${from}`, ...where, orderBy, pageClause]),
     count: toStatement(kind, [`SELECT COUNT(*) FROM ${from}`, ...where]),
   };
 }

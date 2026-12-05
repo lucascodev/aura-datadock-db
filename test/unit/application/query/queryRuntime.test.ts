@@ -69,11 +69,11 @@ describe('summarizeSql', () => {
 
 describe('buildExplain', () => {
   it('prefixes statements', () => {
-    expect(buildExplain('SELECT 1')).toBe('EXPLAIN SELECT 1');
+    expect(buildExplain('SELECT 1', 'postgres')).toBe('EXPLAIN SELECT 1');
   });
 
   it('does not double an existing EXPLAIN', () => {
-    expect(buildExplain('explain analyze SELECT 1')).toBe('explain analyze SELECT 1');
+    expect(buildExplain('explain analyze SELECT 1', 'postgres')).toBe('explain analyze SELECT 1');
   });
 });
 

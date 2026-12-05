@@ -451,5 +451,6 @@
   "How to Publish the Port": "Como publicar a porta",
   "Publish the database port to connect. Click the connection to see how.": "Publique a porta do banco para conectar. Clique na conexão para ver como.",
   "{0} does not support changing rows here.": "O {0} não permite alterar linhas aqui.",
-  "The connection is no longer available, refresh the view": "A conexão não está mais disponível; atualize a view"
+  "The connection is no longer available, refresh the view": "A conexão não está mais disponível; atualize a view",
+  "{0} cannot show the plan of a query here.": "O {0} não mostra o plano de uma query aqui."
 }

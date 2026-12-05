@@ -13,6 +13,8 @@ const WORD_CHARACTER = /\w/;
 
 const CONDITIONAL_COMMENT_OPENING = /^\/\*M?!\d*/;
 
+const LINE_BREAK = '\n';
+
 export function scanStatements(sql: string, kind?: DriverId): SqlStatement[] {
   return new SqlScanner(sql, kind ? getDriver(kind).dialect : undefined).scan();
 }
@@ -24,11 +26,16 @@ class SqlScanner {
   private end = 0;
   private isInsideConditionalComment = false;
   private readonly statements: SqlStatement[] = [];
+  private readonly batchSeparator?: RegExp;
 
   constructor(
     private readonly sql: string,
     private readonly dialect?: LexicalRules,
-  ) {}
+  ) {
+    const separator = dialect?.batchSeparator;
+    // The separator stands alone on its line, optionally with a repeat count, as in "GO 5".
+    this.batchSeparator = separator ? new RegExp(String.raw`[ \t]*${separator}(?:[ \t]+\d+)?[ \t]*(?=\r?\n|$)`, 'iy') : undefined;
+  }
 
   scan(): SqlStatement[] {
     while (this.position < this.sql.length) {
@@ -53,6 +60,10 @@ class SqlScanner {
       this.skipQuoted(char, STRING_PLACEHOLDER);
     } else if (char === '"' || char === '`') {
       this.skipQuoted(char, IDENTIFIER_PLACEHOLDER);
+    } else if (char === '[' && this.dialect?.hasBracketIdentifiers) {
+      this.skipQuoted(']', IDENTIFIER_PLACEHOLDER);
+    } else if (this.readBatchSeparator()) {
+      this.consumeBatchSeparator();
     } else if (dollarTag) {
       this.skipDollarQuoted(dollarTag);
     } else if (char === ';') {
@@ -61,6 +72,21 @@ class SqlScanner {
     } else {
       this.consumePlainCharacter(char);
     }
+  }
+
+  private readBatchSeparator(): RegExpExecArray | null {
+    const isLineStart = this.position === 0 || this.sql[this.position - 1] === LINE_BREAK;
+    if (!this.batchSeparator || !isLineStart) {
+      return null;
+    }
+    this.batchSeparator.lastIndex = this.position;
+    return this.batchSeparator.exec(this.sql);
+  }
+
+  private consumeBatchSeparator(): void {
+    const from = this.position;
+    this.position += this.readBatchSeparator()?.[0].length ?? 0;
+    this.finishStatement(from);
   }
 
   private consumeBlockComment(): void {
@@ -143,7 +169,7 @@ class SqlScanner {
     if (this.dialect?.backslashEscapes === 'all-strings') {
       return quote !== '`';
     }
-    if (quote !== "'") {
+    if (quote !== "'" || this.dialect?.backslashEscapes === 'none') {
       return false;
     }
     return this.dialect?.backslashEscapes === 'escape-strings-only' ? this.isEscapeStringPrefix() : true;

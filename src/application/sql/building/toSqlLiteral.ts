@@ -9,7 +9,7 @@ export function toSqlLiteral(kind: DriverId, value: unknown): string {
     return String(value);
   }
   if (typeof value === 'boolean') {
-    return value ? 'TRUE' : 'FALSE';
+    return getDriver(kind).dialect.booleanLiteral(value);
   }
   if (Buffer.isBuffer(value)) {
     return getDriver(kind).dialect.binaryLiteral(value.toString('hex'));
@@ -21,6 +21,7 @@ export function toSqlLiteral(kind: DriverId, value: unknown): string {
 }
 
 function quoteString(kind: DriverId, text: string): string {
-  const escaped = getDriver(kind).dialect.stringLiteralEscapesBackslash ? text.replace(/\\/g, '\\\\') : text;
-  return `'${escaped.replace(/'/g, "''")}'`;
+  const { stringLiteralEscapesBackslash, unicodeStringPrefix } = getDriver(kind).dialect;
+  const escaped = stringLiteralEscapesBackslash ? text.replace(/\\/g, '\\\\') : text;
+  return `${unicodeStringPrefix}'${escaped.replace(/'/g, "''")}'`;
 }

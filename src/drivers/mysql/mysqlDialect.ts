@@ -1,4 +1,5 @@
 import type { SqlDialect } from '../../domain/dialect/model/SqlDialect';
+import { standardLiteralRules } from '../standard/standardLiteralRules';
 import { standardStatementRules } from '../standard/standardStatementRules';
 
 const BINARY_TYPE = /^(tiny|medium|long)?blob$|^(var)?binary\b|^bit\b/i;
@@ -10,6 +11,8 @@ export const mysqlDialect: SqlDialect = {
   hasConditionalComments: true,
   serverSideFunctions: ['load_file', 'get_lock', 'release_lock', 'release_all_locks', 'sys_exec', 'sys_eval'],
   hasDollarQuotes: false,
+  hasBracketIdentifiers: false,
+  batchSeparator: undefined,
   backslashEscapes: 'all-strings',
   stringLiteralEscapesBackslash: true,
   assistantName: 'MySQL',
@@ -22,5 +25,6 @@ export const mysqlDialect: SqlDialect = {
   castToText: (column) => `CAST(${column} AS CHAR)`,
   isBinaryType: (dataType) => BINARY_TYPE.test(dataType),
   renameTable: (table, namespace, newName) => `RENAME TABLE ${table} TO ${namespace}.${newName}`,
+  ...standardLiteralRules,
   ...standardStatementRules,
 };
