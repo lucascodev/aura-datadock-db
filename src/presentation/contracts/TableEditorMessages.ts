@@ -27,6 +27,7 @@ export interface TablePropertiesView {
 export interface CustomResultView {
   readonly sql: string;
   readonly columns: readonly string[];
+  readonly columnTypes?: readonly (string | undefined)[];
   readonly rows: readonly (readonly CellValue[])[];
   readonly isTruncated: boolean;
   readonly durationMs: number;

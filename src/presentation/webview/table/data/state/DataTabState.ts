@@ -47,7 +47,8 @@ export class DataTabState {
     if (!this.customResult) {
       return this.columns;
     }
-    return this.customResult.columns.map((name) => ({ name, dataType: '', isNullable: true, isPrimaryKey: false, isForeignKey: false, hasDefault: false, isEditable: false }));
+    const types = this.customResult.columnTypes;
+    return this.customResult.columns.map((name, index) => ({ name, dataType: types?.[index] ?? '', isNullable: true, isPrimaryKey: false, isForeignKey: false, hasDefault: false, isEditable: false }));
   }
 
   applyPage(request: TablePageRequest, rows: readonly (readonly CellValue[])[], durationMs: number, sql: string): void {

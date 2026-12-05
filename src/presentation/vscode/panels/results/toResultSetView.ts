@@ -31,7 +31,8 @@ export function toResultSetView(outcome: StatementOutcome, kind?: DriverId): Res
 
 function toColumnView(name: string, index: number, result: QueryResult): ResultColumnView {
   const values = result.rows.map((row) => row[index]).filter((value) => value !== null && value !== undefined);
-  return { name, isNumeric: values.length > 0 && values.every(isNumericValue) };
+  const typeName = result.columnTypes?.[index];
+  return { name, isNumeric: values.length > 0 && values.every(isNumericValue), ...(typeName ? { typeName } : {}) };
 }
 
 function isNumericValue(value: unknown): boolean {

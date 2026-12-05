@@ -4,6 +4,7 @@ import type { QueryRisk } from '../../application/query/model/QueryClassificatio
 export interface ResultColumnView {
   readonly name: string;
   readonly isNumeric: boolean;
+  readonly typeName?: string;
 }
 
 export type ResultSetView =

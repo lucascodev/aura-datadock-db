@@ -208,7 +208,7 @@ export class TableEditorPanel {
       const result = await adapter.runQuery(statement.text, limit);
       this.post({
         type: 'customResult',
-        result: { sql: statement.text, columns: result.columns, rows: toCellRows(result.rows), isTruncated: result.truncated, durationMs: result.durationMs },
+        result: { sql: statement.text, columns: result.columns, columnTypes: result.columnTypes, rows: toCellRows(result.rows), isTruncated: result.truncated, durationMs: result.durationMs },
       });
     } catch (error) {
       this.post({ type: 'failed', message: toMessage(error) });

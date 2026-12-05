@@ -18,6 +18,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 ### Changed
 
 - The driver of a connection is chosen in a dialog with search and categories, instead of a dropdown list.
+- Query results name the database type of each column in the grid header, for PostgreSQL, CockroachDB, YugabyteDB, MySQL, MariaDB, TiDB and SQL Server.
 - The results panel lists the statements of a run with how each one ended, shows the time and kind of each statement above its rows, points at the line and position of an error, counts the time of a running query and draws the chart beside its settings.
 - The screens share one set of styles that follows the colors of the VS Code theme, and the buttons of the table screen show icons instead of symbols.
 
