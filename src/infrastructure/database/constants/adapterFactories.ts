@@ -6,6 +6,7 @@ import { STANDARD_MYSQL_FLAVOR } from '../mysql/constants/standardMysqlFlavor';
 import { STANDARD_POSTGRES_FLAVOR } from '../postgres/constants/standardPostgresFlavor';
 import { COCKROACH_FLAVOR } from '../cockroachdb/constants/cockroachFlavor';
 import { TIDB_FLAVOR } from '../tidb/constants/tidbFlavor';
+import { STARROCKS_FLAVOR } from '../starrocks/constants/starrocksFlavor';
 import { TIMESCALE_FLAVOR } from '../timescaledb/constants/timescaleFlavor';
 import { RISINGWAVE_FLAVOR } from '../risingwave/constants/risingwaveFlavor';
 import { MATERIALIZE_FLAVOR } from '../materialize/constants/materializeFlavor';
@@ -29,6 +30,12 @@ export const ADAPTER_FACTORIES: Readonly<Record<DriverId, AdapterFactory>> = {
   mysql: (target) => new MysqlAdapter(target, STANDARD_MYSQL_FLAVOR),
   mariadb: (target) => new MysqlAdapter(target, STANDARD_MYSQL_FLAVOR),
   tidb: (target) => new MysqlAdapter(target, TIDB_FLAVOR),
+  percona: (target) => new MysqlAdapter(target, STANDARD_MYSQL_FLAVOR),
+  'aurora-mysql': (target) => new MysqlAdapter(target, STANDARD_MYSQL_FLAVOR),
+  oceanbase: (target) => new MysqlAdapter(target, STANDARD_MYSQL_FLAVOR),
+  starrocks: (target) => new MysqlAdapter(target, STARROCKS_FLAVOR),
+  doris: (target) => new MysqlAdapter(target, STARROCKS_FLAVOR),
+  'aurora-postgresql': (target) => new PostgresAdapter(target, STANDARD_POSTGRES_FLAVOR),
   sqlserver: (target) => new SqlServerAdapter(target),
   mongodb: (target) => new MongoAdapter(target),
 };

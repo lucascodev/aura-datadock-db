@@ -17,7 +17,7 @@ export const mysqlDriver: SqlDriverDescriptor = {
   capabilities: fullCapabilities,
   authentication: 'password',
   docker: {
-    imagePatterns: [/(^|\/)(mysql|percona)/i],
+    imagePatterns: [/(^|\/)mysql/i],
     resolveCredentials: resolveMysqlCredentials,
   },
 };

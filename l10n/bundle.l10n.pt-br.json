@@ -540,5 +540,9 @@
   "Preview": "Prévia",
   "Not yet checked against a running server": "Ainda não testado contra um servidor real",
   "Streaming SQL, PostgreSQL wire protocol": "SQL em streaming, protocolo do PostgreSQL",
-  "Live views, PostgreSQL wire protocol": "Views ao vivo, protocolo do PostgreSQL"
+  "Live views, PostgreSQL wire protocol": "Views ao vivo, protocolo do PostgreSQL",
+  "Analytics, MySQL wire protocol": "Analítico, protocolo do MySQL",
+  "Distributed, MySQL mode": "Distribuído, modo MySQL",
+  "Amazon Aurora, MySQL edition": "Amazon Aurora, edição MySQL",
+  "Amazon Aurora, PostgreSQL edition": "Amazon Aurora, edição PostgreSQL"
 }
