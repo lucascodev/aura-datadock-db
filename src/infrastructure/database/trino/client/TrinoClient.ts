@@ -7,9 +7,9 @@ import type { TrinoOutcome, TrinoPage } from '../model/TrinoOutcome';
 import type { TrinoQueryResults } from '../model/TrinoQueryResults';
 import { requestTrinoJson } from './requestTrinoJson';
 import { locateTrinoError } from './locateTrinoError';
+import { HTTP_OK } from '../../constants/httpOk';
 
 const CLIENT_SOURCE = 'aura-datadock';
-const HTTP_OK = 200;
 const HTTP_UNAUTHORIZED = 401;
 // The coordinator answers these while it is busy; the request is simply sent again.
 const RETRIED_STATUSES = new Set([429, 502, 503, 504]);

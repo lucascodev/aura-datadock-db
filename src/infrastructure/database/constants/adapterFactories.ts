@@ -4,6 +4,7 @@ import { SqlServerAdapter } from '../sqlserver/adapter/SqlServerAdapter';
 import { MongoAdapter } from '../mongodb/adapter/MongoAdapter';
 import { SqliteAdapter } from '../sqlite/adapter/SqliteAdapter';
 import { TrinoAdapter } from '../trino/adapter/TrinoAdapter';
+import { ClickHouseAdapter } from '../clickhouse/adapter/ClickHouseAdapter';
 import { STANDARD_MYSQL_FLAVOR } from '../mysql/constants/standardMysqlFlavor';
 import { STANDARD_POSTGRES_FLAVOR } from '../postgres/constants/standardPostgresFlavor';
 import { COCKROACH_FLAVOR } from '../cockroachdb/constants/cockroachFlavor';
@@ -41,5 +42,6 @@ export const ADAPTER_FACTORIES: Readonly<Record<DriverId, AdapterFactory>> = {
   sqlserver: (target) => new SqlServerAdapter(target),
   sqlite: (target) => new SqliteAdapter(target),
   trino: (target) => new TrinoAdapter(target),
+  clickhouse: (target) => new ClickHouseAdapter(target),
   mongodb: (target) => new MongoAdapter(target),
 };

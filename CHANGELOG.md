@@ -8,6 +8,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Added
 
+- ClickHouse driver: databases as namespaces, with browsing, queries, typed filters on the table screen, plans as text, export, AI and MCP, and discovery of `clickhouse/clickhouse-server` containers. It uses the HTTP interface and streams the rows as they come; a read-only connection is enforced by ClickHouse itself, and cancelling stops the query on the server.
 - Trino driver: catalogs as databases and their schemas as namespaces, with browsing, queries, filters on the table screen, plans as text, export, AI and MCP, and discovery of `trinodb/trino` containers. It speaks the HTTP protocol of Trino directly, so cancelling stops the query on the server.
 - SQLite driver: a connection opens a database file, chosen with **Browse…** in place of host and port, with browsing, queries, editing, **Explain Query** as a tree of steps from `EXPLAIN QUERY PLAN`, export, AI and MCP. SQLite comes with the Node.js of VS Code, so nothing needs to be installed, and cancelling stops a running query at once.
 - MySQL-compatible drivers: Percona Server and StarRocks (browsing and queries, without editing), and Aurora MySQL, Aurora PostgreSQL, OceanBase and Apache Doris as previews.
