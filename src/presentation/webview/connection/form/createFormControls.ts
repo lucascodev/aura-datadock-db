@@ -4,6 +4,7 @@ import { createElement } from '../../shared/dom/createElement';
 import { createCheckbox } from '../fields/createCheckbox';
 import { createInput } from '../fields/createInput';
 import { createSelect } from '../fields/createSelect';
+import { DriverPicker } from '../driverPicker/DriverPicker';
 import type { ConnectionFormControls } from '../model/ConnectionFormControls';
 import { getTlsOptions } from '../options/getTlsOptions';
 
@@ -17,7 +18,7 @@ export function createFormControls(onSubmit: (type: 'save' | 'test') => void): C
     heading: createElement('h1'),
     connectionString: createInput('connection-string', 'postgres://user:password@host:5432/database'),
     stringStatus: createElement('div', { className: 'hint string-status' }),
-    kindSelect: createSelect('kind', listDrivers().map((driver) => ({ id: driver.id, label: driver.label }))),
+    driverPicker: new DriverPicker(listDrivers()),
     passwordInput,
     tlsSelect: createSelect('tlsMode', getTlsOptions()),
     readOnlyCheckbox: createCheckbox('isReadOnly'),

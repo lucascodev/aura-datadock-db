@@ -6,6 +6,8 @@ import { resolveTidbCredentials } from './resolveTidbCredentials';
 export const tidbDriver: DriverDescriptor = {
   id: 'tidb',
   label: 'TiDB',
+  monogram: 'Ti',
+  category: 'distributed',
   defaultPort: 4000,
   connectionSchemes: ['tidb'],
   dialect: { ...mysqlDialect, assistantName: 'TiDB' },
