@@ -10,6 +10,7 @@ export interface ConnectionFormControls {
   readonly readOnlyCheckbox: HTMLInputElement;
   readonly usesSshCheckbox: HTMLInputElement;
   readonly caFileRow: HTMLElement;
+  readonly clientCertificateRow: HTMLElement;
   readonly sshSection: HTMLElement;
   readonly testStatus: HTMLElement;
   readonly testButton: HTMLButtonElement;

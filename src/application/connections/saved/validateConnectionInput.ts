@@ -7,6 +7,7 @@ import { validateName } from '../validation/validateName';
 import { validatePort } from '../validation/validatePort';
 import { validateSsh } from '../validation/validateSsh';
 import { validateUser } from '../validation/validateUser';
+import { validateClientCertificate } from '../validation/validateClientCertificate';
 
 export function validateConnectionInput(input: ConnectionInput, takenNames: readonly string[]): ConnectionValidation {
   const errors: ConnectionFieldErrors = {
@@ -14,6 +15,7 @@ export function validateConnectionInput(input: ConnectionInput, takenNames: read
     host: validateHost(input.host, l10n.t('Enter the host of the database.')),
     port: validatePort(input.port, true),
     user: validateUser(input.user),
+    ...validateClientCertificate(input),
     ...(input.usesSsh ? validateSsh(input) : {}),
   };
   const found = Object.fromEntries(Object.entries(errors).filter(([, message]) => message !== undefined));

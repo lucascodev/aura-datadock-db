@@ -67,7 +67,7 @@ const { FAKE_ADAPTER, fakeDriver, readOnlyDriver } = vi.hoisted(() => {
       renameColumn: (table, column, newName) => `ALTER ${table} RENAME ${column} AS ${newName}`,
       truncateTable: (table) => `EMPTY ${table}`,
     },
-    capabilities: { rowEditing: true, structureEditing: true },
+    capabilities: { rowEditing: true, structureEditing: true , clientCertificates: true},
     authentication: 'password',
     docker: {
       imagePatterns: [/(^|\/)fakedb/i],
@@ -79,7 +79,7 @@ const { FAKE_ADAPTER, fakeDriver, readOnlyDriver } = vi.hoisted(() => {
     id: 'fakelake',
     label: 'FakeLake',
     connectionSchemes: ['fakelake'],
-    capabilities: { rowEditing: false, structureEditing: false },
+    capabilities: { rowEditing: false, structureEditing: false , clientCertificates: true},
     authentication: 'optional',
     docker: undefined,
   };

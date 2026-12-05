@@ -24,6 +24,7 @@ export function createFormControls(onSubmit: (type: 'save' | 'test') => void): C
     readOnlyCheckbox: createCheckbox('isReadOnly'),
     usesSshCheckbox: createCheckbox('usesSsh'),
     caFileRow: createElement('div'),
+    clientCertificateRow: createElement('div'),
     sshSection: createElement('div', { className: 'section' }),
     testStatus,
     testButton: createElement('button', { className: 'secondary', text: l10n.t('Test Connection'), onClick: () => onSubmit('test') }),

@@ -166,6 +166,8 @@ function toInput(connection: SavedConnection): ConnectionInput {
     database: connection.database ?? '',
     tlsMode: connection.tlsMode,
     caFile: connection.caFile ?? '',
+    certFile: connection.certFile ?? '',
+    keyFile: connection.keyFile ?? '',
     isReadOnly: connection.isReadOnly,
     usesSsh: connection.ssh !== undefined,
     sshHost: connection.ssh?.host ?? '',

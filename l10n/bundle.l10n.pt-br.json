@@ -464,5 +464,11 @@
   "Change": "Trocar",
   "No driver matches this search.": "Nenhum driver corresponde a esta busca.",
   "Choose a driver": "Escolha um driver",
-  "Close": "Fechar"
+  "Close": "Fechar",
+  "Client certificate": "Certificado do cliente",
+  "Optional. Only for servers that ask the client for a certificate.": "Opcional. Só para servidores que pedem um certificado do cliente.",
+  "Client key": "Chave do cliente",
+  "The private key of the client certificate, without a passphrase.": "A chave privada do certificado do cliente, sem senha.",
+  "Choose the key of the client certificate.": "Escolha a chave do certificado do cliente.",
+  "Choose the client certificate of this key.": "Escolha o certificado do cliente desta chave."
 }

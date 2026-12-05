@@ -18,7 +18,7 @@ export function toConnectionTarget(connection: SavedConnection): ConnectionTarge
     credentialSource: 'missing',
     isRemote: connection.ssh !== undefined || !isLocalHost(connection.host),
     isReadOnly: connection.isReadOnly,
-    tls: { mode: connection.tlsMode, caFile: connection.caFile },
+    tls: { mode: connection.tlsMode, caFile: connection.caFile, certFile: connection.certFile, keyFile: connection.keyFile },
     ssh: connection.ssh,
   };
 }

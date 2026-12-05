@@ -21,15 +21,15 @@ function isOffered(command: string, contextValue: string): boolean {
 
 describe('schema item context values', () => {
   it('offers every change when the driver can make them', () => {
-    const table = schemaContextValue('table', { rowEditing: true, structureEditing: true });
-    const column = schemaContextValue('column', { rowEditing: true, structureEditing: true });
+    const table = schemaContextValue('table', { rowEditing: true, structureEditing: true , clientCertificates: true});
+    const column = schemaContextValue('column', { rowEditing: true, structureEditing: true , clientCertificates: true});
     expect(['openTable', 'addRow', 'addColumn', 'truncateTable', 'dropTable'].every((command) => isOffered(command, table))).toBe(true);
     expect(isOffered('renameColumn', column)).toBe(true);
-    expect(isOffered('createTable', schemaContextValue('namespace', { rowEditing: true, structureEditing: true }))).toBe(true);
+    expect(isOffered('createTable', schemaContextValue('namespace', { rowEditing: true, structureEditing: true , clientCertificates: true}))).toBe(true);
   });
 
   it('keeps reading but hides the changes the driver cannot make', () => {
-    const capabilities = { rowEditing: false, structureEditing: false };
+    const capabilities = { rowEditing: false, structureEditing: false , clientCertificates: true};
     const table = schemaContextValue('table', capabilities);
     expect(['openTable', 'newTableQuery', 'showTableDdl', 'exportTable'].every((command) => isOffered(command, table))).toBe(true);
     expect(['addRow', 'addColumn', 'renameTable', 'truncateTable', 'dropTable'].some((command) => isOffered(command, table))).toBe(false);
@@ -39,6 +39,6 @@ describe('schema item context values', () => {
   });
 
   it('does not offer column changes on the columns of a view', () => {
-    expect(isOffered('renameColumn', schemaContextValue('view-column', { rowEditing: true, structureEditing: true }))).toBe(false);
+    expect(isOffered('renameColumn', schemaContextValue('view-column', { rowEditing: true, structureEditing: true , clientCertificates: true}))).toBe(false);
   });
 });

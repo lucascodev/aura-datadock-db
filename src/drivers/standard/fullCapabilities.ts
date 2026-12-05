@@ -3,4 +3,5 @@ import type { DriverCapabilities } from '../../domain/driver/model/DriverCapabil
 export const fullCapabilities: DriverCapabilities = {
   rowEditing: true,
   structureEditing: true,
+  clientCertificates: true,
 };

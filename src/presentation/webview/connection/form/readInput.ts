@@ -13,6 +13,8 @@ export function readInput(controls: ConnectionFormControls, fields: FormFields):
     database: fields.readText('database'),
     tlsMode: controls.tlsSelect.value as TlsMode,
     caFile: fields.readText('caFile'),
+    certFile: fields.readText('certFile'),
+    keyFile: fields.readText('keyFile'),
     isReadOnly: controls.readOnlyCheckbox.checked,
     usesSsh: controls.usesSshCheckbox.checked,
     sshHost: fields.readText('sshHost'),

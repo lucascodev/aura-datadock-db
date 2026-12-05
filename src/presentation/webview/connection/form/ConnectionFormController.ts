@@ -62,7 +62,10 @@ export class ConnectionFormController {
   private registerBehavior(): void {
     const { connectionString, driverPicker, usesSshCheckbox, tlsSelect, readOnlyCheckbox } = this.controls;
     connectionString.addEventListener('change', () => this.fillFromConnectionString());
-    driverPicker.onChange(() => this.suggestDefaultPort());
+    driverPicker.onChange(() => {
+      this.suggestDefaultPort();
+      this.updateVisibility();
+    });
     this.fields.listenToInput('host', () => this.applySuggestedProtection());
     usesSshCheckbox.addEventListener('change', () => {
       this.applySuggestedProtection();
@@ -144,8 +147,9 @@ export class ConnectionFormController {
   }
 
   private updateVisibility(): void {
-    const { caFileRow, sshSection, tlsSelect, usesSshCheckbox, protectionSummary } = this.controls;
+    const { caFileRow, clientCertificateRow, sshSection, tlsSelect, usesSshCheckbox, protectionSummary, driverPicker } = this.controls;
     caFileRow.hidden = tlsSelect.value !== 'verified';
+    clientCertificateRow.hidden = tlsSelect.value === 'off' || !getDriver(driverPicker.value).capabilities.clientCertificates;
     sshSection.hidden = !usesSshCheckbox.checked;
     this.tabs.setBadge('ssh', usesSshCheckbox.checked ? 'on' : '');
     protectionSummary.textContent = describeProtection(this.controls);
