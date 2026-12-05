@@ -759,6 +759,22 @@
         "id": "auraDataDockDb.mcp",
         "label": "Aura DataDock DB"
       }
+    ],
+    "languages": [
+      {
+        "id": "datadock-search-console",
+        "aliases": [
+          "Search Console"
+        ],
+        "configuration": "./media/syntaxes/searchConsole.language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "datadock-search-console",
+        "scopeName": "source.datadock-search-console",
+        "path": "./media/syntaxes/searchConsole.tmLanguage.json"
+      }
     ]
   },
   "scripts": {

@@ -1,6 +1,6 @@
-import type { DriverAuthentication } from './DriverAuthentication';
-import type { DriverCapabilities } from './DriverCapabilities';
-import type { DriverCategory } from './DriverCategory';
+import type { DriverAuthentication } from '../traits/model/DriverAuthentication';
+import type { DriverCapabilities } from '../traits/model/DriverCapabilities';
+import type { DriverCategory } from '../traits/model/DriverCategory';
 import type { DriverId } from './DriverId';
 import type { ConnectionStringParts } from '../../connection/model/ConnectionStringParts';
 import type { ResolvedCredentials } from '../../connection/model/ResolvedCredentials';

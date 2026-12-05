@@ -10,6 +10,8 @@ function describeKind(kind: TableHeaderView['kind']): string {
       return l10n.t('view');
     case 'collection':
       return l10n.t('Collection');
+    case 'index':
+      return l10n.t('Index');
   }
 }
 

@@ -25,7 +25,7 @@ describe('driver catalog', () => {
     expect(driver.label.length).toBeGreaterThan(0);
     expect(driver.databaseFile !== undefined || driver.defaultPort > 0).toBe(true);
     expect(driver.connectionSchemes.length).toBeGreaterThan(0);
-    expect(driver.dataModel === 'document' || driver.dialect.commonTypes.length > 0).toBe(true);
+    expect(driver.dataModel !== 'relational' || driver.dialect.commonTypes.length > 0).toBe(true);
   });
 
   it('does not reuse a connection scheme between drivers', () => {

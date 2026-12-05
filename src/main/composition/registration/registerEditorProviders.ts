@@ -1,9 +1,10 @@
 import * as vscode from 'vscode';
+import { SEARCH_CONSOLE_LANGUAGE_ID } from '../../../drivers/dataModel/constants/searchConsoleLanguageId';
 import type { EditorProviders } from '../model/EditorProviders';
 
 const SQL_SELECTOR: vscode.DocumentSelector = { language: 'sql' };
-// mongosh files; the lenses only show in the ones bound to a document database.
-const QUERY_SELECTOR: vscode.DocumentSelector = [SQL_SELECTOR, { language: 'javascript' }];
+// mongosh and console files; the lenses only show in the ones bound to a database that speaks them.
+const QUERY_SELECTOR: vscode.DocumentSelector = [SQL_SELECTOR, { language: 'javascript' }, { language: SEARCH_CONSOLE_LANGUAGE_ID }];
 const COMPLETION_TRIGGER_CHARACTER = '.';
 
 export function registerEditorProviders(providers: EditorProviders): vscode.Disposable[] {

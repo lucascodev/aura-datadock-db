@@ -3,6 +3,7 @@ import { getDriver } from '../../../drivers/catalog/getDriver';
 import type { DataModelRules } from '../model/DataModelRules';
 import { documentRules } from '../rules/documentRules';
 import { relationalRules } from '../rules/relationalRules';
+import { searchRules } from '../rules/searchRules';
 
 // Without a driver, as for a SQL file not bound to any connection, the rules of SQL apply.
 export function getDataModelRules(kind?: DriverId): DataModelRules {
@@ -15,5 +16,7 @@ export function getDataModelRules(kind?: DriverId): DataModelRules {
       return relationalRules();
     case 'document':
       return documentRules();
+    case 'search':
+      return searchRules();
   }
 }
