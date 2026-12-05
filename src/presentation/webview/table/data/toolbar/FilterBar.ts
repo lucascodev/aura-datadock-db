@@ -62,11 +62,14 @@ export class FilterBar {
 
   setSchema(schema: NamespaceSchema): void {
     this.schema = schema;
-    this.isDocument = describeDataModel(schema.kind).filterSyntax === 'document';
+    const { filterSyntax, containerKind } = describeDataModel(schema.kind);
+    this.isDocument = filterSyntax !== 'sql';
     this.field.setDriver(schema.kind);
     // The SQL of the view and SQL suggestions mean nothing for a collection, which takes a filter document instead.
     this.sqlButton.hidden = this.isDocument;
-    if (describeDataModel(schema.kind).containerKind === 'index') {
+    if (filterSyntax === 'pattern') {
+      this.field.setHint(l10n.t('Enter a pattern of key names, such as user:1*'), l10n.t('Pattern of the keys'));
+    } else if (containerKind === 'index') {
       this.field.setHint(l10n.t('Enter a Query DSL query, such as {"match": {"status": "paid"}}'), l10n.t('Query of the index'));
     } else if (this.isDocument) {
       this.field.setHint(l10n.t('Enter a filter document, such as {"status": "paid"}'), l10n.t('Filter document of the collection'));

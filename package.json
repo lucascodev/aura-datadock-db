@@ -769,6 +769,13 @@
           "Search Console"
         ],
         "configuration": "./media/syntaxes/searchConsole.language-configuration.json"
+      },
+      {
+        "id": "datadock-redis",
+        "aliases": [
+          "Redis"
+        ],
+        "configuration": "./media/syntaxes/redis.language-configuration.json"
       }
     ],
     "grammars": [
@@ -776,6 +783,11 @@
         "language": "datadock-search-console",
         "scopeName": "source.datadock-search-console",
         "path": "./media/syntaxes/searchConsole.tmLanguage.json"
+      },
+      {
+        "language": "datadock-redis",
+        "scopeName": "source.datadock-redis",
+        "path": "./media/syntaxes/redis.tmLanguage.json"
       }
     ]
   },

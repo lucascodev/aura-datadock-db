@@ -6,8 +6,9 @@ export interface DataModelTraits {
   readonly lineComment: string;
   /** Ends each statement of a preview; console requests have none. */
   readonly statementTerminator: string;
-  /** How the table screen filters: a SQL condition, or a JSON document such as a MongoDB filter or a Query DSL query. */
-  readonly filterSyntax: 'sql' | 'document';
+  /** How the table screen filters: a SQL condition, a JSON document such as a MongoDB filter or a Query DSL query, or a
+   * glob pattern of key names. */
+  readonly filterSyntax: 'sql' | 'document' | 'pattern';
   /** What the screens call a table of this database. */
-  readonly containerKind: 'table' | 'collection' | 'index';
+  readonly containerKind: 'table' | 'collection' | 'index' | 'keys';
 }
