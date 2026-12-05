@@ -13,6 +13,8 @@ const FIELD_TABS: Readonly<Record<keyof ConnectionInput, FormTabId>> = {
   database: 'connection',
   tlsMode: 'security',
   caFile: 'security',
+  certFile: 'security',
+  keyFile: 'security',
   isReadOnly: 'security',
   usesSsh: 'ssh',
   sshHost: 'ssh',

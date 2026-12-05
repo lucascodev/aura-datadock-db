@@ -68,7 +68,7 @@ The **Add New Connection** form has three tabs. Paste a connection string (`post
 | Tab | What it configures |
 | --- | --- |
 | **Connection** | Name, database type, host, port, user, password and database |
-| **Security** | TLS and read-only |
+| **Security** | TLS, client certificate and read-only |
 | **SSH** | SSH tunnel: host, port, user, key and jump host |
 
 TLS modes:
@@ -80,6 +80,8 @@ TLS modes:
 | **Verified** | Encrypts and validates the certificate | Remote host |
 
 For databases such as Amazon RDS, the **Verified** mode needs the provider's CA file. For MySQL over an SSH tunnel, it validates the certificate chain but not the host name, because the driver does not allow setting the real name.
+
+Servers that ask the client for a certificate, such as CockroachDB in secure mode, take a **Client certificate** and its **Client key** on the Security tab, with TLS on. The key must have no passphrase. SQL Server never asks for one, so the fields do not show there.
 
 The tunnel uses the system `ssh`, so your `~/.ssh/config`, keys, `ssh-agent` and `known_hosts` apply. Three limitations:
 

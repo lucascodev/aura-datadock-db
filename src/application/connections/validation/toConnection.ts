@@ -26,6 +26,8 @@ export function toConnection(input: ConnectionInput): Omit<SavedConnection, 'id'
     database: optional(input.database),
     tlsMode: input.tlsMode,
     caFile: input.tlsMode === 'verified' ? optional(input.caFile) : undefined,
+    certFile: input.tlsMode === 'off' ? undefined : optional(input.certFile),
+    keyFile: input.tlsMode === 'off' ? undefined : optional(input.keyFile),
     isReadOnly: input.isReadOnly,
     ssh: input.usesSsh ? toSsh(input) : undefined,
   };

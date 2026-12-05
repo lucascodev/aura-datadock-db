@@ -22,6 +22,8 @@ const validInput: ConnectionInput = {
   database: '',
   tlsMode: 'verified',
   caFile: '',
+  certFile: '',
+  keyFile: '',
   isReadOnly: true,
   usesSsh: false,
   sshHost: '',
@@ -317,5 +319,23 @@ describe('decideQueryGuard', () => {
     const remote = { ...local, isRemote: true, confirmsDestructive: false };
     expect(decideQueryGuard('write', remote)).toBe('confirm');
     expect(decideQueryGuard('destructive', remote)).toBe('confirm');
+  });
+});
+
+describe('client certificates', () => {
+  it('needs the certificate and the key together', () => {
+    expect(validateConnectionInput({ ...validInput, certFile: 'client.crt' }, [])).toMatchObject({ isValid: false, errors: { keyFile: expect.any(String) } });
+    expect(validateConnectionInput({ ...validInput, keyFile: 'client.key' }, [])).toMatchObject({ isValid: false, errors: { certFile: expect.any(String) } });
+  });
+
+  it('keeps the pair with TLS on and drops it with TLS off', () => {
+    const pair = { certFile: 'client.crt', keyFile: 'client.key' };
+    expect(validateConnectionInput({ ...validInput, ...pair, tlsMode: 'required' }, [])).toMatchObject({ connection: pair });
+    expect(validateConnectionInput({ ...validInput, ...pair, tlsMode: 'off' }, [])).toMatchObject({ connection: { certFile: undefined, keyFile: undefined } });
+  });
+
+  it('passes the pair on to the connection target', () => {
+    const target = toConnectionTarget({ ...savedConnection, tlsMode: 'verified', certFile: 'client.crt', keyFile: 'client.key' });
+    expect(target.tls).toMatchObject({ mode: 'verified', certFile: 'client.crt', keyFile: 'client.key' });
   });
 });

@@ -24,6 +24,10 @@ const {
   DATADOCK_TEST_SSH_PORT: sshPort,
   DATADOCK_TEST_SSH_KEY: sshKey,
   DATADOCK_TEST_SSH_KNOWN_HOSTS: knownHosts,
+  DATADOCK_TEST_MTLS_PORT: mtlsPort,
+  DATADOCK_TEST_MTLS_CA: mtlsCa,
+  DATADOCK_TEST_MTLS_CERT: mtlsCert,
+  DATADOCK_TEST_MTLS_KEY: mtlsKey,
 } = process.env;
 
 const isConfigured = Boolean(tlsPort && sshPort && sshKey && knownHosts && caFile && mysqlPort);
@@ -87,6 +91,19 @@ describe.skipIf(!isConfigured)('saved connections against real servers', () => {
       it('refuses a certificate issued for another name', async () => {
         await expect(withConnection(throughLoopback('other.example.com'), usesTls)).rejects.toThrow(/altnames|does not match/i);
       });
+    });
+  });
+
+  describe.skipIf(!mtlsPort)('Postgres with client certificates', () => {
+    const mtls = (connection: Partial<SavedConnection>) => target({ port: Number(mtlsPort), tlsMode: 'verified', caFile: mtlsCa, ...connection });
+
+    it('is refused without a client certificate', async () => {
+      await expect(withConnection(mtls({}), usesTls)).rejects.toThrow(/certificate/i);
+    });
+
+    it('connects with the certificate and its key, without a password', async () => {
+      const withoutPassword = { ...mtls({ certFile: mtlsCert, keyFile: mtlsKey }), password: undefined };
+      await expect(withConnection(withoutPassword, usesTls)).resolves.toBe(true);
     });
   });
 

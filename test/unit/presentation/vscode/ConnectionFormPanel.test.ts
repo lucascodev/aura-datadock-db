@@ -20,6 +20,8 @@ const input: ConnectionInput = {
   database: 'shop',
   tlsMode: 'verified',
   caFile: '',
+  certFile: '',
+  keyFile: '',
   isReadOnly: true,
   usesSsh: false,
   sshHost: '',

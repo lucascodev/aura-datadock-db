@@ -127,6 +127,39 @@ services:
       timeout: 3s
       retries: 60
 
+  # Asks every client for a certificate signed by its own CA, with the user name as the CN.
+  postgres-mtls:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: datadock
+      POSTGRES_PASSWORD: datadock
+      POSTGRES_DB: shop
+    ports:
+      - "127.0.0.1:55435:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    entrypoint:
+      - sh
+      - -c
+      - |
+        mkdir -p /certs && cd /certs
+        openssl req -x509 -nodes -newkey rsa:2048 -days 2 -subj /CN=datadock-test-ca -keyout ca.key -out ca.crt
+        openssl req -nodes -newkey rsa:2048 -subj /CN=localhost -keyout server.key -out server.csr
+        printf 'subjectAltName=DNS:localhost,IP:127.0.0.1' > server.ext
+        openssl x509 -req -in server.csr -CA ca.crt -CAkey ca.key -CAcreateserial -days 2 -extfile server.ext -out server.crt
+        openssl req -nodes -newkey rsa:2048 -subj /CN=datadock -keyout client.key -out client.csr
+        openssl x509 -req -in client.csr -CA ca.crt -CAkey ca.key -CAcreateserial -days 2 -out client.crt
+        printf 'local all all trust\nhostssl all all all cert\n' > pg_hba.conf
+        chown postgres server.key pg_hba.conf
+        chmod 600 server.key
+        chmod 644 client.key
+        exec docker-entrypoint.sh postgres -c ssl=on -c ssl_cert_file=/certs/server.crt -c ssl_key_file=/certs/server.key -c ssl_ca_file=/certs/ca.crt -c hba_file=/certs/pg_hba.conf
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "datadock", "-d", "shop"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+
   sshd:
     image: alpine:3.21
     environment:

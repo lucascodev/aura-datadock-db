@@ -68,7 +68,7 @@ O formulário de **Adicionar conexão** tem três abas. Cole uma connection stri
 | Aba | O que configura |
 | --- | --- |
 | **Conexão** | Nome, banco, host, porta, usuário, senha e database |
-| **Segurança** | TLS e somente leitura |
+| **Segurança** | TLS, certificado do cliente e somente leitura |
 | **SSH** | Túnel SSH: host, porta, usuário, chave e jump host |
 
 Modos de TLS:
@@ -80,6 +80,8 @@ Modos de TLS:
 | **Verificado** | Criptografa e valida o certificado | Host remoto |
 
 Em bancos como Amazon RDS, o modo **Verificado** precisa do arquivo de CA do provedor. No MySQL por túnel SSH, ele valida a cadeia do certificado, mas não o nome do host, porque o driver não permite informar o nome real.
+
+Servidores que pedem um certificado do cliente, como o CockroachDB em modo seguro, recebem um **Certificado do cliente** e a **Chave do cliente** na aba Segurança, com TLS ligado. A chave não pode ter senha. O SQL Server nunca pede certificado, então os campos não aparecem nele.
 
 O túnel usa o `ssh` do sistema, então valem seu `~/.ssh/config`, chaves, `ssh-agent` e `known_hosts`. Três limitações:
 

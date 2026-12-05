@@ -26,6 +26,7 @@ function createSecurityContent(controls: ConnectionFormControls, fields: FormFie
   return [
     fields.renderField(l10n.t('TLS'), 'tlsMode', controls.tlsSelect),
     controls.caFileRow,
+    controls.clientCertificateRow,
     renderCheckbox(controls.readOnlyCheckbox, l10n.t('Read-only'), l10n.t('Blocks every write, in the extension and in the database session.')),
   ];
 }
@@ -39,6 +40,7 @@ function createSshContent(controls: ConnectionFormControls): HTMLElement[] {
 
 export function createTabs(controls: ConnectionFormControls, fields: FormFields): Tabs<FormTabId> {
   controls.caFileRow.append(fields.renderTextField('caFile'));
+  controls.clientCertificateRow.append(fields.renderTextField('certFile'), fields.renderTextField('keyFile'));
   controls.sshSection.append(
     ...SSH_FIELDS.map((name) => fields.renderTextField(name)),
     createElement('div', { className: 'hint', text: l10n.t('The tunnel uses the ssh command of your system. Password login is not supported, and an unknown host must be accepted once in a terminal.') }),

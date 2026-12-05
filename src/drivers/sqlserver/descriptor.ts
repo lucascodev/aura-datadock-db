@@ -13,7 +13,8 @@ export const sqlserverDriver: DriverDescriptor = {
   defaultNamespace: 'dbo',
   isConnectionScopedToDatabase: true,
   dialect: sqlserverDialect,
-  capabilities: fullCapabilities,
+  // TDS encrypts the connection, but SQL Server never asks the client for a certificate.
+  capabilities: { ...fullCapabilities, clientCertificates: false },
   authentication: 'password',
   docker: {
     imagePatterns: [/(^|\/)mssql\/server/i, /(^|\/)azure-sql-edge/i],
