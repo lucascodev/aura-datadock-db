@@ -73,7 +73,7 @@ class SqlScanner {
       this.consumeBatchSeparator();
     } else if (dollarTag) {
       this.skipDollarQuoted(dollarTag);
-    } else if (char === ';' && this.isInsideTriggerBody()) {
+    } else if (char === ';' && (this.isInsideTriggerBody() || this.dialect?.blockStatementOpening?.test(this.sanitized))) {
       this.consumePlainCharacter(char);
     } else if (char === ';') {
       this.position++;
