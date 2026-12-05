@@ -1,12 +1,3 @@
-html, body {
-  margin: 0;
-  padding: 0;
-  color: var(--vscode-foreground);
-  background: var(--vscode-editor-background);
-  font-family: var(--vscode-font-family);
-  font-size: var(--vscode-font-size);
-}
-
 #app {
   box-sizing: border-box;
   max-width: 560px;
@@ -18,8 +9,6 @@ h1 {
   font-size: 1.5em;
   font-weight: 600;
 }
-
-[hidden] { display: none !important; }
 
 .tab-list {
   display: flex;
@@ -79,25 +68,7 @@ h1 {
 }
 
 input:not([type='checkbox']), select {
-  box-sizing: border-box;
   width: 100%;
-  padding: 4px 6px;
-  border: 1px solid var(--vscode-input-border, var(--vscode-panel-border));
-  border-radius: 2px;
-  color: var(--vscode-input-foreground);
-  background: var(--vscode-input-background);
-  font: inherit;
-}
-
-select {
-  color: var(--vscode-dropdown-foreground);
-  background: var(--vscode-dropdown-background);
-  border-color: var(--vscode-dropdown-border, var(--vscode-panel-border));
-}
-
-input:focus-visible, select:focus-visible, button:focus-visible {
-  outline: 1px solid var(--vscode-focusBorder);
-  outline-offset: 1px;
 }
 
 .file-control {
@@ -140,27 +111,6 @@ input:focus-visible, select:focus-visible, button:focus-visible {
   gap: 8px;
   margin-top: 18px;
 }
-
-button {
-  padding: 4px 12px;
-  border: 1px solid var(--vscode-button-border, transparent);
-  border-radius: 2px;
-  color: var(--vscode-button-foreground);
-  background: var(--vscode-button-background);
-  font: inherit;
-  cursor: pointer;
-}
-
-button:hover { background: var(--vscode-button-hoverBackground); }
-
-button:disabled { opacity: 0.6; cursor: default; }
-
-button.secondary {
-  color: var(--vscode-button-secondaryForeground);
-  background: var(--vscode-button-secondaryBackground);
-}
-
-button.secondary:hover { background: var(--vscode-button-secondaryHoverBackground); }
 
 .test-status {
   margin-top: 12px;

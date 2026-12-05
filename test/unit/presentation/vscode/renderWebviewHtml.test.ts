@@ -40,6 +40,14 @@ describe('renderWebviewHtml', () => {
     expect(html).not.toContain('unsafe-inline');
   });
 
+  it('loads the shared stylesheet before the stylesheet of the page', () => {
+    const pathWebview = { cspSource: 'source', asWebviewUri: (uri: { path: string }) => uri.path };
+    const html = renderWebviewHtml(pathWebview as never, Uri as never, page);
+    const base = html.indexOf('media/webview/base.css');
+    expect(base).toBeGreaterThan(-1);
+    expect(base).toBeLessThan(html.indexOf('a.css'));
+  });
+
   it('sends the catalog escaped, so a translation cannot break the page', () => {
     l10n.bundle = { Save: 'Salvar "agora" <já>' };
     const html = render();

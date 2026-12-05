@@ -1,12 +1,6 @@
 html, body {
   height: 100%;
-  margin: 0;
-  padding: 0;
   overflow: hidden;
-  color: var(--vscode-foreground);
-  background: var(--vscode-editor-background);
-  font-family: var(--vscode-font-family);
-  font-size: var(--vscode-font-size);
 }
 
 #app {
@@ -33,45 +27,6 @@ html, body {
   min-width: 3em;
   text-align: center;
   font-variant-numeric: tabular-nums;
-}
-
-button {
-  padding: 3px 10px;
-  border: 1px solid var(--vscode-button-border, transparent);
-  border-radius: 2px;
-  color: var(--vscode-button-foreground);
-  background: var(--vscode-button-background);
-  font: inherit;
-  cursor: pointer;
-}
-
-button:hover { background: var(--vscode-button-hoverBackground); }
-
-button.secondary {
-  color: var(--vscode-button-secondaryForeground);
-  background: var(--vscode-button-secondaryBackground);
-}
-
-button.secondary:hover { background: var(--vscode-button-secondaryHoverBackground); }
-
-button:focus-visible, input:focus-visible, select:focus-visible {
-  outline: 1px solid var(--vscode-focusBorder);
-  outline-offset: 1px;
-}
-
-input, select {
-  padding: 3px 6px;
-  border: 1px solid var(--vscode-input-border, transparent);
-  border-radius: 2px;
-  color: var(--vscode-input-foreground);
-  background: var(--vscode-input-background);
-  font: inherit;
-}
-
-select {
-  color: var(--vscode-dropdown-foreground);
-  background: var(--vscode-dropdown-background);
-  border-color: var(--vscode-dropdown-border, transparent);
 }
 
 .search { width: 150px; }
