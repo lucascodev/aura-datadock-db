@@ -554,5 +554,8 @@
   "A database in a single file": "Um banco num único arquivo",
   "The SQLite process stopped.": "O processo do SQLite parou.",
   "SQLite needs Node.js {0} or later, and this one is {1}.": "O SQLite precisa do Node.js {0} ou mais novo, e este é o {1}.",
-  "{0}. Change it on the Security tab.": "{0}. Altere na aba Segurança."
+  "{0}. Change it on the Security tab.": "{0}. Altere na aba Segurança.",
+  "One SQL over many data sources": "Um SQL sobre muitas fontes de dados",
+  "Trino answered with HTTP {0}: {1}": "O Trino respondeu com HTTP {0}: {1}",
+  "Trino refused the user or the password.": "O Trino recusou o usuário ou a senha."
 }

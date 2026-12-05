@@ -15,10 +15,10 @@ import { assertNodeHasSqlite } from '../client/assertNodeHasSqlite';
 import { SQLITE_WORKER_FILE } from '../constants/sqliteWorkerFile';
 import type { SqliteApplyOutcome, SqliteQueryOutcome } from '../model/SqliteOutcomes';
 import { readSqliteSchema } from '../schema/readSqliteSchema';
+import { ALL_ROWS } from '../../constants/allRows';
 
 const MAIN_DATABASE = 'main';
 const TEMPORARY_DATABASE = 'temp';
-const ALL_ROWS = Number.MAX_SAFE_INTEGER;
 
 // Binary values cross the worker boundary as Uint8Array; the rest of the extension expects Buffers.
 function toCell(value: unknown): unknown {

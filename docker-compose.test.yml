@@ -221,3 +221,15 @@ services:
       interval: 1s
       timeout: 3s
       retries: 60
+
+  trino:
+    image: trinodb/trino:482
+    profiles: [trino]
+    # The image comes with the tpch, tpcds and memory catalogs, so it needs no seed.
+    ports:
+      - "127.0.0.1:58080:8080"
+    healthcheck:
+      test: ["CMD", "/usr/lib/trino/bin/health-check"]
+      interval: 2s
+      timeout: 5s
+      retries: 90

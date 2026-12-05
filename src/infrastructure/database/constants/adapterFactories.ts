@@ -3,6 +3,7 @@ import { PostgresAdapter } from '../postgres/adapter/PostgresAdapter';
 import { SqlServerAdapter } from '../sqlserver/adapter/SqlServerAdapter';
 import { MongoAdapter } from '../mongodb/adapter/MongoAdapter';
 import { SqliteAdapter } from '../sqlite/adapter/SqliteAdapter';
+import { TrinoAdapter } from '../trino/adapter/TrinoAdapter';
 import { STANDARD_MYSQL_FLAVOR } from '../mysql/constants/standardMysqlFlavor';
 import { STANDARD_POSTGRES_FLAVOR } from '../postgres/constants/standardPostgresFlavor';
 import { COCKROACH_FLAVOR } from '../cockroachdb/constants/cockroachFlavor';
@@ -39,5 +40,6 @@ export const ADAPTER_FACTORIES: Readonly<Record<DriverId, AdapterFactory>> = {
   'aurora-postgresql': (target) => new PostgresAdapter(target, STANDARD_POSTGRES_FLAVOR),
   sqlserver: (target) => new SqlServerAdapter(target),
   sqlite: (target) => new SqliteAdapter(target),
+  trino: (target) => new TrinoAdapter(target),
   mongodb: (target) => new MongoAdapter(target),
 };
