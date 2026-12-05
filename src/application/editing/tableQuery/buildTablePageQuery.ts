@@ -14,11 +14,16 @@ export function buildTablePageQuery(table: TableDefinition, kind: DriverId, requ
   const from = quoteTable(kind, table);
   const where = buildWhere(table, kind, request);
   const orderBy = buildOrderBy(table, kind, request);
-  const pageClause = getSqlDialect(kind).pageClause(request.limit, request.offset, orderBy.length > 0);
+  const dialect = getSqlDialect(kind);
+  // Without OFFSET, the page reads the rows before it too, and the adapter drops them.
+  const skipsInQuery = dialect.canSkipRows !== false;
+  const pageClause = dialect.pageClause(skipsInQuery ? request.limit : request.offset + request.limit, skipsInQuery ? request.offset : 0, orderBy.length > 0);
+  const suffix = where.length > 0 ? (dialect.filterSuffix ?? '') : '';
+  const page = toStatement(kind, [`SELECT * FROM ${from}`, ...where, orderBy, pageClause, suffix]);
 
   return {
-    page: toStatement(kind, [`SELECT * FROM ${from}`, ...where, orderBy, pageClause]),
-    count: toStatement(kind, [`SELECT COUNT(*) FROM ${from}`, ...where]),
+    page: skipsInQuery || request.offset === 0 ? page : { ...page, skipRows: request.offset },
+    count: toStatement(kind, [`SELECT COUNT(*) FROM ${from}`, ...where, suffix]),
   };
 }
 
