@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { TEST_ADAPTER_CONTEXT } from '../fixtures/testAdapterContext';
 import { createAdapter } from '../../src/infrastructure/database/factory/createAdapter';
 import { encodeRows } from '../../src/application/export/encoders/writing/encodeRows';
 import { createCsvEncoder } from '../../src/application/export/encoders/formats/createCsvEncoder';
@@ -114,7 +115,7 @@ function toTarget(engine: Engine, database = 'shop'): ConnectionTarget {
 }
 
 async function open(engine: Engine, database?: string): Promise<DatabaseAdapter> {
-  const adapter = createAdapter(toTarget(engine, database));
+  const adapter = createAdapter(toTarget(engine, database), TEST_ADAPTER_CONTEXT);
   await adapter.connect();
   return adapter;
 }

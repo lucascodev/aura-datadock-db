@@ -253,6 +253,7 @@ O DDL é gerado a partir do catálogo do banco e inclui colunas, chaves primári
 | `auraDataDockDb.codeLens.enabled` | `true` | Mostra o banco do arquivo e as ações Run e Explain em arquivos SQL |
 | `auraDataDockDb.history.maxEntries` | `200` | Quantas queries manter no histórico; `0` desliga |
 | `auraDataDockDb.dockerHost` | vazio | Endpoint do Docker; vazio usa `DOCKER_HOST` ou o padrão do sistema |
+| `auraDataDockDb.drivers.registry` | vazio | Registry npm dos [drivers baixados no primeiro uso](#drivers-baixados-no-primeiro-uso); vazio usa `https://registry.npmjs.org`. Só vale nas configurações de usuário |
 | `auraDataDockDb.ai.provider` | `vscode` | `vscode`, `anthropic`, `openai` ou `ollama` |
 | `auraDataDockDb.ai.model` | vazio | Modelo do provedor; vazio usa o padrão |
 | `auraDataDockDb.ai.ollamaUrl` | `http://localhost:11434` | Endereço do Ollama |
@@ -260,6 +261,16 @@ O DDL é gerado a partir do catálogo do banco e inclui colunas, chaves primári
 | `auraDataDockDb.telemetry.enabled` | `true` | Envia estatísticas de uso. Veja [Telemetria](#telemetria) |
 
 Chaves de API são salvas com o comando **Aura DataDock DB: Definir chave de API do provedor de IA** e, como as senhas, ficam no cofre do sistema, nunca no `settings.json`.
+
+## Drivers baixados no primeiro uso
+
+Alguns drivers dependem de bibliotecas grandes ou nativas que não vêm com a extensão. Na primeira vez que uma conexão precisa de uma delas, a extensão pergunta antes de baixar, dizendo o tamanho e a licença. Depois ela:
+
+- busca a versão fixada no registry npm, só por HTTPS;
+- confere cada tarball com o checksum sha512 fixado pela extensão e recusa o que não bater;
+- descompacta no armazenamento global da extensão sem rodar nenhum script de instalação, e guarda para as próximas conexões.
+
+Numa máquina sem internet, baixe em outro lugar os tarballs listados em [DOWNLOADED_DRIVERS.md](DOWNLOADED_DRIVERS.md) e use **Instalar driver de arquivo…**: eles são conferidos com os mesmos checksums. **Remover drivers baixados** apaga todos, e `auraDataDockDb.drivers.registry` aponta o download para o mirror da empresa. O servidor MCP só usa drivers já baixados no VS Code.
 
 ## Privacidade
 

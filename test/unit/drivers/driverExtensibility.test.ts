@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { TEST_ADAPTER_CONTEXT } from '../../fixtures/testAdapterContext';
 import { createAdapter } from '../../../src/infrastructure/database/factory/createAdapter';
 import { parseConnectionString } from '../../../src/application/connections/saved/parseConnectionString';
 import { SavedConnections } from '../../../src/application/connections/saved/SavedConnections';
@@ -104,7 +105,7 @@ describe('adding a driver only through its description and adapter', () => {
   });
 
   it('opens its adapter', () => {
-    expect(createAdapter({ kind: 'fakedb' } as ConnectionTarget)).toBe(FAKE_ADAPTER);
+    expect(createAdapter({ kind: 'fakedb' } as ConnectionTarget, TEST_ADAPTER_CONTEXT)).toBe(FAKE_ADAPTER);
   });
 
   it('is accepted in saved connections', async () => {

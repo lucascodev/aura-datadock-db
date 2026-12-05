@@ -1,0 +1,3 @@
+[
+  { "id": "duckdb", "label": "DuckDB", "package": "@duckdb/node-api" }
+]

@@ -3,7 +3,6 @@ import { createAiProvider } from '../composition/services/createAiProvider';
 import { createConnectionServices } from '../composition/services/createConnectionServices';
 import type { ConnectionManager } from '../../application/connections/lifecycle/ConnectionManager';
 import { useL10nCatalog } from '../../domain/i18n/translation/l10n';
-import { openAdapter } from '../../infrastructure/ssh/tunnel/openAdapter';
 import type { HostEnvironment } from '../composition/model/HostEnvironment';
 import { registerSubscriptions } from '../composition/registration/registerSubscriptions';
 import { composeContext } from '../composition/services/composeContext';
@@ -34,7 +33,7 @@ export async function activate(extension: vscode.ExtensionContext): Promise<void
     workspace,
     schemaTree: views.schemaTree,
     refresh: refreshActions.refresh,
-    openAdapter,
+    openAdapter: connection.openAdapter,
     usage,
     createAiProvider: () => createAiProvider(config(), extension.secrets),
   });

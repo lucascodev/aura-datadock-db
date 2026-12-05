@@ -61,5 +61,8 @@
   "setting.connections.markdownDescription": "Conexões de banco salvas. Gerencie com o comando **Adicionar conexão**. As senhas ficam no cofre do sistema, nunca aqui.",
   "setting.table.pageSize.description": "Quantas linhas o editor de tabela lê por página.",
   "capabilities.untrustedWorkspaces.description": "Um repositório pode definir configurações usadas para acessar bancos, então a extensão só roda em workspaces confiáveis.",
-  "capabilities.virtualWorkspaces.description": "A extensão precisa de acesso local ao Docker, ao SSH e a arquivos."
+  "capabilities.virtualWorkspaces.description": "A extensão precisa de acesso local ao Docker, ao SSH e a arquivos.",
+  "command.installDriverFromFile.title": "Instalar driver de arquivo…",
+  "command.removeDownloadedDrivers.title": "Remover drivers baixados",
+  "setting.drivers.registry.description": "Registry npm de onde vêm os drivers baixados no primeiro uso, como o mirror da empresa. Deixe vazio para `https://registry.npmjs.org`. Só endereços `https://` são aceitos, e todo tarball é conferido com o checksum fixado pela extensão, seja qual for o registry. Só vale nas configurações de usuário."
 }

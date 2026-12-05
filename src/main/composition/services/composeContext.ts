@@ -28,6 +28,7 @@ export function composeContext(input: ContextInput): DataDockContext {
     config: host.config,
     createAiProvider: input.createAiProvider,
     usage: input.usage,
+    driverFiles: connection.driverFiles,
   };
   return context;
 }

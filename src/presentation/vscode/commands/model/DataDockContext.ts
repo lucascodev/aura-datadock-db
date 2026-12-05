@@ -7,6 +7,7 @@ import type { QueryHistory } from '../../../../application/query/history/QueryHi
 import type { QueryRunTracker } from '../../../../application/query/execution/QueryRunTracker';
 import type { SchemaCache } from '../../../../application/schema/loading/SchemaCache';
 import type { UsageReporter } from '../../../../application/telemetry/ports/UsageReporter';
+import type { DriverPackageFiles } from '../../../../application/driverPackages/ports/DriverPackageFiles';
 import type { ConnectionFormPanel } from '../../panels/connection/ConnectionFormPanel';
 import type { DiagramPanels } from '../../panels/diagram/DiagramPanels';
 import type { ResultsPanel } from '../../panels/results/ResultsPanel';
@@ -28,6 +29,7 @@ export interface DataDockContext {
   readonly tableEditors: TableEditors;
   readonly schemaTree: SchemaTreeProvider;
   readonly usage: UsageReporter;
+  readonly driverFiles: DriverPackageFiles;
   refresh(): Promise<void>;
   config(): vscode.WorkspaceConfiguration;
   createAiProvider(): Promise<AiProvider>;

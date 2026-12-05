@@ -16,8 +16,9 @@ import { MATERIALIZE_FLAVOR } from '../materialize/constants/materializeFlavor';
 import type { ConnectionTarget } from '../../../domain/connection/model/ConnectionTarget';
 import type { DatabaseAdapter } from '../../../domain/database/ports/DatabaseAdapter';
 import type { DriverId } from '../../../domain/driver/model/DriverId';
+import type { AdapterContext } from '../../../domain/database/model/AdapterContext';
 
-type AdapterFactory = (target: ConnectionTarget) => DatabaseAdapter;
+type AdapterFactory = (target: ConnectionTarget, context: AdapterContext) => DatabaseAdapter;
 
 export const ADAPTER_FACTORIES: Readonly<Record<DriverId, AdapterFactory>> = {
   postgres: (target) => new PostgresAdapter(target, STANDARD_POSTGRES_FLAVOR),

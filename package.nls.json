@@ -61,5 +61,8 @@
   "setting.connections.markdownDescription": "Saved database connections. Manage them with the **Add New Connection** command. Passwords are stored in the operating system keychain, never here.",
   "setting.table.pageSize.description": "How many rows the table editor reads per page.",
   "capabilities.untrustedWorkspaces.description": "A repository can define settings used to reach databases, so the extension only runs in trusted workspaces.",
-  "capabilities.virtualWorkspaces.description": "The extension needs local access to Docker, SSH and files."
+  "capabilities.virtualWorkspaces.description": "The extension needs local access to Docker, SSH and files.",
+  "command.installDriverFromFile.title": "Install Driver from File…",
+  "command.removeDownloadedDrivers.title": "Remove Downloaded Drivers",
+  "setting.drivers.registry.description": "npm registry that drivers downloaded on first use come from, such as a company mirror. Leave empty for `https://registry.npmjs.org`. Only `https://` addresses are accepted, and every tarball is checked against the checksum the extension pins, whatever the registry. Set only in user settings."
 }
