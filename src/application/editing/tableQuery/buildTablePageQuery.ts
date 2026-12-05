@@ -1,18 +1,13 @@
 import type { DriverId } from '../../../domain/driver/model/DriverId';
 import { getSqlDialect } from '../../../drivers/sql/getSqlDialect';
-import type { ParameterizedStatement } from '../../../domain/database/model/ParameterizedStatement';
 import type { TableDefinition } from '../../../domain/schema/model/TableDefinition';
 import { quoteTable } from '../../../drivers/catalog/quoteTable';
 import { toStatement } from '../../sql/building/toStatement';
 import type { TablePageRequest } from '../model/tableFilters';
+import type { TablePageQuery } from '../model/TablePageQuery';
 import { l10n } from '../../../domain/i18n/translation/l10n';
 import { buildWhere } from './buildWhere';
 import { buildOrderBy } from './buildOrderBy';
-
-interface TablePageQuery {
-  readonly page: ParameterizedStatement;
-  readonly count: ParameterizedStatement;
-}
 
 export function buildTablePageQuery(table: TableDefinition, kind: DriverId, request: TablePageRequest): TablePageQuery {
   assertRowWindow(request.offset, request.limit);

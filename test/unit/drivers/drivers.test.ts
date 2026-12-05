@@ -12,7 +12,7 @@ import { quoteTable } from '../../../src/drivers/catalog/quoteTable';
 
 describe('driver catalog', () => {
   it('lists the supported drivers', () => {
-    expect(listDrivers().map((driver) => driver.id)).toEqual(['postgres', 'mysql', 'mariadb', 'cockroachdb', 'yugabytedb', 'tidb', 'sqlserver']);
+    expect(listDrivers().map((driver) => driver.id)).toEqual(['postgres', 'mysql', 'mariadb', 'cockroachdb', 'yugabytedb', 'tidb', 'sqlserver', 'mongodb']);
   });
 
   it('has an adapter registered for every driver', () => {
@@ -62,6 +62,9 @@ describe('driver catalog', () => {
     ['pingcap/tidb:v8.5.4', 'tidb'],
     ['mcr.microsoft.com/mssql/server:2022-latest', 'sqlserver'],
     ['mcr.microsoft.com/azure-sql-edge:latest', 'sqlserver'],
+    ['mongo:8', 'mongodb'],
+    ['bitnami/mongodb:7.0', 'mongodb'],
+    ['mongodb/mongodb-community-server:8.0-ubi9', 'mongodb'],
   ])('detects %s as %s, apart from the database it speaks like', (image, kind) => {
     expect(detectDatabaseKind(image)).toBe(kind);
   });
@@ -90,5 +93,20 @@ describe('driver catalog', () => {
   it('reads the administrator password of a SQL Server container, in either variable the image accepts', () => {
     expect(resolveCredentials('sqlserver', { MSSQL_SA_PASSWORD: 'pw' })).toEqual({ user: 'sa', password: 'pw' });
     expect(resolveCredentials('sqlserver', { SA_PASSWORD: 'old' })).toEqual({ user: 'sa', password: 'old' });
+  });
+
+  it('leaves the web interface of MongoDB out', () => {
+    expect(detectDatabaseKind('mongo-express:1')).toBeUndefined();
+  });
+
+  it('reads the root user of the MongoDB images, and nothing when the server runs without authentication', () => {
+    expect(resolveCredentials('mongodb', { MONGO_INITDB_ROOT_USERNAME: 'root', MONGO_INITDB_ROOT_PASSWORD: 'pw', MONGO_INITDB_DATABASE: 'shop' })).toEqual({
+      user: 'root',
+      password: 'pw',
+      database: 'shop',
+    });
+    expect(resolveCredentials('mongodb', { MONGODB_ROOT_PASSWORD: 'pw', MONGODB_DATABASE: 'shop' })).toEqual({ user: 'root', password: 'pw', database: 'shop' });
+    expect(resolveCredentials('mongodb', {})).toEqual({ user: '', database: undefined });
+    expect(getDriver('mongodb')).toMatchObject({ dataModel: 'document', authentication: 'optional', defaultPort: 27017 });
   });
 });

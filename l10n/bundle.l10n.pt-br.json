@@ -472,5 +472,13 @@
   "Choose the key of the client certificate.": "Escolha a chave do certificado do cliente.",
   "Choose the client certificate of this key.": "Escolha o certificado do cliente desta chave.",
   "Documents": "Documentos",
-  "{0} does not use SQL.": "O {0} não usa SQL."
+  "{0} does not use SQL.": "O {0} não usa SQL.",
+  "This is not a command MongoDB can run here.": "Este não é um comando que o MongoDB possa executar aqui.",
+  "Running MongoDB queries from an editor is not available yet.": "Executar queries do MongoDB num editor ainda não está disponível.",
+  "Editing MongoDB documents is not available yet.": "Editar documentos do MongoDB ainda não está disponível.",
+  "Choose a database to run this on.": "Escolha um banco para executar isto.",
+  "MongoDB connection is not open": "A conexão com o MongoDB não está aberta",
+  "The filter of a collection is a document, such as {\"status\": \"paid\"}.": "O filtro de uma coleção é um documento, como {\"status\": \"paid\"}.",
+  "Enter a filter document, such as {\"status\": \"paid\"}": "Digite um documento de filtro, como {\"status\": \"paid\"}",
+  "Filter document of the collection": "Documento de filtro da coleção"
 }

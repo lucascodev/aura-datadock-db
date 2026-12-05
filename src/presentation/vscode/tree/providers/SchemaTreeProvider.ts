@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import type { ConnectionManager } from '../../../../application/connections/lifecycle/ConnectionManager';
 import { chooseDefaultNamespace } from '../../../../application/schema/loading/chooseDefaultNamespace';
 import type { SchemaCache } from '../../../../application/schema/loading/SchemaCache';
-import type { DriverCapabilities } from '../../../../domain/driver/model/DriverCapabilities';
+import type { DriverDescriptor } from '../../../../domain/driver/model/DriverDescriptor';
 import type { TableDefinition } from '../../../../domain/schema/model/TableDefinition';
 import type { TableRef } from '../../../../domain/schema/model/TableRef';
 import { ColumnNode } from '../nodes/schema/ColumnNode';
@@ -55,7 +55,7 @@ export class SchemaTreeProvider implements vscode.TreeDataProvider<SchemaNode> {
         return await this.getSectionNodes(element);
       }
       if (element instanceof TableSectionNode) {
-        return getSectionItems(element, this.capabilitiesOf(element.targetId));
+        return getSectionItems(element, this.driverOf(element.targetId));
       }
     } catch (error) {
       return [toErrorNode(error)];
@@ -71,7 +71,7 @@ export class SchemaTreeProvider implements vscode.TreeDataProvider<SchemaNode> {
     const adapter = await this.connections.getAdapter(target.id);
     const namespaces = await adapter.listNamespaces();
     const defaultNamespace = chooseDefaultNamespace(target.kind, target.database, namespaces);
-    return namespaces.map((namespace) => new NamespaceNode(target.id, namespace, getDriver(target.kind).capabilities, namespace === defaultNamespace));
+    return namespaces.map((namespace) => new NamespaceNode(target.id, namespace, getDriver(target.kind), namespace === defaultNamespace));
   }
 
   private async getTableNodes(node: NamespaceNode): Promise<SchemaNode[]> {
@@ -79,7 +79,7 @@ export class SchemaTreeProvider implements vscode.TreeDataProvider<SchemaNode> {
     const tables = await adapter.listTables(node.namespace);
     const visible = tables.filter((table) => this.matchesFilter(table));
     if (visible.length > 0) {
-      return visible.map((table) => new TableNode(node.targetId, table, this.capabilitiesOf(node.targetId)));
+      return visible.map((table) => new TableNode(node.targetId, table, this.driverOf(node.targetId)));
     }
     return [new MessageNode(this.tableFilter ? l10n.t('No tables match "{0}"', this.tableFilter) : l10n.t('No tables'))];
   }
@@ -88,12 +88,12 @@ export class SchemaTreeProvider implements vscode.TreeDataProvider<SchemaNode> {
     return table.name.toLowerCase().includes(this.tableFilter.toLowerCase());
   }
 
-  private capabilitiesOf(targetId: string): DriverCapabilities {
+  private driverOf(targetId: string): DriverDescriptor {
     const target = this.connections.getTarget(targetId);
     if (!target) {
       throw new Error(l10n.t('The connection is no longer available, refresh the view'));
     }
-    return getDriver(target.kind).capabilities;
+    return getDriver(target.kind);
   }
 
   private async getSectionNodes(node: TableNode): Promise<SchemaNode[]> {
@@ -113,11 +113,11 @@ export class SchemaTreeProvider implements vscode.TreeDataProvider<SchemaNode> {
   }
 }
 
-function getSectionItems(node: TableSectionNode, capabilities: DriverCapabilities): SchemaNode[] {
+function getSectionItems(node: TableSectionNode, driver: DriverDescriptor): SchemaNode[] {
   const { table, targetId } = node;
   switch (node.section) {
     case 'columns':
-      return table.columns.map((column) => new ColumnNode(targetId, table, column, capabilities, findForeignKey(table, column.name)));
+      return table.columns.map((column) => new ColumnNode(targetId, table, column, driver, findForeignKey(table, column.name)));
     case 'indexes':
       return table.indexes.map((index) => new MessageNode(index.name, index.isUnique ? 'key' : 'list-ordered', undefined, `${index.isUnique ? `${l10n.t('unique')} · ` : ''}${index.columns.join(', ')}`));
     case 'foreignKeys':

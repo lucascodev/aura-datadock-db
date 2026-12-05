@@ -29,7 +29,7 @@ describe('driver picker', () => {
 
   it('needs every word of the search to match', () => {
     expect(ids(filterDrivers(drivers, 'sql ser', 'all'))).toEqual(['sqlserver']);
-    expect(filterDrivers(drivers, 'mongo', 'all')).toEqual([]);
+    expect(filterDrivers(drivers, 'cassandra', 'all')).toEqual([]);
   });
 
   it('gives each driver a stable color', () => {

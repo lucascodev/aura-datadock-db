@@ -13,5 +13,7 @@ export interface RowExportFormat {
   readonly id: RowExportFormatId;
   readonly label: () => string;
   readonly extension: string;
+  /** Written in SQL, so it means nothing for a database of documents. */
+  readonly isRelationalOnly?: boolean;
   createEncoder(context: RowExportContext): RowEncoder;
 }

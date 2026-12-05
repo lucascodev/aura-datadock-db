@@ -1,9 +1,10 @@
+import { getDriver } from '../../../../drivers/catalog/getDriver';
 import * as vscode from 'vscode';
 import { classifyQuery } from '../../../../application/query/analysis/classification/classifyQuery';
 import { selectTableNeighborhood } from '../../../../application/diagram/building/selectTableNeighborhood';
 import { buildRowChangeStatements } from '../../../../application/editing/rows/buildRowChangeStatements';
-import { buildTablePageQuery } from '../../../../application/editing/tableQuery/buildTablePageQuery';
-import { buildTableSelect } from '../../../../application/editing/tableQuery/buildTableSelect';
+import { buildBrowsePage } from '../../../../application/editing/browsing/buildBrowsePage';
+import { buildBrowseSelect } from '../../../../application/editing/browsing/buildBrowseSelect';
 import { describeEditability } from '../../../../application/editing/rows/describeEditability';
 import { isColumnEditable } from '../../../../application/editing/rows/isColumnEditable';
 import type { RowChange } from '../../../../application/editing/model/RowChange';
@@ -109,7 +110,7 @@ export class TableEditorPanel {
     return {
       table: this.table,
       incomingReferences: findIncomingReferences(this.schema, this.table.name),
-      ddl: renderDdl(this.schema, { tableNames: [this.table.name] }),
+      ddl: getDriver(this.target.kind).dataModel === 'relational' ? renderDdl(this.schema, { tableNames: [this.table.name] }) : undefined,
       diagramSchema: selectTableNeighborhood(this.schema, this.table.name),
     };
   }
@@ -161,7 +162,7 @@ export class TableEditorPanel {
     try {
       await this.refreshDefinition();
       const adapter = await this.dependencies.getAdapter(this.target.id);
-      const { page, count } = buildTablePageQuery(this.table, this.target.kind, request);
+      const { page, count } = buildBrowsePage(this.table, this.target.kind, request);
       const result = await adapter.queryPage(page);
       if (requestId !== this.lastPageRequestId) {
         return;
@@ -230,7 +231,7 @@ export class TableEditorPanel {
 
   private async exportData(selection: TableRowSelection): Promise<void> {
     try {
-      await this.dependencies.exportRows(this.target, this.table, buildTableSelect(this.table, this.target.kind, selection));
+      await this.dependencies.exportRows(this.target, this.table, buildBrowseSelect(this.table, this.target.kind, selection));
     } catch (error) {
       this.post({ type: 'failed', message: toMessage(error) });
     }
