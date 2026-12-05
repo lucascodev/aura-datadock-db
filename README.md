@@ -8,15 +8,15 @@ Open source VS Code extension that connects to your Postgres, MySQL, MariaDB, Co
 
 **Browse and edit table data**
 
-<p align="center"><img src="docs/screenshots/table-editor.png" alt="Data tab of an orders table, with the grid, the value panel and the editing toolbar" width="880"></p>
+<p align="center"><img src="docs/screenshots/table-editor.png" alt="Data tab of the orders table of a demo store, with 2,600 rows, the value panel and the editing toolbar, beside the databases found in Docker" width="880"></p>
 
 **See the database diagram**
 
-<p align="center"><img src="docs/screenshots/er-diagram.png" alt="ER diagram with four tables and their relationships in crow's foot notation" width="880"></p>
+<p align="center"><img src="docs/screenshots/er-diagram.png" alt="ER diagram of a store database with eleven tables and their relationships in crow's foot notation" width="880"></p>
 
 **Turn a query result into a chart**
 
-<p align="center"><img src="docs/screenshots/query-chart.png" alt="SQL editor beside a line chart of orders per day, with one series for each status" width="880"></p>
+<p align="center"><img src="docs/screenshots/query-chart.png" alt="SQL editor beside a line chart of monthly revenue, with one series for each sales channel" width="880"></p>
 
 ## Features
 

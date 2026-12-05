@@ -8,15 +8,15 @@ Extensão open source para VS Code que conecta aos seus bancos Postgres, MySQL, 
 
 **Navegue e edite os dados da tabela**
 
-<p align="center"><img src="docs/screenshots/table-editor.png" alt="Aba Dados de uma tabela de pedidos, com a grade, o painel de valor e a barra de edição" width="880"></p>
+<p align="center"><img src="docs/screenshots/table-editor.png" alt="Aba Dados da tabela de pedidos de uma loja de exemplo, com 2.600 linhas, o painel de valor e a barra de edição, ao lado dos bancos encontrados no Docker" width="880"></p>
 
 **Veja o diagrama do banco**
 
-<p align="center"><img src="docs/screenshots/er-diagram.png" alt="Diagrama ER com quatro tabelas e seus relacionamentos em notação pé de galinha" width="880"></p>
+<p align="center"><img src="docs/screenshots/er-diagram.png" alt="Diagrama ER de um banco de loja com onze tabelas e seus relacionamentos em notação pé de galinha" width="880"></p>
 
 **Transforme o resultado de uma query em gráfico**
 
-<p align="center"><img src="docs/screenshots/query-chart.png" alt="Editor SQL ao lado de um gráfico de linha de pedidos por dia, com uma série para cada status" width="880"></p>
+<p align="center"><img src="docs/screenshots/query-chart.png" alt="Editor SQL ao lado de um gráfico de linha da receita mensal, com uma série para cada canal de venda" width="880"></p>
 
 ## Recursos
 
