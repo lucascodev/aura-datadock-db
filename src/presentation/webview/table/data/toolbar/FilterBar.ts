@@ -7,7 +7,7 @@ import { createFilterCompletionSource } from '../../sqlField/completion/createFi
 import { createQueryCompletionSource } from '../../sqlField/completion/createQueryCompletionSource';
 import { whenEnabled } from '../../sqlField/completion/whenEnabled';
 import { SqlField } from '../../sqlField/editor/SqlField';
-import { getDriver } from '../../../../../drivers/catalog/getDriver';
+import { describeDataModel } from '../../../../../drivers/dataModel/traits/describeDataModel';
 import type { DataTabState } from '../state/DataTabState';
 
 interface FilterBarCallbacks {
@@ -62,7 +62,7 @@ export class FilterBar {
 
   setSchema(schema: NamespaceSchema): void {
     this.schema = schema;
-    this.isDocument = getDriver(schema.kind).dataModel === 'document';
+    this.isDocument = describeDataModel(schema.kind).filterSyntax === 'document';
     this.field.setDriver(schema.kind);
     // The SQL of the view and SQL suggestions mean nothing for a collection, which takes a filter document instead.
     this.sqlButton.hidden = this.isDocument;

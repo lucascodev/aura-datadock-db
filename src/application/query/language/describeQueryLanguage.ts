@@ -1,15 +1,8 @@
+import type { DataModelTraits } from '../../../drivers/dataModel/model/DataModelTraits';
 import type { DriverId } from '../../../domain/driver/model/DriverId';
-import { getDriver } from '../../../drivers/catalog/getDriver';
+import { describeDataModel } from '../../../drivers/dataModel/traits/describeDataModel';
 
-interface QueryLanguage {
-  /** The language of the editor that opens queries of the database. */
-  readonly editorLanguageId: 'sql' | 'javascript';
-  readonly lineComment: string;
-}
-
-const SQL: QueryLanguage = { editorLanguageId: 'sql', lineComment: '--' };
-const MONGOSH: QueryLanguage = { editorLanguageId: 'javascript', lineComment: '//' };
-
-export function describeQueryLanguage(kind?: DriverId): QueryLanguage {
-  return kind && getDriver(kind).dataModel === 'document' ? MONGOSH : SQL;
+export function describeQueryLanguage(kind?: DriverId): Pick<DataModelTraits, 'editorLanguageId' | 'lineComment'> {
+  const { editorLanguageId, lineComment } = describeDataModel(kind);
+  return { editorLanguageId, lineComment };
 }
