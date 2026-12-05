@@ -8,6 +8,7 @@ import { validatePort } from '../validation/validatePort';
 import { validateSsh } from '../validation/validateSsh';
 import { validateUser } from '../validation/validateUser';
 import { validateClientCertificate } from '../validation/validateClientCertificate';
+import { getDriver } from '../../../drivers/catalog/getDriver';
 import { isFileDatabase } from '../../../drivers/connection/isFileDatabase';
 
 function validateFileInput(input: ConnectionInput, takenNames: readonly string[]): ConnectionFieldErrors {
@@ -22,7 +23,8 @@ function validateNetworkInput(input: ConnectionInput, takenNames: readonly strin
     name: validateName(input.name, takenNames),
     host: validateHost(input.host, l10n.t('Enter the host of the database.')),
     port: validatePort(input.port, true),
-    user: validateUser(input.user),
+    // A driver that signs in with a file of credentials has no user to check.
+    user: getDriver(input.kind).authentication === 'credentialsFile' ? undefined : validateUser(input.user),
     ...validateClientCertificate(input),
     ...(input.usesSsh ? validateSsh(input) : {}),
   };

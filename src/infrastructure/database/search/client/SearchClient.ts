@@ -4,8 +4,8 @@ import type { SearchEndpoint } from '../model/SearchEndpoint';
 import type { SearchResponse } from '../model/SearchResponse';
 import { describeSearchError } from './describeSearchError';
 import { sendSearchRequest } from './sendSearchRequest';
+import { HTTP_BAD_REQUEST } from '../../constants/httpBadRequest';
 
-const HTTP_BAD_REQUEST = 400;
 
 // The REST API keeps no connection: every request carries its credentials, and a reply of 400 or more is an error.
 export class SearchClient {

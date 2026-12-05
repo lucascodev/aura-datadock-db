@@ -15,6 +15,7 @@ const FIELD_TABS: Readonly<Record<keyof ConnectionInput, FormTabId>> = {
   caFile: 'security',
   certFile: 'security',
   keyFile: 'security',
+  credentialsFile: 'connection',
   isReadOnly: 'security',
   usesSsh: 'ssh',
   sshHost: 'ssh',
