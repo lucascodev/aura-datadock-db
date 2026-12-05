@@ -14,10 +14,8 @@ function createConnectionContent(controls: ConnectionFormControls, fields: FormF
     controls.stringStatus,
     fields.renderTextField('name'),
     fields.renderField(l10n.t('Driver'), 'kind', controls.driverPicker.element),
-    createElement('div', { className: 'row' }, [fields.renderTextField('host'), fields.renderTextField('port')]),
-    fields.renderTextField('user'),
-    fields.renderField(l10n.t('Password'), 'password', controls.passwordInput),
-    fields.renderTextField('database'),
+    controls.networkSection,
+    controls.fileSection,
     controls.protectionSummary,
   ];
 }
@@ -39,6 +37,13 @@ function createSshContent(controls: ConnectionFormControls): HTMLElement[] {
 }
 
 export function createTabs(controls: ConnectionFormControls, fields: FormFields): Tabs<FormTabId> {
+  controls.networkSection.append(
+    createElement('div', { className: 'row' }, [fields.renderTextField('host'), fields.renderTextField('port')]),
+    fields.renderTextField('user'),
+    fields.renderField(l10n.t('Password'), 'password', controls.passwordInput),
+    fields.renderTextField('database'),
+  );
+  controls.fileSection.append(fields.renderTextField('databaseFile'));
   controls.caFileRow.append(fields.renderTextField('caFile'));
   controls.clientCertificateRow.append(fields.renderTextField('certFile'), fields.renderTextField('keyFile'));
   controls.sshSection.append(

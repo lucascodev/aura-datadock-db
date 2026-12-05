@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { describeConnectionAddress } from '../../../../application/connections/display/describeConnectionAddress';
 import type { ConnectionTarget } from '../../../../domain/connection/model/ConnectionTarget';
 import { isReachable } from '../../../../domain/connection/rules/isReachable';
 import type { DataDockContext } from '../model/DataDockContext';
@@ -18,7 +19,7 @@ export async function pickConnection(context: DataDockContext): Promise<Connecti
   const picked = await vscode.window.showQuickPick(
     targets.map((target) => ({
       label: target.name,
-      description: `${target.kind} · ${target.host}:${target.port}${target.isRemote ? ` · ${l10n.t('remote')}` : ''}`,
+      description: `${target.kind} · ${describeConnectionAddress(target)}${target.isRemote ? ` · ${l10n.t('remote')}` : ''}`,
       detail: target.detail,
       target,
     })),

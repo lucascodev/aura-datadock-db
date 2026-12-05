@@ -13,6 +13,7 @@ import { renderWebviewHtml } from '../shared/renderWebviewHtml';
 import { webviewResourceRoots } from '../shared/webviewResourceRoots';
 import type { ConnectionFileField, ConnectionFormHostMessage, ConnectionFormWebviewMessage } from '../../../contracts/ConnectionFormMessages';
 import { l10n } from '../../../../domain/i18n/translation/l10n';
+import { listDatabaseFileExtensions } from '../../../../drivers/connection/listDatabaseFileExtensions';
 
 const VIEW_TYPE = 'auraDataDockDb.connectionForm';
 const TEST_CONNECTION_ID = 'connection-test';
@@ -149,7 +150,8 @@ export class ConnectionFormPanel {
   }
 
   private async chooseFile(field: ConnectionFileField): Promise<void> {
-    const [uri] = (await vscode.window.showOpenDialog({ canSelectMany: false, openLabel: l10n.t('Choose file') })) ?? [];
+    const filters = field === 'databaseFile' ? { [l10n.t('Database files')]: listDatabaseFileExtensions(), [l10n.t('All files')]: ['*'] } : undefined;
+    const [uri] = (await vscode.window.showOpenDialog({ canSelectMany: false, openLabel: l10n.t('Choose file'), filters })) ?? [];
     if (uri) {
       this.post({ type: 'fileChosen', field, path: uri.fsPath });
     }

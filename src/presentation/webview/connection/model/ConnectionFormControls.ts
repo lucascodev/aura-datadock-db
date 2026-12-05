@@ -12,6 +12,10 @@ export interface ConnectionFormControls {
   readonly caFileRow: HTMLElement;
   readonly clientCertificateRow: HTMLElement;
   readonly sshSection: HTMLElement;
+  /** Host, port, user, password and database name, for databases reached over the network. */
+  readonly networkSection: HTMLElement;
+  /** The path of the database, for databases opened from a file. */
+  readonly fileSection: HTMLElement;
   readonly testStatus: HTMLElement;
   readonly testButton: HTMLButtonElement;
   readonly saveButton: HTMLButtonElement;

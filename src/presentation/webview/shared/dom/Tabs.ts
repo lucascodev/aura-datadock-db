@@ -49,6 +49,13 @@ export class Tabs<TabId extends string> {
     }
   }
 
+  setHidden(id: TabId, isHidden: boolean): void {
+    const tab = this.tabs.get(id);
+    if (tab) {
+      tab.button.hidden = isHidden;
+    }
+  }
+
   setBadge(id: TabId, badge: string): void {
     const tab = this.tabs.get(id);
     if (tab) {

@@ -1,6 +1,7 @@
 import type { ConnectionInput } from '../../../../application/connections/model/ConnectionInput';
 import type { TlsMode } from '../../../../domain/connection/model/ConnectionTls';
 import type { FormFields } from '../fields/FormFields';
+import { isFileDatabase } from '../../../../drivers/connection/isFileDatabase';
 import type { ConnectionFormControls } from '../model/ConnectionFormControls';
 
 export function readInput(controls: ConnectionFormControls, fields: FormFields): ConnectionInput {
@@ -10,7 +11,7 @@ export function readInput(controls: ConnectionFormControls, fields: FormFields):
     host: fields.readText('host'),
     port: fields.readText('port'),
     user: fields.readText('user'),
-    database: fields.readText('database'),
+    database: fields.readText(isFileDatabase(controls.driverPicker.value) ? 'databaseFile' : 'database'),
     tlsMode: controls.tlsSelect.value as TlsMode,
     caFile: fields.readText('caFile'),
     certFile: fields.readText('certFile'),

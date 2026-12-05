@@ -26,6 +26,8 @@ export function createFormControls(onSubmit: (type: 'save' | 'test') => void): C
     caFileRow: createElement('div'),
     clientCertificateRow: createElement('div'),
     sshSection: createElement('div', { className: 'section' }),
+    networkSection: createElement('div'),
+    fileSection: createElement('div'),
     testStatus,
     testButton: createElement('button', { className: 'secondary', text: l10n.t('Test Connection'), onClick: () => onSubmit('test') }),
     saveButton: createElement('button', { text: l10n.t('Save'), onClick: () => onSubmit('save') }),
