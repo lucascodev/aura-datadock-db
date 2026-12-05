@@ -5,6 +5,6 @@ import { runFromEditor } from './runFromEditor';
 export async function runQuery(context: DataDockContext): Promise<void> {
   const editor = requireEditor();
   if (editor) {
-    await runFromEditor(context, editor, (sql) => sql);
+    await runFromEditor(context, editor);
   }
 }

@@ -20,7 +20,7 @@ Extensão open source para VS Code que conecta aos seus bancos Postgres, MySQL, 
 
 ## Recursos
 
-- **Descoberta automática**: detecta containers de Postgres, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB e SQL Server (incluindo PostGIS, TimescaleDB, pgvector e Percona) e lê usuário, senha e banco das variáveis de ambiente do container.
+- **Descoberta automática**: detecta containers de Postgres, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB e SQL Server (incluindo PostGIS, TimescaleDB, pgvector, Percona e as imagens da Bitnami) e lê usuário, senha e banco das variáveis de ambiente do container.
 - **Conexões salvas**: bancos locais ou remotos, com TLS, túnel SSH e connection string. O Docker é opcional.
 - **Todos os bancos do servidor**: uma conexão Postgres se expande nos bancos do servidor, então um container que cria vários bancos mostra todos eles.
 - **Seção DB Schema**: schemas, tabelas, views, colunas, índices e chaves estrangeiras da conexão selecionada, com filtro e ações no menu.
@@ -63,12 +63,14 @@ Se a senha do container vier de um arquivo de secret (`POSTGRES_PASSWORD_FILE`, 
 
 ### Adicionando uma conexão
 
-O formulário de **Adicionar conexão** tem três abas. Cole uma connection string (`postgres://`, `mysql://`, `mariadb://`, `cockroachdb://`, `yugabytedb://`, `tidb://`, `sqlserver://`) para preencher os campos, e use **Testar conexão** antes de salvar. O driver é escolhido num diálogo com busca e categorias.
+O formulário de **Adicionar conexão** tem três abas. Cole uma connection string (`postgres://`, `mysql://`, `mariadb://`, `cockroachdb://`, `yugabytedb://`, `tidb://`, `sqlserver://`, as formas `jdbc:` ou uma string `Server=...;Database=...` do SQL Server) para preencher os campos, e use **Testar conexão** antes de salvar. O driver é escolhido num diálogo com busca e categorias.
+
+No SQL Server, um host escrito como `servidor\INSTANCIA` chega a uma instância nomeada pelo SQL Browser, então a porta não é usada, e um usuário escrito como `DOMINIO\usuario` entra com login do Windows (NTLM). Nenhum dos dois funciona por túnel SSH.
 
 | Aba | O que configura |
 | --- | --- |
 | **Conexão** | Nome, banco, host, porta, usuário, senha e database |
-| **Segurança** | TLS e somente leitura |
+| **Segurança** | TLS, certificado do cliente e somente leitura |
 | **SSH** | Túnel SSH: host, porta, usuário, chave e jump host |
 
 Modos de TLS:
@@ -80,6 +82,8 @@ Modos de TLS:
 | **Verificado** | Criptografa e valida o certificado | Host remoto |
 
 Em bancos como Amazon RDS, o modo **Verificado** precisa do arquivo de CA do provedor. No MySQL por túnel SSH, ele valida a cadeia do certificado, mas não o nome do host, porque o driver não permite informar o nome real.
+
+Servidores que pedem um certificado do cliente, como o CockroachDB em modo seguro, recebem um **Certificado do cliente** e a **Chave do cliente** na aba Segurança, com TLS ligado. A chave não pode ter senha. O SQL Server nunca pede certificado, então os campos não aparecem nele.
 
 O túnel usa o `ssh` do sistema, então valem seu `~/.ssh/config`, chaves, `ssh-agent` e `known_hosts`. Três limitações:
 

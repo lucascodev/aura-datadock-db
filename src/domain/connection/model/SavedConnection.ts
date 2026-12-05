@@ -12,6 +12,8 @@ export interface SavedConnection {
   readonly database?: string;
   readonly tlsMode: TlsMode;
   readonly caFile?: string;
+  readonly certFile?: string;
+  readonly keyFile?: string;
   readonly isReadOnly: boolean;
   readonly ssh?: SshSettings;
 }

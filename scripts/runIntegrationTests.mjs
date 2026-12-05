@@ -36,6 +36,8 @@ function runTool(command, args) {
 const workDir = mkdtempSync(join(tmpdir(), 'datadock-it-'));
 const keyPath = join(workDir, 'id_ed25519');
 const caPath = join(workDir, 'ca.crt');
+const mtlsPaths = { ca: join(workDir, 'mtls-ca.crt'), cert: join(workDir, 'client.crt'), key: join(workDir, 'client.key') };
+const MTLS_FILES = [['ca.crt', mtlsPaths.ca], ['client.crt', mtlsPaths.cert], ['client.key', mtlsPaths.key]];
 const knownHostsPath = join(workDir, 'known_hosts');
 
 runTool('ssh-keygen', ['-t', 'ed25519', '-N', '', '-q', '-f', keyPath]);
@@ -61,6 +63,11 @@ try {
   if (compose('cp', 'postgres-tls:/certs/server.crt', caPath) !== 0) {
     throw new Error('Could not copy the test certificate');
   }
+  for (const [file, path] of MTLS_FILES) {
+    if (compose('cp', `postgres-mtls:/certs/${file}`, path) !== 0) {
+      throw new Error(`Could not copy ${file} from postgres-mtls`);
+    }
+  }
   writeFileSync(knownHostsPath, runTool('ssh-keyscan', ['-p', SSH_PORT, '127.0.0.1']));
   for (const engine of optionalEngines) {
     await SEEDERS[engine](OPTIONAL_ENGINE_PORTS[engine]);
@@ -76,6 +83,10 @@ try {
     DATADOCK_TEST_MARIADB_PORT: '53307',
     DATADOCK_TEST_POSTGRES_TLS_PORT: '55433',
     DATADOCK_TEST_TLS_CA: caPath,
+    DATADOCK_TEST_MTLS_PORT: '55435',
+    DATADOCK_TEST_MTLS_CA: mtlsPaths.ca,
+    DATADOCK_TEST_MTLS_CERT: mtlsPaths.cert,
+    DATADOCK_TEST_MTLS_KEY: mtlsPaths.key,
     DATADOCK_TEST_SSH_PORT: SSH_PORT,
     DATADOCK_TEST_SSH_KEY: keyPath,
     DATADOCK_TEST_SSH_KNOWN_HOSTS: knownHostsPath,

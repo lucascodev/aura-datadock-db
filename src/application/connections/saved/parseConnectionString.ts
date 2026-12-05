@@ -1,16 +1,7 @@
 import type { TlsMode } from '../../../domain/connection/model/ConnectionTls';
-import type { DriverId } from '../../../domain/driver/model/DriverId';
 import { findDriverByScheme } from '../../../drivers/catalog/findDriverByScheme';
-
-interface ParsedConnectionString {
-  readonly kind: DriverId;
-  readonly host: string;
-  readonly port: string;
-  readonly user: string;
-  readonly password?: string;
-  readonly database: string;
-  readonly tlsMode?: TlsMode;
-}
+import type { ParsedConnectionString } from '../model/ParsedConnectionString';
+import { readDriverConnectionString } from './readDriverConnectionString';
 
 const TLS_BY_QUERY_VALUE: Readonly<Record<string, TlsMode | undefined>> = {
   disable: 'off',
@@ -29,20 +20,29 @@ const TLS_BY_QUERY_VALUE: Readonly<Record<string, TlsMode | undefined>> = {
 };
 
 const TLS_QUERY_KEYS = ['sslmode', 'ssl-mode', 'ssl_mode', 'ssl'];
+// Strings copied from Java tools start with jdbc:, and JDBC drivers take the credentials as parameters.
+const JDBC_PREFIX = /^jdbc:/i;
+const USER_PARAMETERS = ['user', 'username'];
+const PASSWORD_PARAMETER = 'password';
 
 export function parseConnectionString(text: string): ParsedConnectionString | undefined {
-  const url = parseUrl(text.trim());
+  const trimmed = text.trim().replace(JDBC_PREFIX, '');
+  return readDriverConnectionString(trimmed) ?? readUrl(trimmed);
+}
+
+function readUrl(text: string): ParsedConnectionString | undefined {
+  const url = parseUrl(text);
   const driver = url ? findDriverByScheme(url.protocol.replace(/:$/, '')) : undefined;
   if (!url || !driver || !url.hostname) {
     return undefined;
   }
-
+  const password = url.password ? decodeURIComponent(url.password) : (url.searchParams.get(PASSWORD_PARAMETER) ?? undefined);
   return {
     kind: driver.id,
     host: url.hostname.replace(/^\[|\]$/g, ''),
     port: url.port || String(driver.defaultPort),
-    user: decodeURIComponent(url.username),
-    password: url.password ? decodeURIComponent(url.password) : undefined,
+    user: decodeURIComponent(url.username) || (USER_PARAMETERS.map((name) => url.searchParams.get(name)).find(Boolean) ?? ''),
+    password,
     database: decodeURIComponent(url.pathname.replace(/^\//, '')),
     tlsMode: readTlsMode(url),
   };
