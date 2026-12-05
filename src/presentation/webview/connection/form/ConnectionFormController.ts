@@ -104,7 +104,6 @@ export class ConnectionFormController {
     } else {
       this.fields.setText('port', String(getDriver(driverPicker.value).defaultPort));
       this.applySuggestedProtection();
-      driverPicker.open();
     }
     this.updateVisibility();
   }

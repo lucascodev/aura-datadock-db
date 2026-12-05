@@ -63,7 +63,7 @@ If the container password comes from a secret file (`POSTGRES_PASSWORD_FILE`, fo
 
 ### Adding a connection
 
-The **Add New Connection** form has three tabs. Paste a connection string (`postgres://`, `mysql://`, `mariadb://`, `cockroachdb://`, `yugabytedb://`, `tidb://`, `sqlserver://`) to fill in the fields, and use **Test Connection** before saving. The driver is chosen in a dialog, with search and categories, that opens on its own for a new connection.
+The **Add New Connection** form has three tabs. Paste a connection string (`postgres://`, `mysql://`, `mariadb://`, `cockroachdb://`, `yugabytedb://`, `tidb://`, `sqlserver://`) to fill in the fields, and use **Test Connection** before saving. The driver is chosen in a dialog with search and categories.
 
 | Tab | What it configures |
 | --- | --- |
