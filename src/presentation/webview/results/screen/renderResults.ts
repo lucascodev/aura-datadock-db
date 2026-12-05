@@ -10,7 +10,7 @@ export function renderResults(context: ResultsContext): void {
     return;
   }
   if (state.phase === 'running') {
-    app.replaceChildren(renderRunning(context, state.connectionName, state.sql));
+    app.replaceChildren(renderRunning(context, state));
     return;
   }
   renderDone(context, state);

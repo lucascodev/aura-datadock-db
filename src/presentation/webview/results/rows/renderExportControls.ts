@@ -6,6 +6,7 @@ import type { ResultsContext } from '../model/ResultsContext';
 export function renderExportControls(context: ResultsContext, exportFormats: readonly ExportFormatView[]): HTMLElement[] {
   const { host, session } = context;
   const select = createElement('select', { title: l10n.t('Export format') });
+  select.setAttribute('aria-label', l10n.t('Export format'));
   select.append(...exportFormats.map((format) => {
     const option = createElement('option', { text: format.label });
     option.value = format.id;
@@ -22,6 +23,6 @@ export function renderExportControls(context: ResultsContext, exportFormats: rea
   return [
     select,
     createElement('button', { className: 'secondary', text: l10n.t('Copy'), title: l10n.t('Copy all rows in this format'), onClick: () => send('clipboard') }),
-    createElement('button', { text: l10n.t('Save…'), title: l10n.t('Save all rows to a file'), onClick: () => send('file') }),
+    createElement('button', { className: 'secondary', text: l10n.t('Save…'), title: l10n.t('Save all rows to a file'), onClick: () => send('file') }),
   ];
 }

@@ -14,5 +14,5 @@ export function renderChartControls(state: ChartControlsState, callbacks: ChartC
     return button;
   });
 
-  return createElement('div', { className: 'chart-controls' }, [...fields, createElement('span', { className: 'spacer-flex' }), ...exportButtons]);
+  return createElement('div', { className: 'chart-controls' }, [...fields, createElement('div', { className: 'chart-export' }, exportButtons)]);
 }

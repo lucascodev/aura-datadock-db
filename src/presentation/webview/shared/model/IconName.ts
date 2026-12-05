@@ -1,6 +1,15 @@
 export type IconName =
   | 'add'
   | 'cancel'
+  | 'chartArea'
+  | 'chartBar'
+  | 'chartBox'
+  | 'chartHeatmap'
+  | 'chartHistogram'
+  | 'chartLine'
+  | 'chartNumber'
+  | 'chartPie'
+  | 'chartScatter'
   | 'check'
   | 'chevronFirst'
   | 'chevronLast'
@@ -8,6 +17,8 @@ export type IconName =
   | 'chevronRight'
   | 'copy'
   | 'edit'
+  | 'grid'
   | 'refresh'
   | 'remove'
-  | 'run';
+  | 'run'
+  | 'stop';

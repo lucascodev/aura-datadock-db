@@ -1,12 +1,12 @@
 import { CHART_KINDS } from '../../../../../application/charts/constants/chartKinds';
 import type { ChartConfig } from '../../../../../application/charts/model/config/ChartConfig';
-import type { ChartKind } from '../../../../../application/charts/model/config/ChartKind';
 import { getChartKind } from '../../../../../application/charts/support/kinds/getChartKind';
 import { l10n } from '../../../../../domain/i18n/translation/l10n';
 import { NO_COLUMN } from '../../constants/noColumn';
 import type { ChartConfigUpdate } from '../model/ChartConfigUpdate';
 import type { ChartControlsCallbacks } from '../model/ChartControlsCallbacks';
 import type { ChartControlsState } from '../model/ChartControlsState';
+import { createKindPicker } from '../kinds/createKindPicker';
 import { createBinInput } from './createBinInput';
 import { createField } from './createField';
 import { createMeasures } from './createMeasures';
@@ -24,7 +24,7 @@ interface FieldScope {
 
 function createKindField(state: ChartControlsState, callbacks: ChartControlsCallbacks): HTMLElement {
   const kinds = CHART_KINDS.filter((kind) => kind.id !== 'stat' || state.canUseStat);
-  return createField(l10n.t('Chart'), createSelect(kinds.map((kind) => ({ value: kind.id, label: kind.label() })), state.config.kind, (value) => callbacks.onKindChange(value as ChartKind)));
+  return createKindPicker(kinds, state.config.kind, (kind) => callbacks.onKindChange(kind));
 }
 
 function createAxisFields({ config, definition, numbers, allNames, update }: FieldScope): HTMLElement[] {
