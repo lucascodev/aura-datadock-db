@@ -125,11 +125,11 @@ export class MongoAdapter implements DatabaseAdapter {
   async applyStatements(statements: readonly ParameterizedStatement[]): Promise<number> {
     const changes = statements.map((statement) => ({ statement, command: parseDocumentCommand(statement.sql) }));
     if (!this.supportsTransactions) {
-      return this.applyInOrder(changes);
+      return applyInOrder((command) => this.collectionOf(command), changes);
     }
     const session = this.mongo.startSession();
     try {
-      return await session.withTransaction(() => this.applyInOrder(changes, session));
+      return await session.withTransaction(() => applyInOrder((command) => this.collectionOf(command), changes, session));
     } finally {
       await session.endSession();
     }
@@ -173,14 +173,9 @@ export class MongoAdapter implements DatabaseAdapter {
     return `db.getCollection(${JSON.stringify(table.name)}).find({}).limit(${limit})`;
   }
 
-  private async applyInOrder(changes: readonly PlannedChange[], session?: ClientSession): Promise<number> {
-    let affectedRows = 0;
-    for (const { statement, command } of changes) {
-      const outcome = await executeDocumentCommand(this.collectionOf(command), command, {}, session);
-      assertExpectedRows(statement, outcome.affectedRows ?? 0);
-      affectedRows += outcome.affectedRows ?? 0;
-    }
-    return affectedRows;
+  async readServerVersion(): Promise<string | undefined> {
+    const info = await this.mongo.db(ADMIN_DATABASE).admin().buildInfo();
+    return typeof info.version === 'string' ? info.version : undefined;
   }
 
   private collectionOf(command: DocumentCommand): Collection {
@@ -208,4 +203,14 @@ export class MongoAdapter implements DatabaseAdapter {
     }
     return this.client;
   }
+}
+
+async function applyInOrder(collectionOf: (command: DocumentCommand) => Collection, changes: readonly PlannedChange[], session?: ClientSession): Promise<number> {
+  let affectedRows = 0;
+  for (const { statement, command } of changes) {
+    const outcome = await executeDocumentCommand(collectionOf(command), command, {}, session);
+    assertExpectedRows(statement, outcome.affectedRows ?? 0);
+    affectedRows += outcome.affectedRows ?? 0;
+  }
+  return affectedRows;
 }

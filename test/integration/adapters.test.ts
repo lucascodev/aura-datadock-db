@@ -256,6 +256,10 @@ describe.each(engines)('$kind adapter', (engine) => {
         expect(integerCells(result.rows)).toEqual([[2, 3, 'Bruno Lima']]);
       });
 
+      it('reads the version of the server', async () => {
+        expect(await adapter.readServerVersion?.()).toMatch(/^\d+(\.\d+)+$/);
+      });
+
       it('names the database type of each column', async () => {
         const result = await adapter.runQuery('SELECT c.id, c.name FROM customers c WHERE c.id = 1', 10);
         expect(result.columnTypes).toHaveLength(2);

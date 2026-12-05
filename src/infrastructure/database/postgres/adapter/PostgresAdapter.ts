@@ -21,6 +21,7 @@ import { buildExplain } from '../../../../application/query/analysis/statements/
 import { APPLICATION_NAME } from '../../constants/applicationName';
 import type { PostgresFlavor } from '../model/PostgresFlavor';
 import { POSTGRES_TYPE_NAMES } from '../constants/postgresTypeNames';
+import { extractServerVersion } from '../../version/extractServerVersion';
 
 const RAW_TEXT_TYPE_IDS = new Set<number>([types.builtins.DATE, types.builtins.TIMESTAMP, types.builtins.TIMESTAMPTZ]);
 
@@ -222,6 +223,11 @@ export class PostgresAdapter implements DatabaseAdapter {
 
   buildSelectPreview(table: TableRef, limit: number): string {
     return `SELECT * FROM ${quoteTable('postgres', table)} LIMIT ${limit};`;
+  }
+
+  async readServerVersion(): Promise<string | undefined> {
+    const result = await this.client.query<{ version: string }>('SELECT version() AS version');
+    return extractServerVersion(result.rows[0]?.version ?? '');
   }
 
   private createDedicatedClient(): Client {
