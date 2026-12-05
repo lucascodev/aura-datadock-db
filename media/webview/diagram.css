@@ -15,8 +15,9 @@ html, body {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--vscode-panel-border);
+  padding: var(--dd-space-2) var(--dd-space-3);
+  border-bottom: 1px solid var(--dd-border);
+  background: var(--dd-raised);
 }
 
 .flex { flex: 1; }
@@ -30,27 +31,6 @@ html, body {
 }
 
 .search { width: 150px; }
-
-.segments {
-  display: inline-flex;
-  border: 1px solid var(--vscode-panel-border);
-  border-radius: 3px;
-  overflow: hidden;
-}
-
-.segment {
-  border: 0;
-  border-radius: 0;
-  color: var(--vscode-foreground);
-  background: transparent;
-}
-
-.segment:hover { background: var(--vscode-list-hoverBackground); }
-
-.segment.active {
-  color: var(--vscode-button-foreground);
-  background: var(--vscode-button-background);
-}
 
 .stage {
   position: relative;
