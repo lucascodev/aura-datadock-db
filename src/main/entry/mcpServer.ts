@@ -33,7 +33,7 @@ const connections = new ConnectionManager(
   { readOnly: () => true, openAdapter: (target) => openAdapter(target, adapterContext) },
 );
 
-const server = new McpServer({ name: 'aura-datadock-db', version: '0.1.7' });
+const server = new McpServer({ name: 'aura-datadock-db', version: '0.2.0' });
 
 server.registerTool(
   'list_databases',
