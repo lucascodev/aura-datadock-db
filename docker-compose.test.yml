@@ -291,3 +291,36 @@ services:
       interval: 5s
       timeout: 10s
       retries: 60
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.5.7
+    profiles: [elasticsearch]
+    environment:
+      discovery.type: single-node
+      # Security stays on, with the elastic superuser, over plain HTTP so no certificate is needed.
+      ELASTIC_PASSWORD: Datadock2026
+      xpack.security.http.ssl.enabled: "false"
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+    ports:
+      - "127.0.0.1:59200:9200"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf -u elastic:Datadock2026 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s'"]
+      interval: 5s
+      timeout: 10s
+      retries: 60
+
+  opensearch:
+    image: opensearchproject/opensearch:3.10.1
+    profiles: [opensearch]
+    environment:
+      discovery.type: single-node
+      # The security plugin answers over HTTPS with its demo certificates, as the image ships.
+      OPENSEARCH_INITIAL_ADMIN_PASSWORD: Datadock-2026-search
+      OPENSEARCH_JAVA_OPTS: -Xms512m -Xmx512m
+    ports:
+      - "127.0.0.1:59201:9200"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -skf -u 'admin:Datadock-2026-search' 'https://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s'"]
+      interval: 5s
+      timeout: 10s
+      retries: 60

@@ -45,6 +45,8 @@
     "oracle",
     "cassandra",
     "scylladb",
+    "elasticsearch",
+    "opensearch",
     "sql",
     "mcp",
     "ai",

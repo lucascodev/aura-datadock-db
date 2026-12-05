@@ -19,7 +19,7 @@
       "driver": {
         "classification": "SystemMetaData",
         "purpose": "FeatureInsight",
-        "comment": "Database type: postgres, mysql, mariadb, cockroachdb, yugabytedb, tidb, sqlserver, mongodb, timescaledb, supabase, neon, alloydb, greenplum, risingwave, materialize, percona, starrocks, doris, oceanbase, aurora-mysql, aurora-postgresql, sqlite, trino, clickhouse, duckdb, oracle, cassandra or scylladb."
+        "comment": "Database type: postgres, mysql, mariadb, cockroachdb, yugabytedb, tidb, sqlserver, mongodb, timescaledb, supabase, neon, alloydb, greenplum, risingwave, materialize, percona, starrocks, doris, oceanbase, aurora-mysql, aurora-postgresql, sqlite, trino, clickhouse, duckdb, oracle, cassandra, scylladb, elasticsearch or opensearch."
       },
       "source": {
         "classification": "SystemMetaData",

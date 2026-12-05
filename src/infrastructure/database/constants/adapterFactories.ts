@@ -7,6 +7,8 @@ import { DuckDbAdapter } from '../duckdb/adapter/DuckDbAdapter';
 import { OracleAdapter } from '../oracle/adapter/OracleAdapter';
 import { CassandraAdapter } from '../cassandra/adapter/CassandraAdapter';
 import { CASSANDRA_FLAVOR, SCYLLA_FLAVOR } from '../cassandra/constants/cassandraFlavors';
+import { SearchAdapter } from '../search/adapter/SearchAdapter';
+import { ELASTICSEARCH_FLAVOR, OPENSEARCH_FLAVOR } from '../search/constants/searchFlavors';
 import { TrinoAdapter } from '../trino/adapter/TrinoAdapter';
 import { ClickHouseAdapter } from '../clickhouse/adapter/ClickHouseAdapter';
 import { STANDARD_MYSQL_FLAVOR } from '../mysql/constants/standardMysqlFlavor';
@@ -52,5 +54,7 @@ export const ADAPTER_FACTORIES: Readonly<Record<DriverId, AdapterFactory>> = {
   clickhouse: (target) => new ClickHouseAdapter(target),
   cassandra: (target) => new CassandraAdapter(target, CASSANDRA_FLAVOR),
   scylladb: (target) => new CassandraAdapter(target, SCYLLA_FLAVOR),
+  elasticsearch: (target) => new SearchAdapter(target, ELASTICSEARCH_FLAVOR),
+  opensearch: (target) => new SearchAdapter(target, OPENSEARCH_FLAVOR),
   mongodb: (target) => new MongoAdapter(target),
 };
