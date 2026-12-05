@@ -84,6 +84,7 @@ export class SqlServerAdapter implements DatabaseAdapter {
         const outcome = await runSqlServerRequest(this.db, { sql, params: [] }, { maxRows, isBatch: true });
         return {
           columns: outcome.columns,
+          columnTypes: outcome.columnTypes,
           rows: outcome.rows,
           affectedRows: outcome.columns.length > 0 ? undefined : outcome.rowCount,
           truncated: outcome.truncated,

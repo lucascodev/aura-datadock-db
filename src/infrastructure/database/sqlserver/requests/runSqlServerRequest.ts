@@ -1,6 +1,7 @@
 import { Request, type Connection } from 'tedious';
 import type { SqlServerColumnValue, SqlServerMetadataEvent } from '../model/SqlServerColumn';
 import { toColumnNames } from './toColumnNames';
+import { toColumnTypes } from './toColumnTypes';
 import type { ParameterizedStatement } from '../../../../domain/database/model/ParameterizedStatement';
 import type { SqlServerOutcome } from '../model/SqlServerOutcome';
 import { bindSqlServerParameters } from './bindSqlServerParameters';
@@ -37,7 +38,7 @@ export function runSqlServerRequest(connection: Connection, statement: Executabl
       }
       resolve(collector.finish(rowCount ?? 0));
     });
-    request.on('columnMetadata', (metadata: SqlServerMetadataEvent) => collector.addResultSet(toColumnNames(metadata)));
+    request.on('columnMetadata', (metadata: SqlServerMetadataEvent) => collector.addResultSet(toColumnNames(metadata), toColumnTypes(metadata)));
     request.on('row', (values: SqlServerColumnValue[]) => collector.addRow(values));
     request.on('doneInProc', () => collector.countStatement());
     bindSqlServerParameters(request, statement.params);
@@ -52,6 +53,7 @@ export function runSqlServerRequest(connection: Connection, statement: Executabl
 // Only the first result set is kept, like in the other drivers.
 class ResultCollector {
   private columns?: string[];
+  private columnTypes: string[] = [];
   private resultSets = 0;
   private truncated = false;
   private readonly rows: unknown[][] = [];
@@ -62,9 +64,12 @@ class ResultCollector {
     private readonly maxRows: number | undefined,
   ) {}
 
-  addResultSet(columns: string[]): void {
+  addResultSet(columns: string[], columnTypes: string[]): void {
     this.resultSets++;
-    this.columns ??= columns;
+    if (!this.columns) {
+      this.columns = columns;
+      this.columnTypes = columnTypes;
+    }
   }
 
   addRow(values: readonly SqlServerColumnValue[]): void {
@@ -92,6 +97,6 @@ class ResultCollector {
   }
 
   finish(rowCount: number): SqlServerOutcome {
-    return { columns: this.columns ?? [], rows: this.rows, rowCount, truncated: this.truncated };
+    return { columns: this.columns ?? [], columnTypes: this.columnTypes, rows: this.rows, rowCount, truncated: this.truncated };
   }
 }

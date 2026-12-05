@@ -20,6 +20,7 @@ import { l10n } from '../../../../domain/i18n/translation/l10n';
 import { CONNECT_TIMEOUT_MS } from '../../constants/connectTimeout';
 import { buildExplain } from '../../../../application/query/analysis/statements/buildExplain';
 import type { MysqlFlavor } from '../model/MysqlFlavor';
+import { toMysqlTypeName } from './toMysqlTypeName';
 
 const SYSTEM_DATABASES = new Set(['information_schema', 'mysql', 'performance_schema', 'sys']);
 const RESET_SELECT_LIMIT_SQL = 'SET SESSION sql_select_limit = DEFAULT';
@@ -117,9 +118,10 @@ export class MysqlAdapter implements DatabaseAdapter {
         return { columns: [], rows: [], affectedRows: result.affectedRows, truncated: false, durationMs: Date.now() - startedAt };
       }
 
-      const { rows, columns } = firstResultSet(result, fields);
+      const { rows, columns, columnTypes } = firstResultSet(result, fields);
       return {
         columns,
+        columnTypes,
         rows: rows.slice(0, maxRows),
         truncated: rows.length > maxRows,
         durationMs: Date.now() - startedAt,
@@ -256,10 +258,13 @@ async function runInOrder(connection: Connection, statements: readonly Parameter
   return affectedRows;
 }
 
-function firstResultSet(result: RowDataPacket[] | RowDataPacket[][], fields: RawFields): { rows: unknown[][]; columns: string[] } {
+function firstResultSet(result: RowDataPacket[] | RowDataPacket[][], fields: RawFields): { rows: unknown[][]; columns: string[]; columnTypes: (string | undefined)[] } {
   const firstField = fields?.[0];
-  if (Array.isArray(firstField)) {
-    return { rows: result[0] as unknown as unknown[][], columns: firstField.map((field) => field.name) };
-  }
-  return { rows: result as unknown as unknown[][], columns: ((fields ?? []) as FieldPacket[]).map((field) => field.name) };
+  const isMultiple = Array.isArray(firstField);
+  const columnFields = (isMultiple ? firstField : (fields ?? [])) as FieldPacket[];
+  return {
+    rows: (isMultiple ? result[0] : result) as unknown as unknown[][],
+    columns: columnFields.map((field) => field.name),
+    columnTypes: columnFields.map(toMysqlTypeName),
+  };
 }

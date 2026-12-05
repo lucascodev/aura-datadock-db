@@ -20,6 +20,7 @@ import { CONNECT_TIMEOUT_MS } from '../../constants/connectTimeout';
 import { buildExplain } from '../../../../application/query/analysis/statements/buildExplain';
 import { APPLICATION_NAME } from '../../constants/applicationName';
 import type { PostgresFlavor } from '../model/PostgresFlavor';
+import { POSTGRES_TYPE_NAMES } from '../constants/postgresTypeNames';
 
 const RAW_TEXT_TYPE_IDS = new Set<number>([types.builtins.DATE, types.builtins.TIMESTAMP, types.builtins.TIMESTAMPTZ]);
 
@@ -128,6 +129,7 @@ export class PostgresAdapter implements DatabaseAdapter {
 
       return {
         columns,
+        columnTypes: fields.map((field) => POSTGRES_TYPE_NAMES[field.dataTypeID]),
         rows: rows.slice(0, maxRows),
         affectedRows: columns.length > 0 ? undefined : (rowCount ?? undefined),
         truncated: rows.length > maxRows,

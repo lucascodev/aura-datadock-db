@@ -255,6 +255,13 @@ describe.each(engines)('$kind adapter', (engine) => {
         expect(integerCells(result.rows)).toEqual([[2, 3, 'Bruno Lima']]);
       });
 
+      it('names the database type of each column', async () => {
+        const result = await adapter.runQuery('SELECT c.id, c.name FROM customers c WHERE c.id = 1', 10);
+        expect(result.columnTypes).toHaveLength(2);
+        expect(result.columnTypes?.[0]).toMatch(/int|numeric|decimal/);
+        expect(result.columnTypes?.[1]).toMatch(/char|text|string/);
+      });
+
       it('stops at the row limit and reports truncation', async () => {
         const result = await adapter.runQuery(engine.sequenceSql(50), 10);
         expect(result.rows).toHaveLength(10);
