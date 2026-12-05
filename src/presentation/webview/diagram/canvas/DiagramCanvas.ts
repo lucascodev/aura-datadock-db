@@ -3,6 +3,7 @@ import { measureDiagram } from '../../../../application/diagram/render/svg/measu
 import { renderDiagramMarkup } from '../../../../application/diagram/render/markup/renderDiagramMarkup';
 import { routeEdge } from '../../../../application/diagram/layout/routing/routeEdge';
 import { LIVE_PALETTE } from '../constants/livePalette';
+import { SVG_NAMESPACE } from '../../shared/constants/svgNamespace';
 import { relatedEdges } from './relatedEdges';
 import { relatedTableNames } from './relatedTableNames';
 import { centerOn } from './centerOn';
@@ -10,7 +11,6 @@ import { fitToView } from './fitToView';
 import { zoomAt } from './zoomAt';
 import type { ViewportTransform } from '../model/ViewportTransform';
 
-const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 const WHEEL_ZOOM_SENSITIVITY = 0.0015;
 const CLICK_MOVE_TOLERANCE = 4;
 const SEARCH_FOCUS_SCALE = 1;
