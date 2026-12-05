@@ -40,6 +40,7 @@ const { FAKE_ADAPTER, fakeDriver, readOnlyDriver } = vi.hoisted(() => {
       hasHashComments: false,
       hasConditionalComments: false,
       serverSideFunctions: [],
+      writeKeywords: ['zap'],
       hasDollarQuotes: false,
       hasBracketIdentifiers: false,
       batchSeparator: undefined,

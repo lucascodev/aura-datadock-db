@@ -10,6 +10,7 @@ export const mysqlDialect: SqlDialect = {
   hasHashComments: true,
   hasConditionalComments: true,
   serverSideFunctions: ['load_file', 'get_lock', 'release_lock', 'release_all_locks', 'sys_exec', 'sys_eval'],
+  writeKeywords: [],
   hasDollarQuotes: false,
   hasBracketIdentifiers: false,
   batchSeparator: undefined,

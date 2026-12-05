@@ -48,6 +48,7 @@ export const postgresDialect: SqlDialect = {
     'ts_stat',
     'ts_rewrite',
   ],
+  writeKeywords: [],
   hasDollarQuotes: true,
   hasBracketIdentifiers: false,
   batchSeparator: undefined,
