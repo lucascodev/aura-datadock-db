@@ -1,4 +1,5 @@
 import { getDriver } from '../../../../drivers/catalog/getDriver';
+import { describeDataModel } from '../../../../drivers/dataModel/traits/describeDataModel';
 import * as vscode from 'vscode';
 import { classifyQueryText } from '../../../../application/query/language/classifyQueryText';
 import { selectTableNeighborhood } from '../../../../application/diagram/building/selectTableNeighborhood';
@@ -99,7 +100,7 @@ export class TableEditorPanel {
       header: {
         connectionName: target.name,
         namespace: table.namespace,
-        kind: getDriver(target.kind).dataModel === 'document' ? 'collection' : table.kind,
+        kind: describeDataModel(target.kind).containerKind === 'collection' ? 'collection' : table.kind,
         driverLabel: getDriver(target.kind).label,
         isReadOnly: this.dependencies.isReadOnly(target),
       },
