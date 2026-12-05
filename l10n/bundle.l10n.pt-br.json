@@ -512,5 +512,13 @@
   "Cancel stops the query on the server.": "Cancelar interrompe a query no servidor.",
   "Failed · {0} ms": "Falhou · {0} ms",
   "This run · {0} statements": "Esta execução · {0} comandos",
-  "Statements of this run": "Comandos desta execução"
+  "Statements of this run": "Comandos desta execução",
+  "Estimated total cost": "Custo total estimado",
+  "Estimated rows": "Linhas estimadas",
+  "Costliest step": "Etapa mais cara",
+  "{0} · {1} of the cost": "{0} · {1} do custo",
+  "Plan steps": "Etapas do plano",
+  "Estimated by the database without running the query. The bar is the share of the cost each step adds on its own; Raw shows the plan as the database returned it.": "Estimado pelo banco sem executar a query. A barra é a fatia do custo que cada etapa acrescenta sozinha; Bruto mostra o plano como o banco devolveu.",
+  "Plan": "Plano",
+  "Raw": "Bruto"
 }

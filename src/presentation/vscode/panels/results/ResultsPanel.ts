@@ -33,7 +33,7 @@ export class ResultsPanel {
     this.reveal(l10n.t('Running · {0}', target.name));
   }
 
-  showOutcomes(connectionName: string, kind: DriverId, outcomes: readonly StatementOutcome[], opensAsChart = false): void {
+  showOutcomes(connectionName: string, kind: DriverId, outcomes: readonly StatementOutcome[], opensAsChart = false, explains = false): void {
     this.outcomes = outcomes;
     this.kind = kind;
     this.publish({
@@ -41,7 +41,7 @@ export class ResultsPanel {
       connectionName,
       executedAt: Date.now(),
       opensAsChart,
-      results: outcomes.map((outcome) => toResultSetView(outcome, kind)),
+      results: outcomes.map((outcome) => toResultSetView(outcome, kind, explains)),
       exportFormats: listRowExportFormats(kind).map(({ id, label }) => ({ id, label: label() })),
     });
     this.reveal(l10n.t('Results · {0}', connectionName));

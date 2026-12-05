@@ -22,6 +22,9 @@ function renderStatus(result: ResultSetView): HTMLElement {
   if (result.status === 'error') {
     return createElement('span', { className: 'pill error' }, [createIcon('cancel'), createElement('span', { text: l10n.t('Failed') })]);
   }
+  if (result.status === 'rows' && result.plan) {
+    return createElement('span', { className: 'pill info' }, [createIcon('chartBar'), createElement('span', { text: l10n.t('Plan') })]);
+  }
   const text = result.status === 'rows' ? l10n.t('{0} rows', result.rows.length) : l10n.t('{0} row(s) affected', result.affectedRows);
   return createElement('span', { className: 'pill ok' }, [createIcon('check'), createElement('span', { text })]);
 }

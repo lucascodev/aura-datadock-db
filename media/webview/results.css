@@ -313,6 +313,129 @@ html, body {
 
 .empty-state .muted { max-width: 440px; line-height: 1.5; }
 
+/* Plan of a query */
+
+.plan-view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--dd-space-3);
+  padding-bottom: var(--dd-space-3);
+  overflow-y: auto;
+}
+
+.plan-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dd-space-2);
+}
+
+.plan-card {
+  flex: 1 1 160px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--dd-space-2) var(--dd-space-3);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-md);
+}
+
+.plan-card strong { font-family: var(--dd-code); font-size: 1.15em; }
+
+.plan-card.warn {
+  flex-grow: 2;
+  border-color: color-mix(in srgb, var(--dd-warn) 50%, transparent);
+  background: color-mix(in srgb, var(--dd-warn) 8%, transparent);
+}
+
+.plan-card.warn strong { font-family: inherit; font-size: 1em; }
+
+.plan-card-label { color: var(--dd-muted); font-size: 0.88em; }
+
+.plan-card.warn .plan-card-label { color: var(--dd-warn); }
+
+.plan-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-step {
+  display: flex;
+  align-items: center;
+  gap: var(--dd-space-3);
+  margin-left: calc(var(--plan-depth, 0) * 20px);
+  padding: 7px 12px;
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-md);
+}
+
+.plan-step.costliest {
+  border-color: color-mix(in srgb, var(--dd-warn) 60%, transparent);
+  background: color-mix(in srgb, var(--dd-warn) 8%, transparent);
+}
+
+.plan-step-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.plan-step-title { display: flex; gap: 8px; align-items: baseline; }
+
+.plan-relation { color: var(--dd-info); font-family: var(--dd-code); font-size: 0.92em; }
+
+.plan-details {
+  overflow: hidden;
+  color: var(--dd-muted);
+  font-family: var(--dd-code);
+  font-size: 0.88em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plan-details:empty { display: none; }
+
+.plan-rows {
+  flex: none;
+  min-width: 80px;
+  color: var(--dd-muted);
+  font-family: var(--dd-code);
+  font-size: 0.9em;
+  text-align: right;
+}
+
+.plan-bar {
+  flex: 0 0 110px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--dd-muted) 18%, transparent);
+}
+
+.plan-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--dd-info);
+}
+
+.plan-step.costliest .plan-bar-fill { background: var(--dd-warn); }
+
+.plan-share {
+  flex: none;
+  width: 38px;
+  font-family: var(--dd-code);
+  font-size: 0.9em;
+  text-align: right;
+}
+
 /* Grid */
 
 .grid-scroller {

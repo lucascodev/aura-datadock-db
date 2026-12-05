@@ -1,12 +1,14 @@
 import { formatValue } from '../../../../application/format/text/formatValue';
 import type { StatementOutcome } from '../../../../application/query/model/StatementOutcome';
 import { classifyQueryText } from '../../../../application/query/language/classifyQueryText';
+import { readQueryPlan } from '../../../../application/query/plan/readQueryPlan';
+import type { PlanNode } from '../../../../application/query/model/PlanNode';
 import type { QueryResult } from '../../../../domain/database/model/QueryResult';
 import type { DriverId } from '../../../../domain/driver/model/DriverId';
 import type { ResultColumnView, ResultSetView } from '../../../contracts/ResultsMessages';
 
 // The kind classifies each statement on its own, so the header of a result says whether that statement read or wrote.
-export function toResultSetView(outcome: StatementOutcome, kind?: DriverId): ResultSetView {
+export function toResultSetView(outcome: StatementOutcome, kind?: DriverId, explains = false): ResultSetView {
   if (outcome.status === 'failure') {
     const { status: _status, ...failure } = outcome;
     return { status: 'error', ...failure };
@@ -26,7 +28,13 @@ export function toResultSetView(outcome: StatementOutcome, kind?: DriverId): Res
     isTruncated: result.truncated,
     durationMs: result.durationMs,
     ...(risk ? { risk } : {}),
+    ...withPlan(result, explains),
   };
+}
+
+function withPlan(result: QueryResult, explains: boolean): { plan?: PlanNode } {
+  const plan = explains ? readQueryPlan(result) : undefined;
+  return plan ? { plan } : {};
 }
 
 function toColumnView(name: string, index: number, result: QueryResult): ResultColumnView {

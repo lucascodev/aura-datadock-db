@@ -1,5 +1,6 @@
 import type { RowExportFormatId } from '../../application/export/model/RowExportFormat';
 import type { QueryRisk } from '../../application/query/model/QueryClassification';
+import type { PlanNode } from '../../application/query/model/PlanNode';
 
 export interface ResultColumnView {
   readonly name: string;
@@ -16,6 +17,8 @@ export type ResultSetView =
       readonly isTruncated: boolean;
       readonly durationMs: number;
       readonly risk?: QueryRisk;
+      // Set when Explain ran and the result is a plan the extension can read.
+      readonly plan?: PlanNode;
     }
   | { readonly status: 'command'; readonly sql: string; readonly affectedRows: number; readonly durationMs: number; readonly risk?: QueryRisk }
   | { readonly status: 'error'; readonly sql: string; readonly message: string; readonly durationMs: number; readonly position?: number; readonly hint?: string };
