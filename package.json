@@ -38,6 +38,7 @@
     "percona",
     "starrocks",
     "aurora",
+    "sqlite",
     "sql",
     "mcp",
     "ai",

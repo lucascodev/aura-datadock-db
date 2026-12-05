@@ -8,6 +8,7 @@ Todas as mudanças relevantes deste projeto são registradas aqui. O formato seg
 
 ### Adicionado
 
+- Driver do SQLite: a conexão abre um arquivo de banco, escolhido em **Procurar…** no lugar de host e porta, com navegação, queries, edição, **Explain Query** como árvore de passos a partir do `EXPLAIN QUERY PLAN`, exportação, IA e MCP. O SQLite vem com o Node.js do VS Code, então não é preciso instalar nada, e cancelar para uma query em andamento na hora.
 - Drivers compatíveis com o MySQL: Percona Server e StarRocks (navegação e queries, sem edição), e Aurora MySQL, Aurora PostgreSQL, OceanBase e Apache Doris como prévia.
 - Drivers compatíveis com o PostgreSQL: TimescaleDB e Supabase, RisingWave e Materialize (navegação e queries, sem edição na tela de tabela), e Neon, AlloyDB e Greenplum como prévia. Drivers ainda não testados contra um servidor real levam o selo **Prévia** no diálogo de drivers.
 - Drivers de CockroachDB, YugabyteDB e TiDB, com descoberta dos containers Docker deles. O TiDB não tem sessão somente leitura, então as conexões somente leitura dele são protegidas só pela extensão.
