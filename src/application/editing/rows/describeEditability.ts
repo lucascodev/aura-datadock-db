@@ -21,7 +21,7 @@ export function describeEditability(table: TableDefinition, kind: DriverId, isRe
   if (table.primaryKey.length === 0) {
     return { canInsert: true, canUpdate: false, canDelete: false, notice: l10n.t('This table has no primary key: rows can be added, but not edited or deleted, because a row cannot be identified safely. The order of the rows may also change between pages.') };
   }
-  if (hasBinaryKeyColumn(table, kind)) {
+  if (driver.dataModel === 'relational' && hasBinaryKeyColumn(table, kind)) {
     return { canInsert: true, canUpdate: false, canDelete: false, notice: l10n.t('The primary key of this table has a binary column: rows can be added, but not edited or deleted here.') };
   }
   return { canInsert: true, canUpdate: true, canDelete: true };

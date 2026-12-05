@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildBrowsePage } from '../../src/application/editing/browsing/buildBrowsePage';
 import { buildBrowseSelect } from '../../src/application/editing/browsing/buildBrowseSelect';
+import { buildRowChangeStatements } from '../../src/application/editing/rows/buildRowChangeStatements';
+import type { RowChange } from '../../src/application/editing/model/RowChange';
 import type { TablePageRequest } from '../../src/application/editing/model/tableFilters';
 import type { ConnectionTarget } from '../../src/domain/connection/model/ConnectionTarget';
 import type { RowBatch } from '../../src/domain/database/model/RowBatch';
@@ -195,6 +197,42 @@ describe.skipIf(!port)('MongoDB against a real server', () => {
       await running;
       expect(Date.now() - startedAt).toBeLessThan(10_000);
       expect((await adapter.runQuery('db.orders.countDocuments()', 10)).rows).toEqual([[4]]);
+    });
+  });
+
+  describe('editing documents', () => {
+    let editing: TableDefinition;
+    const apply = (changes: readonly RowChange[]) => adapter.applyStatements(buildRowChangeStatements(editing, 'mongodb', false, changes));
+    const read = async (filter: string) => (await adapter.runQuery(`db.editing_test.find(${filter}, { _id: 0 })`, 10)).rows;
+
+    beforeAll(async () => {
+      await adapter.runQuery(`db.editing_test.insertMany([{ _id: ObjectId("665f00000000000000000a01"), name: "one", score: 1, tags: ["x"] }, { _id: ObjectId("665f00000000000000000a02"), name: "two", score: 2.5, tags: [] }])`, 10);
+      editing = (await adapter.readSchema('shop')).tables.find((table) => table.name === 'editing_test') as TableDefinition;
+    });
+
+    afterAll(async () => {
+      await adapter.runQuery('db.editing_test.drop()', 10);
+    });
+
+    it('updates fields by _id, keeping the type of each field', async () => {
+      await apply([{ type: 'update', key: { _id: '665f00000000000000000a01' }, values: { score: '7', tags: '["x", "y"]' } }]);
+      const [row] = await adapter.runQuery('db.editing_test.find({ score: { $type: "number" }, tags: "y" }, { name: 1, score: 1, _id: 0 })', 10).then((result) => result.rows);
+      expect(row).toEqual(['one', 7]);
+    });
+
+    it('inserts a document and lets MongoDB generate its _id', async () => {
+      expect(await apply([{ type: 'insert', id: 'new', values: { _id: null, name: 'three', score: '3' } }])).toBe(1);
+      expect(await read('{ name: "three" }')).toEqual([['three', 3]]);
+    });
+
+    it('deletes by ObjectId and refuses a document that is already gone', async () => {
+      expect(await apply([{ type: 'delete', key: { _id: '665f00000000000000000a02' } }])).toBe(1);
+      await expect(apply([{ type: 'update', key: { _id: '665f00000000000000000a02' }, values: { name: 'ghost' } }])).rejects.toThrow(/Nothing was saved/);
+      expect(await read('{ name: "two" }')).toEqual([]);
+    });
+
+    it('refuses changes on a read-only connection', () => {
+      expect(() => buildRowChangeStatements(editing, 'mongodb', true, [{ type: 'delete', key: { _id: '665f00000000000000000a01' } }])).toThrow(/read-only/);
     });
   });
 

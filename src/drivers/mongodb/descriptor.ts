@@ -10,8 +10,8 @@ export const mongodbDriver: DocumentDriverDescriptor = {
   defaultPort: 27017,
   connectionSchemes: ['mongodb'],
   isConnectionScopedToDatabase: true,
-  // Editing documents comes with the mongosh language; collections have no structure to change.
-  capabilities: { rowEditing: false, structureEditing: false, clientCertificates: true },
+  // Collections have no fixed structure to change.
+  capabilities: { rowEditing: true, structureEditing: false, clientCertificates: true },
   // A local server often runs without authentication.
   authentication: 'optional',
   docker: {
