@@ -216,6 +216,12 @@ Relationships come from the foreign keys declared in the database. A foreign key
 
 The DDL is generated from the database catalog and includes columns, primary and foreign keys, indexes, defaults and views. Triggers, check constraints, functions and custom types are not included, and materialized views come out as plain views. For a full backup, use `pg_dump` or `mysqldump`.
 
+### Known limits by database
+
+- **SQL Server**: `decimal`, `numeric` and `money` values with more than 15 significant digits lose precision, because the driver hands them over as JavaScript numbers. `datetimeoffset` values come in UTC, without the original offset.
+- **CockroachDB**: cancelling a query needs the `CANCELQUERY` privilege, or the `admin` role.
+- **TiDB and SQL Server**: read-only connections are protected by the extension alone, since these databases have no read-only session.
+
 ## Settings
 
 | Setting | Default | Description |
