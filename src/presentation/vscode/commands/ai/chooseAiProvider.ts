@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { API_KEY_PROVIDERS } from '../../../../application/ai/constants/apiKeyProviders';
 import { CLI_PROVIDERS } from '../../../../application/ai/constants/cliProviders';
 import type { AiProviderKind } from '../../../../application/ai/model/AiProviderKind';
+import { apiKeySecretName } from '../../../../application/ai/secrets/apiKeySecretName';
 import { l10n } from '../../../../domain/i18n/translation/l10n';
 import { AI_PROVIDER_LABELS } from '../../constants/aiProviderLabels';
 import type { DataDockContext } from '../model/DataDockContext';
@@ -29,18 +30,34 @@ async function listChoices(context: DataDockContext, current: string | undefined
   ];
 }
 
-// Lets the user pick where queries are written and keeps the choice; tells whether one was made.
+// The provider in use starts selected, so Enter keeps it.
+async function pickChoice(choices: Promise<ProviderChoice[]>, current: string | undefined): Promise<ProviderChoice | undefined> {
+  const quickPick = vscode.window.createQuickPick<ProviderChoice>();
+  quickPick.title = l10n.t('How should the AI write queries?');
+  quickPick.placeholder = l10n.t('Claude Code, Codex and Gemini CLI show up here when installed, the Codex app included; Ollama when it runs.');
+  quickPick.ignoreFocusOut = true;
+  quickPick.busy = true;
+  quickPick.show();
+  quickPick.items = await choices;
+  quickPick.activeItems = quickPick.items.filter((item) => item.provider !== undefined && item.provider === current);
+  quickPick.busy = false;
+  const picked = await new Promise<ProviderChoice | undefined>((resolve) => {
+    quickPick.onDidAccept(() => resolve(quickPick.selectedItems[0]));
+    quickPick.onDidHide(() => resolve(undefined));
+  });
+  quickPick.dispose();
+  return picked;
+}
+
+// Lets the user pick where queries are written and keeps the choice; tells whether one was made. An API whose key is
+// already kept needs no key again.
 export async function chooseAiProvider(context: DataDockContext): Promise<boolean> {
   const current = context.config().inspect<string>('ai.provider')?.globalValue;
-  const picked = await vscode.window.showQuickPick(listChoices(context, current), {
-    title: l10n.t('How should the AI write queries?'),
-    placeHolder: l10n.t('Claude Code, Codex and Gemini CLI show up here when installed, the Codex app included; Ollama when it runs.'),
-    ignoreFocusOut: true,
-  });
+  const picked = await pickChoice(listChoices(context, current), current);
   if (!picked?.provider) {
     return false;
   }
-  if (API_KEY_PROVIDERS.includes(picked.provider)) {
+  if (API_KEY_PROVIDERS.includes(picked.provider) && !(await context.secrets.get(apiKeySecretName(picked.provider)))) {
     return storeApiKey(context, picked.provider, picked.label);
   }
   await context.config().update('ai.provider', picked.provider, vscode.ConfigurationTarget.Global);

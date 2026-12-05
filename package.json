@@ -419,6 +419,11 @@
           "group": "inline"
         },
         {
+          "command": "auraDataDockDb.generateSql",
+          "when": "view == auraDataDockDb.connections && viewItem =~ /^connection-.*-ready$/",
+          "group": "inline"
+        },
+        {
           "command": "auraDataDockDb.newQuery",
           "when": "view == auraDataDockDb.connections && viewItem =~ /^(connection-.*-ready|database)$/",
           "group": "1_connection@1"

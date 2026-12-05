@@ -8,15 +8,11 @@ import type { ConnectionTarget } from '../../../../domain/connection/model/Conne
 import { l10n } from '../../../../domain/i18n/translation/l10n';
 import type { DataDockContext } from '../model/DataDockContext';
 import { openBoundDocument } from '../query/editor/openBoundDocument';
-import { resolveConnection } from '../registry/resolveConnection';
+import { pickConnection } from '../registry/pickConnection';
+import type { ConnectionNode } from '../../tree/nodes/connection/ConnectionNode';
 import { chooseAiProvider } from './chooseAiProvider';
 
 const MAX_SCHEMA_TABLES = 80;
-
-// The first time, the user picks where queries are written: an installed tool, Ollama, Copilot or an API key.
-async function hasProvider(context: DataDockContext): Promise<boolean> {
-  return context.config().inspect<string>('ai.provider')?.globalValue !== undefined || chooseAiProvider(context);
-}
 
 function askQuestion(target: ConnectionTarget): Thenable<string | undefined> {
   return vscode.window.showInputBox({
@@ -47,9 +43,15 @@ async function reportEmptyAnswer(context: DataDockContext, provider: AiProvider)
   }
 }
 
-export async function generateSql(context: DataDockContext): Promise<void> {
-  const target = await resolveConnection(context);
-  if (!target || !(await hasProvider(context))) {
+// Each time, the model comes first, with the one in use selected, then the database: from a connection of the tree
+// the query is for that connection, and from the toolbar the user confirms which one, the active one first, so a
+// question about one database never goes out with the schema of another.
+export async function generateSql(context: DataDockContext, node?: ConnectionNode): Promise<void> {
+  if (!(await chooseAiProvider(context))) {
+    return;
+  }
+  const target = node?.target ?? (await pickConnection(context, true));
+  if (!target) {
     return;
   }
   const question = await askQuestion(target);
