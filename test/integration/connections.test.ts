@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { TEST_ADAPTER_CONTEXT } from '../fixtures/testAdapterContext';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -49,7 +50,7 @@ function target(connection: Partial<SavedConnection>): ConnectionTarget {
 }
 
 async function withConnection<T>(connectionTarget: ConnectionTarget, action: (adapter: DatabaseAdapter) => Promise<T>): Promise<T> {
-  const adapter = createAdapter(connectionTarget);
+  const adapter = createAdapter(connectionTarget, TEST_ADAPTER_CONTEXT);
   await adapter.connect();
   try {
     return await action(adapter);
@@ -137,7 +138,7 @@ describe.skipIf(!isConfigured)('saved connections against real servers', () => {
       let adapter: DatabaseAdapter;
 
       beforeAll(async () => {
-        adapter = await openAdapter(overTunnel[kind], options);
+        adapter = await openAdapter(overTunnel[kind], TEST_ADAPTER_CONTEXT, options);
         await adapter.connect();
       });
 
@@ -195,7 +196,7 @@ describe.skipIf(!isConfigured)('saved connections against real servers', () => {
             opened++;
             const tunnel = await openSshTunnel(ssh, { host: 'postgres', port: 5432 }, options);
             tunnels.push(tunnel);
-            return new TunneledAdapter(createAdapter({ ...connectionTarget, host: '127.0.0.1', port: tunnel.localPort }), tunnel);
+            return new TunneledAdapter(createAdapter({ ...connectionTarget, host: '127.0.0.1', port: tunnel.localPort }, TEST_ADAPTER_CONTEXT), tunnel);
           },
         },
       );
@@ -214,7 +215,7 @@ describe.skipIf(!isConfigured)('saved connections against real servers', () => {
     });
 
     it('enforces read-only on the database session, through the tunnel', async () => {
-      const readOnly = await openAdapter(target({ host: 'postgres', port: 5432, ssh, isReadOnly: true }), options);
+      const readOnly = await openAdapter(target({ host: 'postgres', port: 5432, ssh, isReadOnly: true }), TEST_ADAPTER_CONTEXT, options);
       await readOnly.connect();
       try {
         await readOnly.enforceReadOnly();

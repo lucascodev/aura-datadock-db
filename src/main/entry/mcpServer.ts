@@ -14,15 +14,23 @@ import { ContainerDiscovery } from '../../infrastructure/docker/discovery/Contai
 import { DockerClient } from '../../infrastructure/docker/client/DockerClient';
 import { resolveDockerEndpoint } from '../../infrastructure/docker/client/resolveDockerEndpoint';
 import { openAdapter } from '../../infrastructure/ssh/tunnel/openAdapter';
+import { DriverPackages } from '../../application/driverPackages/loading/DriverPackages';
+import type { AdapterContext } from '../../domain/database/model/AdapterContext';
+import { DEFAULT_DRIVER_REGISTRY } from '../../infrastructure/driverPackages/constants/defaultDriverRegistry';
+import { FileDriverPackageStore } from '../../infrastructure/driverPackages/store/FileDriverPackageStore';
 
 const MAX_ROWS = Number(process.env.DATADOCK_MAX_ROWS ?? 200);
 const MAX_RESPONSE_CHARS = 60_000;
 
+// Nobody can be asked to agree to a download here, so only drivers already downloaded in VS Code are loaded.
+const adapterContext: AdapterContext = {
+  driverPackages: new DriverPackages(new FileDriverPackageStore({ root: process.env.DATADOCK_DRIVERS_DIR ?? '', readRegistry: () => DEFAULT_DRIVER_REGISTRY })),
+};
 const docker = new DockerClient(resolveDockerEndpoint(process.env.DATADOCK_DOCKER_HOST));
 const connections = new ConnectionManager(
   [new ContainerDiscovery(docker)],
   { get: async () => undefined },
-  { readOnly: () => true, openAdapter },
+  { readOnly: () => true, openAdapter: (target) => openAdapter(target, adapterContext) },
 );
 
 const server = new McpServer({ name: 'aura-datadock-db', version: '0.1.7' });

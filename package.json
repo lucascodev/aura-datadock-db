@@ -165,6 +165,16 @@
         "category": "Aura DataDock DB"
       },
       {
+        "command": "auraDataDockDb.installDriverFromFile",
+        "title": "%command.installDriverFromFile.title%",
+        "category": "Aura DataDock DB"
+      },
+      {
+        "command": "auraDataDockDb.removeDownloadedDrivers",
+        "title": "%command.removeDownloadedDrivers.title%",
+        "category": "Aura DataDock DB"
+      },
+      {
         "command": "auraDataDockDb.runFile",
         "title": "%command.runFile.title%",
         "category": "Aura DataDock DB",
@@ -659,6 +669,12 @@
           "description": "%setting.dockerHost.description%",
           "scope": "machine"
         },
+        "auraDataDockDb.drivers.registry": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "%setting.drivers.registry.description%",
+          "scope": "machine"
+        },
         "auraDataDockDb.ai.provider": {
           "type": "string",
           "enum": [
@@ -751,7 +767,8 @@
     "package": "vsce package --no-dependencies",
     "publish:vsce": "vsce publish --no-dependencies",
     "publish:ovsx": "ovsx publish --no-dependencies",
-    "test:integration": "node scripts/runIntegrationTests.mjs"
+    "test:integration": "node scripts/runIntegrationTests.mjs",
+    "drivers:manifest": "node scripts/buildDriverManifest.mjs"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",

@@ -253,6 +253,7 @@ The DDL is generated from the database catalog and includes columns, primary and
 | `auraDataDockDb.codeLens.enabled` | `true` | Shows the file's database and the Run and Explain actions in SQL files |
 | `auraDataDockDb.history.maxEntries` | `200` | How many queries to keep in the history; `0` turns it off |
 | `auraDataDockDb.dockerHost` | empty | Docker endpoint; empty uses `DOCKER_HOST` or the system default |
+| `auraDataDockDb.drivers.registry` | empty | npm registry for [drivers downloaded on first use](#drivers-downloaded-on-first-use); empty uses `https://registry.npmjs.org`. Only applies in user settings |
 | `auraDataDockDb.ai.provider` | `vscode` | `vscode`, `anthropic`, `openai` or `ollama` |
 | `auraDataDockDb.ai.model` | empty | Provider model; empty uses the default |
 | `auraDataDockDb.ai.ollamaUrl` | `http://localhost:11434` | Ollama address |
@@ -260,6 +261,16 @@ The DDL is generated from the database catalog and includes columns, primary and
 | `auraDataDockDb.telemetry.enabled` | `true` | Sends usage statistics. See [Telemetry](#telemetry) |
 
 API keys are saved with the **Aura DataDock DB: Set AI Provider API Key** command and, like passwords, are kept in the system keychain, never in `settings.json`.
+
+## Drivers downloaded on first use
+
+Some drivers depend on large or native libraries that are not shipped with the extension. The first time a connection needs one, the extension asks before downloading it, saying its size and license. Then it:
+
+- fetches the pinned version from the npm registry, only over HTTPS;
+- checks every tarball against the sha512 checksum the extension pins, and refuses any that does not match;
+- unpacks it into the global storage of the extension without running any install script, and keeps it for the next connections.
+
+On a machine without internet, download the tarballs listed in [DOWNLOADED_DRIVERS.md](DOWNLOADED_DRIVERS.md) elsewhere and use **Install Driver from File…**: they are checked against the same checksums. **Remove Downloaded Drivers** deletes them all, and `auraDataDockDb.drivers.registry` points the download at a company mirror. The MCP server only uses drivers already downloaded in VS Code.
 
 ## Privacy
 

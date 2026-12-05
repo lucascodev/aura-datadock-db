@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { TEST_ADAPTER_CONTEXT } from '../fixtures/testAdapterContext';
 import { createAdapter } from '../../src/infrastructure/database/factory/createAdapter';
 import { toConnectionTarget } from '../../src/application/connections/saved/toConnectionTarget';
 import { buildRowChangeStatements } from '../../src/application/editing/rows/buildRowChangeStatements';
@@ -113,7 +114,7 @@ describe.each(engines)('editing data on $kind', (engine) => {
     }
 
     beforeAll(async () => {
-      adapter = createAdapter(toTarget(engine));
+      adapter = createAdapter(toTarget(engine), TEST_ADAPTER_CONTEXT);
       await adapter.connect();
       await adapter.runQuery('DROP TABLE IF EXISTS editing_test', 1);
       await adapter.runQuery(engine.createTable, 1);
@@ -256,7 +257,7 @@ describe.each(engines)('editing data on $kind', (engine) => {
     });
 
     it.skipIf(engine.hasReadOnlySession === false)('refuses to save on a read-only session, at the database', async () => {
-      const readOnly = createAdapter(toTarget(engine));
+      const readOnly = createAdapter(toTarget(engine), TEST_ADAPTER_CONTEXT);
       await readOnly.connect();
       try {
         await readOnly.enforceReadOnly();
@@ -278,7 +279,7 @@ describe('saving through an SSH tunnel', () => {
       host: 'postgres',
       port: 5432,
     };
-    const adapter = await openAdapter(target, { extraArgs: ['-F', 'none', '-o', `UserKnownHostsFile=${knownHosts}`] });
+    const adapter = await openAdapter(target, TEST_ADAPTER_CONTEXT, { extraArgs: ['-F', 'none', '-o', `UserKnownHostsFile=${knownHosts}`] });
     await adapter.connect();
     try {
       await adapter.runQuery('DROP TABLE IF EXISTS tunnel_editing', 1);

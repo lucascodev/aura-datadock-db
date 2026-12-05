@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { TEST_ADAPTER_CONTEXT } from '../fixtures/testAdapterContext';
 import type { ConnectionTarget } from '../../src/domain/connection/model/ConnectionTarget';
 import type { DatabaseAdapter } from '../../src/domain/database/ports/DatabaseAdapter';
 import { createAdapter } from '../../src/infrastructure/database/factory/createAdapter';
@@ -27,7 +28,7 @@ function toTarget(kind: 'postgres' | 'mysql', port: string, user: string): Conne
 }
 
 async function open(target: ConnectionTarget, isReadOnly: boolean): Promise<DatabaseAdapter> {
-  const adapter = createAdapter(target);
+  const adapter = createAdapter(target, TEST_ADAPTER_CONTEXT);
   await adapter.connect();
   if (isReadOnly) {
     await adapter.enforceReadOnly();

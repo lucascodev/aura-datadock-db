@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { TEST_ADAPTER_CONTEXT } from '../fixtures/testAdapterContext';
 import { buildTablePageQuery } from '../../src/application/editing/tableQuery/buildTablePageQuery';
 import type { ConnectionTarget } from '../../src/domain/connection/model/ConnectionTarget';
 import type { RowBatch } from '../../src/domain/database/model/RowBatch';
@@ -27,7 +28,7 @@ const target: ConnectionTarget = {
 };
 
 async function open(): Promise<DatabaseAdapter> {
-  const adapter = createAdapter(target);
+  const adapter = createAdapter(target, TEST_ADAPTER_CONTEXT);
   await adapter.connect();
   return adapter;
 }

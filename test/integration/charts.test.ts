@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { TEST_ADAPTER_CONTEXT } from '../fixtures/testAdapterContext';
 import { buildChartData } from '../../src/application/charts/builders/chart/buildChartData';
 import { describeColumns } from '../../src/application/charts/inference/describeColumns';
 import { suggestChart } from '../../src/application/charts/inference/suggestChart';
@@ -55,7 +56,7 @@ describe.each(engines)('charts over real results of $kind', (engine) => {
       adapter = createAdapter({
         ...toConnectionTarget({ id: 'charts', name: 'charts', kind: engine.kind, host: '127.0.0.1', port: Number(engine.port), user: engine.user, database: 'shop', tlsMode: 'off', isReadOnly: false }),
         password: 'datadock',
-      });
+      }, TEST_ADAPTER_CONTEXT);
       await adapter.connect();
       const result = await adapter.runQuery(engine.sql, 100);
       const view = toResultSetView({ status: 'success', sql: engine.sql, result });

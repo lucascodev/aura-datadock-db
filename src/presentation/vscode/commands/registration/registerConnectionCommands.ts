@@ -6,6 +6,8 @@ import { editConnection } from '../connection/editConnection';
 import { removeConnection } from '../connection/removeConnection';
 import { selectConnection } from '../connection/selectConnection';
 import { showPortHint } from '../connection/showPortHint';
+import { installDriverFromFile } from '../drivers/installDriverFromFile';
+import { removeDownloadedDrivers } from '../drivers/removeDownloadedDrivers';
 import type { DataDockContext } from '../model/DataDockContext';
 import { registerCommand } from './registerCommand';
 
@@ -16,6 +18,8 @@ export function registerConnectionCommands(context: DataDockContext): vscode.Dis
       return context.refresh();
     }),
     registerCommand(context.usage, 'addConnection', () => addConnection(context)),
+    registerCommand(context.usage, 'installDriverFromFile', () => installDriverFromFile(context)),
+    registerCommand(context.usage, 'removeDownloadedDrivers', () => removeDownloadedDrivers(context)),
     registerCommand(context.usage, 'editConnection', (node: ConnectionNode) => editConnection(context, node)),
     registerCommand(context.usage, 'removeConnection', (node: ConnectionNode) => removeConnection(context, node)),
     registerCommand(context.usage, 'disconnect', (node: ConnectionNode) => disconnect(context, node)),

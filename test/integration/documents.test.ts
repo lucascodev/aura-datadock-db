@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { TEST_ADAPTER_CONTEXT } from '../fixtures/testAdapterContext';
 import { buildBrowsePage } from '../../src/application/editing/browsing/buildBrowsePage';
 import { buildBrowseSelect } from '../../src/application/editing/browsing/buildBrowseSelect';
 import { buildRowChangeStatements } from '../../src/application/editing/rows/buildRowChangeStatements';
@@ -50,7 +51,7 @@ describe.skipIf(!port)('MongoDB against a real server', () => {
   };
 
   beforeAll(async () => {
-    adapter = createAdapter(target);
+    adapter = createAdapter(target, TEST_ADAPTER_CONTEXT);
     await adapter.connect();
     schema = await adapter.readSchema('shop');
   });
