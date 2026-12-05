@@ -1,5 +1,6 @@
 import type * as vscode from 'vscode';
 import type { AiProvider } from '../../../../application/ai/ports/AiProvider';
+import type { AiToolFinder } from '../../../../application/ai/ports/AiToolFinder';
 import type { SavedConnections } from '../../../../application/connections/saved/SavedConnections';
 import type { ConnectionManager } from '../../../../application/connections/lifecycle/ConnectionManager';
 import type { QueryDocumentBindings } from '../../../../application/query/documents/QueryDocumentBindings';
@@ -33,4 +34,5 @@ export interface DataDockContext {
   refresh(): Promise<void>;
   config(): vscode.WorkspaceConfiguration;
   createAiProvider(): Promise<AiProvider>;
+  readonly aiTools: AiToolFinder;
 }

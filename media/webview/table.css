@@ -830,3 +830,36 @@ button.toggle.active:hover:not(:disabled) {
 .properties-tab, .diagram-tab { padding: var(--dd-space-2) var(--dd-space-4); }
 
 .properties-table { border: 1px solid var(--dd-border); border-radius: var(--dd-radius-md); }
+
+/* The divider between the rows and the value panel, which drags to resize the panel. */
+.resize-handle {
+  flex: none;
+  align-self: stretch;
+  position: relative;
+  width: 8px;
+  margin: 0 calc(-1 * var(--dd-space-2) / 2);
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.resize-handle::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 2px;
+  border-radius: 1px;
+  background: transparent;
+  transition: background 0.1s;
+}
+
+.resize-handle:hover::after,
+.resize-handle:focus-visible::after,
+.resize-handle.dragging::after {
+  background: var(--vscode-focusBorder);
+}
+
+.resize-handle:focus-visible { outline: none; }
+
+.resize-handle:has(+ .value-panel[hidden]) { display: none; }
