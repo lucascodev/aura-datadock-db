@@ -33,6 +33,7 @@ function provideServerDefinitions(extension: vscode.ExtensionContext): vscode.Mc
       {
         ELECTRON_RUN_AS_NODE: '1',
         DATADOCK_DOCKER_HOST: config.get<string>('dockerHost', ''),
+        DATADOCK_DRIVERS_DIR: vscode.Uri.joinPath(extension.globalStorageUri, 'drivers').fsPath,
       },
       String(extension.extension.packageJSON.version ?? '0.0.0'),
     ),

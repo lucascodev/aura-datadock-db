@@ -65,11 +65,19 @@ export class TunneledAdapter implements DatabaseAdapter {
     return this.inner.streamRows(statement, batchSize);
   }
 
+  explain(statement: string, maxRows: number): Promise<QueryResult> {
+    return this.inner.explain(statement, maxRows);
+  }
+
   enforceReadOnly(): Promise<void> {
     return this.inner.enforceReadOnly();
   }
 
   buildSelectPreview(table: TableRef, limit: number): string {
     return this.inner.buildSelectPreview(table, limit);
+  }
+
+  readServerVersion(): Promise<string | undefined> {
+    return this.inner.readServerVersion?.() ?? Promise.resolve(undefined);
   }
 }

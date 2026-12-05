@@ -1,7 +1,6 @@
 import * as vscode from 'vscode';
-import { buildExplain } from '../../../../../application/query/analysis/statements/buildExplain';
 import { statementAtOffset } from '../../../../../application/query/analysis/statements/statementAtOffset';
-import { scanStatements } from '../../../../../application/query/analysis/statements/scanStatements';
+import { scanQueryStatements } from '../../../../../application/query/language/scanQueryStatements';
 import type { DataDockContext } from '../../model/DataDockContext';
 import { executeQuery } from './executeQuery';
 import { resolveDocumentConnection } from '../../registry/resolveDocumentConnection';
@@ -12,8 +11,8 @@ export async function runStatementAt(context: DataDockContext, uri: vscode.Uri, 
   if (!target) {
     return;
   }
-  const statement = statementAtOffset(scanStatements(document.getText(), target.kind), offset);
+  const statement = statementAtOffset(scanQueryStatements(document.getText(), target.kind), offset);
   if (statement) {
-    await executeQuery(context, target, shouldExplain ? buildExplain(statement.text) : statement.text);
+    await executeQuery(context, target, statement.text, { explains: shouldExplain });
   }
 }

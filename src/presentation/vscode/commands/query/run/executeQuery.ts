@@ -1,18 +1,20 @@
 import * as vscode from 'vscode';
 import { resolveProtectionSetting } from '../../../../../application/settings/resolveProtectionSetting';
-import { classifyQuery } from '../../../../../application/query/analysis/classification/classifyQuery';
+import { classifyQueryText } from '../../../../../application/query/language/classifyQueryText';
 import type { QueryClassification } from '../../../../../application/query/model/QueryClassification';
 import { decideQueryGuard } from '../../../../../application/query/execution/decideQueryGuard';
 import { runStatements } from '../../../../../application/query/execution/runStatements';
+import { describeQueryError } from '../../../../../application/query/execution/describeQueryError';
 import type { StatementOutcome } from '../../../../../application/query/model/StatementOutcome';
 import { summarizeOutcomes } from '../../../../../application/query/execution/summarizeOutcomes';
-import { scanStatements } from '../../../../../application/query/analysis/statements/scanStatements';
+import { scanQueryStatements } from '../../../../../application/query/language/scanQueryStatements';
 import type { ConnectionTarget } from '../../../../../domain/connection/model/ConnectionTarget';
 import type { DataDockContext } from '../../model/DataDockContext';
+import type { QueryRunOptions } from '../../model/QueryRunOptions';
 import { l10n } from '../../../../../domain/i18n/translation/l10n';
 
-export async function executeQuery(context: DataDockContext, target: ConnectionTarget, sql: string, opensAsChart = false): Promise<boolean> {
-  const classification = classifyQuery(sql, target.kind);
+export async function executeQuery(context: DataDockContext, target: ConnectionTarget, sql: string, options: QueryRunOptions = {}): Promise<boolean> {
+  const classification = classifyQueryText(sql, target.kind);
   if (!(await isAllowedToRun(context, target, classification))) {
     return false;
   }
@@ -22,13 +24,13 @@ export async function executeQuery(context: DataDockContext, target: ConnectionT
     return false;
   }
   const executedAt = Date.now();
-  context.results.showRunning(target.name, sql);
+  context.results.showRunning(target, sql);
   try {
     const outcomes = await vscode.window.withProgress(
       { location: vscode.ProgressLocation.Window, title: l10n.t('Running query on {0}', target.name) },
-      () => runOnConnection(context, target, sql, controller),
+      () => runOnConnection(context, target, sql, controller, options.explains ?? false),
     );
-    context.results.showOutcomes(target.name, target.kind, outcomes, opensAsChart);
+    context.results.showOutcomes(target.name, target.kind, outcomes, options.opensAsChart ?? false, options.explains ?? false);
     logOutcomes(context, target, outcomes);
     await context.history.add(summarizeOutcomes(sql, target, executedAt, outcomes));
     if (classification.risk !== 'read') {
@@ -73,6 +75,7 @@ async function runOnConnection(
   target: ConnectionTarget,
   sql: string,
   controller: AbortController,
+  explains: boolean,
 ): Promise<StatementOutcome[]> {
   try {
     const adapter = await context.connections.getAdapter(target.id);
@@ -81,10 +84,11 @@ async function runOnConnection(
         context.output.warn(`[${target.name}] Could not cancel the query: ${toMessage(error)}`);
       });
     });
-    const statements = scanStatements(sql, target.kind).map((statement) => statement.text);
-    return await runStatements(adapter, statements, { maxRows: context.config().get<number>('maxRows', 500), signal: controller.signal });
+    const statements = scanQueryStatements(sql, target.kind).map((statement) => statement.text);
+    const runner = explains ? { runQuery: (statement: string, maxRows: number) => adapter.explain(statement, maxRows) } : adapter;
+    return await runStatements(runner, statements, { maxRows: context.config().get<number>('maxRows', 500), signal: controller.signal });
   } catch (error) {
-    return [{ status: 'failure', sql, message: toMessage(error) }];
+    return [{ status: 'failure', sql, durationMs: 0, ...describeQueryError(error) }];
   }
 }
 

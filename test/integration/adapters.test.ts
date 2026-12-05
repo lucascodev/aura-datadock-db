@@ -1,10 +1,12 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { TEST_ADAPTER_CONTEXT } from '../fixtures/testAdapterContext';
 import { createAdapter } from '../../src/infrastructure/database/factory/createAdapter';
 import { encodeRows } from '../../src/application/export/encoders/writing/encodeRows';
 import { createCsvEncoder } from '../../src/application/export/encoders/formats/createCsvEncoder';
 import { buildRelationships } from '../../src/application/schema/relationships/buildRelationships';
 import { renderDdl } from '../../src/application/schema/rendering/ddl/renderDdl';
 import { scanStatements } from '../../src/application/query/analysis/statements/scanStatements';
+import { readQueryPlan } from '../../src/application/query/plan/readQueryPlan';
 import type { ConnectionTarget } from '../../src/domain/connection/model/ConnectionTarget';
 import type { DatabaseAdapter } from '../../src/domain/database/ports/DatabaseAdapter';
 import type { DriverId } from '../../src/domain/driver/model/DriverId';
@@ -15,6 +17,7 @@ import type { RowBatch } from '../../src/domain/database/model/RowBatch';
 
 interface Engine {
   readonly kind: DriverId;
+  readonly family: 'postgres' | 'mysql' | 'sqlserver';
   readonly port?: string;
   readonly user: string;
   readonly namespace: string;
@@ -24,45 +27,70 @@ interface Engine {
   readonly expectedStatusType: string;
   readonly backendIdSql: string;
   readonly killSql: (id: unknown) => string;
+  readonly hasReadOnlySession?: boolean;
+  readonly beginTransactionSql?: string;
 }
 
+const SCHEMA_CHANGE_TIMEOUT_MS = 120_000;
+
+const postgresProbes = {
+  family: 'postgres',
+  user: 'datadock',
+  namespace: 'public',
+  sequenceSql: (count: number) => `SELECT n FROM generate_series(1, ${count}) AS n`,
+  sleepSql: 'SELECT pg_sleep(30)',
+  timestampSql: `SELECT TIMESTAMP '2024-01-02 03:04:05' AS t, DATE '2024-01-02' AS d`,
+  expectedStatusType: 'text',
+  backendIdSql: 'SELECT pg_backend_pid()',
+  killSql: (id: unknown) => `SELECT pg_terminate_backend(${Number(id)})`,
+} as const;
+
+const mysqlProbes = {
+  family: 'mysql',
+  user: 'root',
+  namespace: 'shop',
+  sequenceSql: (count: number) =>
+    `WITH RECURSIVE seq (n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM seq WHERE n < ${count}) SELECT n FROM seq`,
+  sleepSql: 'SELECT SLEEP(30)',
+  timestampSql: `SELECT TIMESTAMP '2024-01-02 03:04:05' AS t, DATE '2024-01-02' AS d`,
+  expectedStatusType: 'varchar(20)',
+  backendIdSql: 'SELECT CONNECTION_ID()',
+  killSql: (id: unknown) => `KILL ${Number(id)}`,
+} as const;
+
 const engines: readonly Engine[] = [
+  { ...postgresProbes, kind: 'postgres', port: process.env.DATADOCK_TEST_POSTGRES_PORT },
+  { ...mysqlProbes, kind: 'mysql', port: process.env.DATADOCK_TEST_MYSQL_PORT },
   {
-    kind: 'postgres',
-    port: process.env.DATADOCK_TEST_POSTGRES_PORT,
-    user: 'datadock',
-    namespace: 'public',
-    sequenceSql: (count) => `SELECT n FROM generate_series(1, ${count}) AS n`,
-    sleepSql: 'SELECT pg_sleep(30)',
-    timestampSql: `SELECT TIMESTAMP '2024-01-02 03:04:05' AS t, DATE '2024-01-02' AS d`,
-    expectedStatusType: 'text',
-    backendIdSql: 'SELECT pg_backend_pid()',
-    killSql: (id) => `SELECT pg_terminate_backend(${Number(id)})`,
-  },
-  {
-    kind: 'mysql',
-    port: process.env.DATADOCK_TEST_MYSQL_PORT,
-    user: 'root',
-    namespace: 'shop',
-    sequenceSql: (count) =>
-      `WITH RECURSIVE seq (n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM seq WHERE n < ${count}) SELECT n FROM seq`,
-    sleepSql: 'SELECT SLEEP(30)',
-    timestampSql: `SELECT TIMESTAMP '2024-01-02 03:04:05' AS t, DATE '2024-01-02' AS d`,
-    expectedStatusType: 'varchar(20)',
-    backendIdSql: 'SELECT CONNECTION_ID()',
-    killSql: (id) => `KILL ${Number(id)}`,
-  },
-  {
+    ...mysqlProbes,
     kind: 'mariadb',
     port: process.env.DATADOCK_TEST_MARIADB_PORT,
-    user: 'root',
-    namespace: 'shop',
     sequenceSql: (count) => `SELECT seq AS n FROM seq_1_to_${count}`,
-    sleepSql: 'SELECT SLEEP(30)',
-    timestampSql: `SELECT TIMESTAMP '2024-01-02 03:04:05' AS t, DATE '2024-01-02' AS d`,
+  },
+  {
+    ...postgresProbes,
+    kind: 'cockroachdb',
+    port: process.env.DATADOCK_TEST_COCKROACHDB_PORT,
+    backendIdSql: 'SHOW session_id',
+    killSql: (id) => `CANCEL SESSION '${String(id)}'`,
+  },
+  { ...postgresProbes, kind: 'yugabytedb', port: process.env.DATADOCK_TEST_YUGABYTEDB_PORT },
+  { ...postgresProbes, kind: 'timescaledb', port: process.env.DATADOCK_TEST_TIMESCALEDB_PORT },
+  { ...mysqlProbes, kind: 'tidb', port: process.env.DATADOCK_TEST_TIDB_PORT, hasReadOnlySession: false },
+  {
+    kind: 'sqlserver',
+    family: 'sqlserver',
+    port: process.env.DATADOCK_TEST_SQLSERVER_PORT,
+    user: 'datadock',
+    namespace: 'dbo',
+    sequenceSql: (count) => `SELECT TOP (${count}) ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) AS n FROM sys.all_objects`,
+    sleepSql: "WAITFOR DELAY '00:00:30'",
+    timestampSql: `SELECT CAST('2024-01-02 03:04:05' AS DATETIME2(0)) AS t, CAST('2024-01-02' AS DATE) AS d`,
     expectedStatusType: 'varchar(20)',
-    backendIdSql: 'SELECT CONNECTION_ID()',
+    backendIdSql: 'SELECT @@SPID',
     killSql: (id) => `KILL ${Number(id)}`,
+    hasReadOnlySession: false,
+    beginTransactionSql: 'BEGIN TRANSACTION',
   },
 ];
 
@@ -87,7 +115,7 @@ function toTarget(engine: Engine, database = 'shop'): ConnectionTarget {
 }
 
 async function open(engine: Engine, database?: string): Promise<DatabaseAdapter> {
-  const adapter = createAdapter(toTarget(engine, database));
+  const adapter = createAdapter(toTarget(engine, database), TEST_ADAPTER_CONTEXT);
   await adapter.connect();
   return adapter;
 }
@@ -99,7 +127,8 @@ function comparableColumns(schema: NamespaceSchema, table: string) {
 }
 
 describe.each(engines)('$kind adapter', (engine) => {
-  describe.skipIf(!engine.port)('against a real database', () => {
+  // Distributed engines run each schema change as a job, which takes seconds.
+  describe.skipIf(!engine.port)('against a real database', { timeout: SCHEMA_CHANGE_TIMEOUT_MS }, () => {
     let adapter: DatabaseAdapter;
     let schema: NamespaceSchema;
 
@@ -193,8 +222,8 @@ describe.each(engines)('$kind adapter', (engine) => {
 
         const copyAdapter = await open(engine, copy);
         try {
-          const ddl = rewriteForCopy(engine.kind, `${renderDdl(logistics)}\n${renderDdl(schema)}`, copy);
-          if (engine.kind === 'postgres') {
+          const ddl = rewriteForCopy(engine.family, `${renderDdl(logistics)}\n${renderDdl(schema)}`, copy);
+          if (engine.family !== 'mysql') {
             await copyAdapter.runQuery('CREATE SCHEMA logistics', 1);
           } else {
             await copyAdapter.runQuery('DROP DATABASE IF EXISTS logistics_copy', 1);
@@ -204,7 +233,7 @@ describe.each(engines)('$kind adapter', (engine) => {
             await copyAdapter.runQuery(statement.text, 1);
           }
 
-          const copied = await copyAdapter.readSchema(engine.kind === 'postgres' ? 'public' : copy);
+          const copied = await copyAdapter.readSchema(engine.family === 'mysql' ? copy : engine.namespace);
           for (const original of schema.tables) {
             expect(comparableColumns(copied, original.name), original.name).toEqual(comparableColumns(schema, original.name));
           }
@@ -212,7 +241,7 @@ describe.each(engines)('$kind adapter', (engine) => {
         } finally {
           await copyAdapter.dispose();
           await adapter.runQuery(`DROP DATABASE IF EXISTS ${copy}`, 1);
-          if (engine.kind !== 'postgres') {
+          if (engine.family === 'mysql') {
             await adapter.runQuery('DROP DATABASE IF EXISTS logistics_copy', 1);
           }
         }
@@ -226,7 +255,29 @@ describe.each(engines)('$kind adapter', (engine) => {
           10,
         );
         expect(result.columns).toEqual(['id', 'id', 'name']);
-        expect(result.rows).toEqual([[2, 3, 'Bruno Lima']]);
+        expect(integerCells(result.rows)).toEqual([[2, 3, 'Bruno Lima']]);
+      });
+
+      it('reads the version of the server', async () => {
+        expect(await adapter.readServerVersion?.()).toMatch(/^\d+(\.\d+)+$/);
+      });
+
+      it('names the database type of each column', async () => {
+        const result = await adapter.runQuery('SELECT c.id, c.name FROM customers c WHERE c.id = 1', 10);
+        expect(result.columnTypes).toHaveLength(2);
+        expect(result.columnTypes?.[0]).toMatch(/int|numeric|decimal/);
+        expect(result.columnTypes?.[1]).toMatch(/char|text|string/);
+      });
+
+      it('returns an Explain plan the plan view can read where the database prints one', async () => {
+        const plan = readQueryPlan(await adapter.explain('SELECT * FROM customers c JOIN orders o ON o.customer_id = c.id', 100));
+        if (!['postgres', 'yugabytedb', 'timescaledb', 'sqlserver'].includes(engine.kind)) {
+          expect(plan).toBeUndefined();
+          return;
+        }
+        expect(plan?.operation).toBeTruthy();
+        expect(plan?.children.length).toBeGreaterThan(0);
+        expect(plan?.totalCost).toBeGreaterThan(0);
       });
 
       it('stops at the row limit and reports truncation', async () => {
@@ -261,7 +312,7 @@ describe.each(engines)('$kind adapter', (engine) => {
       it('rejects bad SQL and stays usable', async () => {
         await expect(adapter.runQuery('SELECT * FROM does_not_exist', 10)).rejects.toThrow(/does_not_exist/);
         const result = await adapter.runQuery('SELECT 1 AS one', 10);
-        expect(result.rows).toEqual([[1]]);
+        expect(integerCells(result.rows)).toEqual([[1]]);
       });
 
       it('does not let the row limit leak into metadata reads', async () => {
@@ -272,11 +323,23 @@ describe.each(engines)('$kind adapter', (engine) => {
       });
 
       it('keeps session state between statements, so explicit transactions work', async () => {
-        await adapter.runQuery('BEGIN', 1);
+        await adapter.runQuery(engine.beginTransactionSql ?? 'BEGIN', 1);
         await adapter.runQuery(`INSERT INTO audit_log (entry) VALUES ('rolled back')`, 1);
         await adapter.runQuery('ROLLBACK', 1);
         const result = await adapter.runQuery(`SELECT COUNT(*) FROM audit_log WHERE entry = 'rolled back'`, 1);
         expect(Number(result.rows[0][0])).toBe(0);
+      });
+    });
+
+    describe('explain', () => {
+      it('returns a plan, without running the statement', async () => {
+        const plan = await adapter.explain('SELECT * FROM customers WHERE id = 1', 100);
+        expect(plan.columns.length).toBeGreaterThan(0);
+        expect(plan.rows.length).toBeGreaterThan(0);
+
+        const before = integerCells((await adapter.runQuery('SELECT COUNT(*) FROM audit_log', 1)).rows);
+        await adapter.explain('DELETE FROM audit_log', 100);
+        expect(integerCells((await adapter.runQuery('SELECT COUNT(*) FROM audit_log', 1)).rows)).toEqual(before);
       });
     });
 
@@ -293,7 +356,7 @@ describe.each(engines)('$kind adapter', (engine) => {
         expect(Date.now() - startedAt).toBeLessThan(10_000);
 
         const result = await adapter.runQuery('SELECT 1 AS one', 10);
-        expect(result.rows).toEqual([[1]]);
+        expect(integerCells(result.rows)).toEqual([[1]]);
       });
 
       it('does nothing when no query is running', async () => {
@@ -337,7 +400,7 @@ describe.each(engines)('$kind adapter', (engine) => {
           expect(batch.rows).toHaveLength(1);
           break;
         }
-        expect((await adapter.runQuery('SELECT 1 AS one', 1)).rows).toEqual([[1]]);
+        expect(integerCells((await adapter.runQuery('SELECT 1 AS one', 1)).rows)).toEqual([[1]]);
       });
 
       it('feeds the row encoders', async () => {
@@ -349,12 +412,12 @@ describe.each(engines)('$kind adapter', (engine) => {
     });
 
     describe('enforceReadOnly', () => {
-      it('makes the database reject writes on that session', async () => {
+      it.skipIf(engine.hasReadOnlySession === false)('makes the database reject writes on that session', async () => {
         const readOnly = await open(engine);
         try {
           await readOnly.enforceReadOnly();
           await expect(readOnly.runQuery(`INSERT INTO audit_log (entry) VALUES ('x')`, 1)).rejects.toThrow(/read.only/i);
-          expect((await readOnly.runQuery('SELECT 1 AS one', 1)).rows).toEqual([[1]]);
+          expect(integerCells((await readOnly.runQuery('SELECT 1 AS one', 1)).rows)).toEqual([[1]]);
         } finally {
           await readOnly.dispose();
         }
@@ -374,14 +437,23 @@ describe.each(engines)('$kind adapter', (engine) => {
   });
 });
 
+// CockroachDB integers are 64 bits, which the driver returns as text to keep their precision.
+function integerCells(rows: readonly (readonly unknown[])[]): unknown[][] {
+  return rows.map((row) => row.map((cell) => (typeof cell === 'string' && /^-?\d+$/.test(cell) ? Number(cell) : cell)));
+}
+
 function selectAll(kind: DriverId, table: { readonly namespace: string; readonly name: string }): ParameterizedStatement {
   const sql = `SELECT * FROM ${quoteTable(kind, table)}`;
   return { sql, params: [], preview: sql };
 }
 
-function rewriteForCopy(kind: DriverId, ddl: string, copy: string): string {
-  if (kind === 'postgres') {
+function rewriteForCopy(family: Engine['family'], ddl: string, copy: string): string {
+  if (family === 'sqlserver') {
     return ddl;
+  }
+  if (family === 'postgres') {
+    // CockroachDB writes view definitions with the database in every table name.
+    return ddl.replaceAll('shop.public.', `${copy}.public.`);
   }
   return ddl.replaceAll('`shop`.', `\`${copy}\`.`).replaceAll('`logistics`.', '`logistics_copy`.');
 }

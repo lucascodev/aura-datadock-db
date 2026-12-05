@@ -21,7 +21,7 @@ const RULES: readonly LayerRule[] = [
   { layer: 'domain', mayImport: [], allowedLibraries: NO_LIBRARIES },
   { layer: 'drivers', mayImport: ['domain'], allowedLibraries: NO_LIBRARIES },
   { layer: 'application', mayImport: ['domain', 'drivers'], allowedLibraries: NO_LIBRARIES },
-  { layer: 'infrastructure', mayImport: ['domain', 'drivers', 'application'], allowedLibraries: /^(pg|pg-cursor|mysql2(\/.*)?|node:.*)$/ },
+  { layer: 'infrastructure', mayImport: ['domain', 'drivers', 'application'], allowedLibraries: /^(pg|pg-cursor|mysql2(\/.*)?|tedious|mongodb|cassandra-driver|@redis\/client|@duckdb\/node-api|oracledb|node:.*)$/ },
   { layer: 'presentation/contracts', mayImport: ['domain', 'application'], allowedLibraries: NO_LIBRARIES },
   { layer: 'presentation/webview', mayImport: ['domain', 'drivers', 'application', 'presentation/contracts'], allowedLibraries: NO_LIBRARIES },
   { layer: 'presentation/vscode', mayImport: ['domain', 'drivers', 'application', 'presentation/contracts'], allowedLibraries: /^(vscode|node:.*)$/ },

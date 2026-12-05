@@ -21,7 +21,7 @@ export class PropertiesTab {
       { id: 'columns', label: l10n.t('Columns ({0})', properties.table.columns.length), content: [renderColumns(properties)] },
       { id: 'indexes', label: l10n.t('Indexes ({0})', properties.table.indexes.length), content: [renderIndexes(properties)] },
       { id: 'references', label: l10n.t('References ({0})', properties.table.foreignKeys.length + properties.incomingReferences.length), content: [this.renderReferences(properties)] },
-      { id: 'ddl', label: 'DDL', content: [this.renderDdl(properties.ddl)] },
+      ...(properties.ddl === undefined ? [] : [{ id: 'ddl' as const, label: 'DDL', content: [this.renderDdl(properties.ddl)] }]),
     ]);
     this.element.replaceChildren(tabs.element);
   }

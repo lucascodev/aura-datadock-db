@@ -13,6 +13,7 @@ import { openAdapter } from '../../../infrastructure/ssh/tunnel/openAdapter';
 import { passwordSecretName } from '../../../presentation/vscode/commands/registry/passwordSecretName';
 import type { ConnectionServices } from '../model/ConnectionServices';
 import type { HostEnvironment } from '../model/HostEnvironment';
+import { createDriverPackages } from '../drivers/createDriverPackages';
 
 const CONNECTIONS_SETTING = 'connections';
 
@@ -26,8 +27,10 @@ export function createConnectionServices(host: HostEnvironment, usage: UsageRepo
     read: () => config().get<unknown[]>(CONNECTIONS_SETTING, []),
     write: (list) => config().update(CONNECTIONS_SETTING, list, vscode.ConfigurationTarget.Global),
   });
+  const drivers = createDriverPackages(host);
+  const open = (target: ConnectionTarget) => openAdapter(target, drivers.adapterContext);
   const openAndReport = async (target: ConnectionTarget) => {
-    const adapter = await openAdapter(target);
+    const adapter = await open(target);
     usage.report(toConnectionOpenedEvent(target));
     return adapter;
   };
@@ -36,5 +39,5 @@ export function createConnectionServices(host: HostEnvironment, usage: UsageRepo
     { get: (target) => extension.secrets.get(passwordSecretName(target)) },
     { readOnly: (target) => resolveProtectionSetting(config().inspect<boolean>('readOnly'), false) || target.isReadOnly, openAdapter: openAndReport },
   );
-  return { savedConnections, manager };
+  return { savedConnections, manager, driverFiles: drivers.files, openAdapter: open };
 }

@@ -1,5 +1,6 @@
 import type { NamespaceSchema } from '../../../../../domain/schema/model/NamespaceSchema';
 import { createElement } from '../../../shared/dom/createElement';
+import { createIconButton } from '../../../shared/dom/createIconButton';
 import { l10n } from '../../../../../domain/i18n/translation/l10n';
 import { createQueryCompletionSource } from '../../sqlField/completion/createQueryCompletionSource';
 import { SqlField } from '../../sqlField/editor/SqlField';
@@ -37,7 +38,7 @@ export class SqlPanel {
     });
     this.element = createElement('div', { className: 'sql-panel' }, [
       createElement('div', { className: 'sql-actions' }, [
-        createElement('button', { text: l10n.t('▶ Run'), title: l10n.t('Run this SQL (Ctrl+Enter)'), onClick: () => this.run() }),
+        createIconButton({ icon: 'run', text: l10n.t('Run'), title: l10n.t('Run this SQL (Ctrl+Enter)'), onClick: () => this.run() }),
         createElement('button', { className: 'secondary', text: l10n.t('Chart'), title: l10n.t('Run this query and show the result as a chart'), onClick: () => this.chart() }),
         this.backButton,
         createElement('button', { className: 'secondary', text: l10n.t('Reset'), title: l10n.t('Go back to the SQL of this view'), onClick: () => this.reset() }),

@@ -1,6 +1,8 @@
 import type { SavedConnection } from '../../../domain/connection/model/SavedConnection';
 import type { SshSettings } from '../../../domain/connection/model/SshSettings';
 import type { ConnectionInput } from '../model/ConnectionInput';
+import { getDriver } from '../../../drivers/catalog/getDriver';
+import { isFileDatabase } from '../../../drivers/connection/isFileDatabase';
 
 function optional(value: string): string | undefined {
   return value.trim() || undefined;
@@ -16,7 +18,15 @@ function toSsh(input: ConnectionInput): SshSettings {
   };
 }
 
+// A file database keeps only its path, in the database field: it has no host, port, user, TLS or tunnel.
+function toFileConnection(input: ConnectionInput): Omit<SavedConnection, 'id'> {
+  return { name: input.name.trim(), kind: input.kind, host: '', port: 0, user: '', database: input.database.trim(), tlsMode: 'off', isReadOnly: input.isReadOnly };
+}
+
 export function toConnection(input: ConnectionInput): Omit<SavedConnection, 'id'> {
+  if (isFileDatabase(input.kind)) {
+    return toFileConnection(input);
+  }
   return {
     name: input.name.trim(),
     kind: input.kind,
@@ -26,6 +36,9 @@ export function toConnection(input: ConnectionInput): Omit<SavedConnection, 'id'
     database: optional(input.database),
     tlsMode: input.tlsMode,
     caFile: input.tlsMode === 'verified' ? optional(input.caFile) : undefined,
+    certFile: input.tlsMode === 'off' ? undefined : optional(input.certFile),
+    keyFile: input.tlsMode === 'off' ? undefined : optional(input.keyFile),
+    credentialsFile: getDriver(input.kind).authentication === 'credentialsFile' ? optional(input.credentialsFile) : undefined,
     isReadOnly: input.isReadOnly,
     ssh: input.usesSsh ? toSsh(input) : undefined,
   };

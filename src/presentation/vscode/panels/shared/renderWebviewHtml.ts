@@ -3,6 +3,8 @@ import { randomBytes } from 'node:crypto';
 import { escapeMarkup } from '../../../../application/format/text/escapeMarkup';
 
 const NONCE_BYTES = 16;
+// Shared tokens and components, loaded before the stylesheet of each page so the page can refine them.
+const BASE_STYLE_PATH = ['media', 'webview', 'base.css'];
 
 interface WebviewPage {
   readonly title: string;
@@ -16,6 +18,7 @@ export function renderWebviewHtml(webview: vscode.Webview, extensionUri: vscode.
   const nonce = randomBytes(NONCE_BYTES).toString('base64');
   const styleNonce = page.allowsEditorStyles ? randomBytes(NONCE_BYTES).toString('base64') : undefined;
   const scriptUri = webview.asWebviewUri(vscode.Uri.joinPath(extensionUri, ...page.scriptPath));
+  const baseStyleUri = webview.asWebviewUri(vscode.Uri.joinPath(extensionUri, ...BASE_STYLE_PATH));
   const styleUri = webview.asWebviewUri(vscode.Uri.joinPath(extensionUri, ...page.stylePath));
   const chartScriptAttribute = page.chartScriptPath
     ? ` data-chart-script="${escapeMarkup(String(webview.asWebviewUri(vscode.Uri.joinPath(extensionUri, ...page.chartScriptPath))))}"`
@@ -32,6 +35,7 @@ export function renderWebviewHtml(webview: vscode.Webview, extensionUri: vscode.
   <meta http-equiv="Content-Security-Policy" content="${contentSecurityPolicy}">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${escapeMarkup(page.title)}</title>
+  <link rel="stylesheet" href="${baseStyleUri}">
   <link rel="stylesheet" href="${styleUri}">
 </head>
 <body${chartScriptAttribute}${l10nAttribute}${styleNonceAttribute}>

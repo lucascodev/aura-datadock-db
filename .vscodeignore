@@ -8,5 +8,6 @@
 !CHANGELOG.md
 !LICENSE
 !THIRD_PARTY_NOTICES.md
+!DOWNLOADED_DRIVERS.md
 !telemetry.json
 dist/**/*.map

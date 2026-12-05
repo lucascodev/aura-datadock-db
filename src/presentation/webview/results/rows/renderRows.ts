@@ -1,12 +1,14 @@
-import type { ExportFormatView } from '../../../contracts/ResultsMessages';
+import type { ResultsViewState } from '../../../contracts/ResultsMessages';
 import { l10n } from '../../../../domain/i18n/translation/l10n';
 import { createElement } from '../../shared/dom/createElement';
 import { ResultGrid } from '../grid/ResultGrid';
 import type { ResultsContext } from '../model/ResultsContext';
 import type { RowsResult } from '../model/RowsResult';
+import { renderResultHeader } from '../screen/renderResultHeader';
 import { createChartView } from './createChartView';
 import { describeRowCount } from './describeRowCount';
 import { renderExportControls } from './renderExportControls';
+import { renderResultFooter } from './renderResultFooter';
 import { renderSelectionActions } from './renderSelectionActions';
 import { ViewSwitch } from './ViewSwitch';
 
@@ -27,17 +29,16 @@ function createFilter(grid: ResultGrid): HTMLInputElement {
   const filter = createElement('input', { className: 'filter' });
   filter.type = 'search';
   filter.placeholder = l10n.t('Filter rows');
+  filter.setAttribute('aria-label', l10n.t('Filter rows'));
   filter.addEventListener('input', () => grid.setFilter(filter.value));
   return filter;
 }
 
-export function renderRows(context: ResultsContext, result: RowsResult, exportFormats: readonly ExportFormatView[]): HTMLElement[] {
-  const summary = createElement('span', { className: 'summary' });
+export function renderRows(context: ResultsContext, result: RowsResult, done: Extract<ResultsViewState, { phase: 'done' }>): HTMLElement[] {
+  const summary = createElement('span', { text: describeRowCount(result.rows.length, result) });
   const selectionActions = createElement('span', { className: 'selection-actions' });
-  summary.textContent = describeRowCount(result.rows.length, result);
-
   const grid = createGrid(context, result, summary, selectionActions);
-  const gridTools = createElement('span', { className: 'grid-tools' }, [createFilter(grid), summary, selectionActions]);
+  const gridTools = createElement('span', { className: 'grid-tools' }, [createFilter(grid), selectionActions]);
   const chart = createChartView(context, result);
   context.session.trackChart(chart);
 
@@ -45,10 +46,9 @@ export function renderRows(context: ResultsContext, result: RowsResult, exportFo
   viewSwitch.show(context.session.view);
 
   const toolbar = createElement('div', { className: 'toolbar' }, [
-    viewSwitch.element,
     gridTools,
     createElement('span', { className: 'spacer-flex' }),
-    ...renderExportControls(context, exportFormats),
+    createElement('span', { className: 'button-group' }, renderExportControls(context, done.exportFormats)),
   ]);
-  return [toolbar, grid.element, chart.element];
+  return [renderResultHeader(result, [viewSwitch.element]), toolbar, grid.element, chart.element, renderResultFooter(summary, done.executedAt)];
 }

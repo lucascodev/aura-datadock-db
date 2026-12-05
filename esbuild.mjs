@@ -18,7 +18,13 @@ const nodeBundle = {
   platform: 'node',
   format: 'cjs',
   target: 'node20',
-  external: ['vscode', 'pg-native'],
+  // The mongodb driver loads these only for compression, Kerberos, field encryption or cloud sign-in, none of which the extension offers.
+  external: ['vscode', 'pg-native', 'kerberos', 'snappy', '@mongodb-js/zstd', 'mongodb-client-encryption', '@aws-sdk/credential-providers', 'gcp-metadata', 'socks'],
+  alias: {
+    // tedious loads the Azure identity SDK only for Microsoft Entra ID sign-in, which the extension does not offer.
+    '@azure/identity': './scripts/stubs/azureIdentity.cjs',
+    'whatwg-url': './scripts/stubs/whatwgUrl.cjs',
+  },
 };
 
 const webviewBundle = {
@@ -33,6 +39,7 @@ rmSync('dist', { recursive: true, force: true });
 const contexts = await Promise.all([
   esbuild.context({ ...nodeBundle, entryPoints: ['src/main/entry/extension.ts'], outfile: 'dist/extension.js' }),
   esbuild.context({ ...nodeBundle, entryPoints: ['src/main/entry/mcpServer.ts'], outfile: 'dist/mcp-server.js' }),
+  esbuild.context({ ...nodeBundle, entryPoints: ['src/main/entry/sqliteWorker.ts'], outfile: 'dist/sqlite-worker.js' }),
   esbuild.context({ ...webviewBundle, entryPoints: ['src/presentation/webview/results/main.ts'], outfile: 'dist/webview/results.js' }),
   esbuild.context({ ...webviewBundle, entryPoints: ['src/presentation/webview/diagram/main.ts'], outfile: 'dist/webview/diagram.js' }),
   esbuild.context({ ...webviewBundle, entryPoints: ['src/presentation/webview/connection/main.ts'], outfile: 'dist/webview/connection.js' }),

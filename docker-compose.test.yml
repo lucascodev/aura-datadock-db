@@ -53,6 +53,89 @@ services:
       timeout: 3s
       retries: 90
 
+  # Engines whose images are slow to pull and start, so they only run when asked for:
+  # npm run test:integration -- --engines cockroachdb,yugabytedb,tidb,sqlserver,mongodb
+  cockroachdb:
+    image: cockroachdb/cockroach:v26.4.2
+    profiles: [cockroachdb]
+    command: start-single-node --insecure
+    ports:
+      - "127.0.0.1:56257:26257"
+    healthcheck:
+      test: ["CMD", "cockroach", "sql", "--insecure", "-e", "SELECT 1"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+  yugabytedb:
+    image: yugabytedb/yugabyte:2026.1.3.2-b1
+    profiles: [yugabytedb]
+    command: bin/yugabyted start --background=false
+    ports:
+      - "127.0.0.1:55434:5433"
+    healthcheck:
+      test: ["CMD-SHELL", "bin/ysqlsh -h $$(hostname) -c 'SELECT 1'"]
+      interval: 2s
+      timeout: 5s
+      retries: 120
+
+  timescaledb:
+    image: timescale/timescaledb:latest-pg17
+    profiles: [timescaledb]
+    environment:
+      POSTGRES_USER: datadock
+      POSTGRES_PASSWORD: datadock
+      POSTGRES_DB: shop
+    ports:
+      - "127.0.0.1:55436:5432"
+    volumes:
+      - ./docs/seed/postgres.sql:/docker-entrypoint-initdb.d/seed.sql:ro
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U datadock -d shop"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+  tidb:
+    image: pingcap/tidb:v8.5.4
+    profiles: [tidb]
+    ports:
+      - "127.0.0.1:54000:4000"
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    profiles: [sqlserver]
+    environment:
+      ACCEPT_EULA: "Y"
+      # Must match SQLSERVER_ADMIN_PASSWORD in scripts/seedIntegrationEngines.mjs.
+      MSSQL_SA_PASSWORD: "Datadock!2026"
+    ports:
+      - "127.0.0.1:51433:1433"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1'"]
+      interval: 2s
+      timeout: 5s
+      retries: 90
+
+  mongodb:
+    image: mongo:8
+    profiles: [mongodb]
+    environment:
+      # Must match MONGODB_ROOT in scripts/seedIntegrationEngines.mjs.
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: "Datadock!2026"
+    ports:
+      - "127.0.0.1:57017:27017"
+    tmpfs:
+      - /data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
   postgres-tls:
     image: postgres:17
     environment:
@@ -74,6 +157,39 @@ services:
         chown postgres /certs/server.key
         chmod 600 /certs/server.key
         exec docker-entrypoint.sh postgres -c ssl=on -c ssl_cert_file=/certs/server.crt -c ssl_key_file=/certs/server.key
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "datadock", "-d", "shop"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+
+  # Asks every client for a certificate signed by its own CA, with the user name as the CN.
+  postgres-mtls:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: datadock
+      POSTGRES_PASSWORD: datadock
+      POSTGRES_DB: shop
+    ports:
+      - "127.0.0.1:55435:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    entrypoint:
+      - sh
+      - -c
+      - |
+        mkdir -p /certs && cd /certs
+        openssl req -x509 -nodes -newkey rsa:2048 -days 2 -subj /CN=datadock-test-ca -keyout ca.key -out ca.crt
+        openssl req -nodes -newkey rsa:2048 -subj /CN=localhost -keyout server.key -out server.csr
+        printf 'subjectAltName=DNS:localhost,IP:127.0.0.1' > server.ext
+        openssl x509 -req -in server.csr -CA ca.crt -CAkey ca.key -CAcreateserial -days 2 -extfile server.ext -out server.crt
+        openssl req -nodes -newkey rsa:2048 -subj /CN=datadock -keyout client.key -out client.csr
+        openssl x509 -req -in client.csr -CA ca.crt -CAkey ca.key -CAcreateserial -days 2 -out client.crt
+        printf 'local all all trust\nhostssl all all all cert\n' > pg_hba.conf
+        chown postgres server.key pg_hba.conf
+        chmod 600 server.key
+        chmod 644 client.key
+        exec docker-entrypoint.sh postgres -c ssl=on -c ssl_cert_file=/certs/server.crt -c ssl_key_file=/certs/server.key -c ssl_ca_file=/certs/ca.crt -c hba_file=/certs/pg_hba.conf
     healthcheck:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "datadock", "-d", "shop"]
       interval: 1s
@@ -105,3 +221,138 @@ services:
       interval: 1s
       timeout: 3s
       retries: 60
+
+  trino:
+    image: trinodb/trino:482
+    profiles: [trino]
+    # The image comes with the tpch, tpcds and memory catalogs, so it needs no seed.
+    ports:
+      - "127.0.0.1:58080:8080"
+    healthcheck:
+      test: ["CMD", "/usr/lib/trino/bin/health-check"]
+      interval: 2s
+      timeout: 5s
+      retries: 90
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8
+    profiles: [clickhouse]
+    environment:
+      CLICKHOUSE_USER: datadock
+      CLICKHOUSE_PASSWORD: datadock
+      CLICKHOUSE_DB: shop
+    ports:
+      - "127.0.0.1:58123:8123"
+    healthcheck:
+      test: ["CMD", "clickhouse-client", "--user", "datadock", "--password", "datadock", "--query", "SELECT 1"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+  oracle:
+    # Oracle AI Database 26ai Free, the official image of the Oracle Container Registry, pinned to its version.
+    image: container-registry.oracle.com/database/free:23.26.4.0
+    profiles: [oracle]
+    environment:
+      # Sets the SYS, SYSTEM and PDBADMIN passwords; the seeder creates the datadock user in FREEPDB1.
+      ORACLE_PWD: Datadock2026
+    ports:
+      - "127.0.0.1:51521:1521"
+    healthcheck:
+      test: ["CMD", "/opt/oracle/checkDBStatus.sh"]
+      interval: 10s
+      timeout: 10s
+      retries: 60
+
+  cassandra:
+    image: cassandra:5.0.9
+    profiles: [cassandra]
+    environment:
+      # A single small node: the default heap of Cassandra is sized for a server.
+      MAX_HEAP_SIZE: 512M
+      HEAP_NEWSIZE: 128M
+    ports:
+      - "127.0.0.1:59042:9042"
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'SELECT release_version FROM system.local'"]
+      interval: 5s
+      timeout: 10s
+      retries: 60
+
+  scylladb:
+    image: scylladb/scylla:2026.4.0
+    profiles: [scylladb]
+    # Developer mode on one core, so the node starts on a laptop.
+    command: --smp 1 --memory 750M --overprovisioned 1 --developer-mode 1
+    ports:
+      - "127.0.0.1:59043:9042"
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'SELECT release_version FROM system.local'"]
+      interval: 5s
+      timeout: 10s
+      retries: 60
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.5.7
+    profiles: [elasticsearch]
+    environment:
+      discovery.type: single-node
+      # Security stays on, with the elastic superuser, over plain HTTP so no certificate is needed.
+      ELASTIC_PASSWORD: Datadock2026
+      xpack.security.http.ssl.enabled: "false"
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+    ports:
+      - "127.0.0.1:59200:9200"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf -u elastic:Datadock2026 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s'"]
+      interval: 5s
+      timeout: 10s
+      retries: 60
+
+  opensearch:
+    image: opensearchproject/opensearch:3.10.1
+    profiles: [opensearch]
+    environment:
+      discovery.type: single-node
+      # The security plugin answers over HTTPS with its demo certificates, as the image ships.
+      OPENSEARCH_INITIAL_ADMIN_PASSWORD: Datadock-2026-search
+      OPENSEARCH_JAVA_OPTS: -Xms512m -Xmx512m
+    ports:
+      - "127.0.0.1:59201:9200"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -skf -u 'admin:Datadock-2026-search' 'https://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s'"]
+      interval: 5s
+      timeout: 10s
+      retries: 60
+
+  redis:
+    image: redis:8.12.1
+    profiles: [redis]
+    # The official image takes its password in the command.
+    command: redis-server --requirepass Datadock2026
+    ports:
+      - "127.0.0.1:56379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "Datadock2026", "--no-auth-warning", "ping"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  valkey:
+    image: valkey/valkey:9.2.1
+    profiles: [valkey]
+    ports:
+      - "127.0.0.1:56380:6379"
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  bigquery:
+    image: ghcr.io/goccy/bigquery-emulator:0.8.1
+    profiles: [bigquery]
+    # The emulator of goccy; it checks no credentials. The test creates its dataset through the API.
+    command: --project=datadock-test
+    ports:
+      - "127.0.0.1:59050:9050"

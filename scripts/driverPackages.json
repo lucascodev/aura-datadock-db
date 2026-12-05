@@ -1,0 +1,12 @@
+[
+  {
+    "id": "duckdb",
+    "label": "DuckDB",
+    "package": "@duckdb/node-api"
+  },
+  {
+    "id": "oracledb",
+    "label": "Oracle",
+    "package": "oracledb"
+  }
+]

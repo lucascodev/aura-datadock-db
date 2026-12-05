@@ -1,6 +1,6 @@
 {
   "extension.displayName": "Aura DataDock DB - Database Manager",
-  "extension.description": "Browse, query and edit Postgres, MySQL and MariaDB. Databases in Docker connect with zero configuration; others connect directly or over SSH. ER diagrams, exports and AI agents.",
+  "extension.description": "Browse, query and edit Postgres, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB, SQL Server, Oracle, MongoDB, Cassandra, ScyllaDB, Elasticsearch, OpenSearch, Redis, Valkey and BigQuery, plus PostgreSQL-compatible databases such as TimescaleDB, Supabase, RisingWave and Materialize, and MySQL-compatible ones such as Percona and StarRocks, plus Trino, ClickHouse, SQLite and DuckDB. Databases in Docker connect with zero configuration; others connect directly or over SSH. ER diagrams, exports and AI agents.",
   "command.refresh.title": "Refresh",
   "command.selectConnection.title": "Select Active Connection",
   "command.newQuery.title": "New Query",
@@ -24,6 +24,7 @@
   "command.editConnection.title": "Edit Connection",
   "command.removeConnection.title": "Remove Connection",
   "command.disconnect.title": "Disconnect",
+  "command.showPortHint.title": "How to Publish the Port",
   "command.activateConnection.title": "Select Connection",
   "command.filterSchema.title": "Filter Tables",
   "command.addRow.title": "Add Row",
@@ -60,5 +61,12 @@
   "setting.connections.markdownDescription": "Saved database connections. Manage them with the **Add New Connection** command. Passwords are stored in the operating system keychain, never here.",
   "setting.table.pageSize.description": "How many rows the table editor reads per page.",
   "capabilities.untrustedWorkspaces.description": "A repository can define settings used to reach databases, so the extension only runs in trusted workspaces.",
-  "capabilities.virtualWorkspaces.description": "The extension needs local access to Docker, SSH and files."
+  "capabilities.virtualWorkspaces.description": "The extension needs local access to Docker, SSH and files.",
+  "command.installDriverFromFile.title": "Install Driver from File…",
+  "command.removeDownloadedDrivers.title": "Remove Downloaded Drivers",
+  "setting.drivers.registry.description": "npm registry that drivers downloaded on first use come from, such as a company mirror. Leave empty for `https://registry.npmjs.org`. Only `https://` addresses are accepted, and every tarball is checked against the checksum the extension pins, whatever the registry. Set only in user settings.",
+  "command.chooseAiProvider.title": "Choose AI Provider",
+  "setting.ai.provider.enum.claudeCode": "Claude Code installed on this machine, with the account it is signed in with.",
+  "setting.ai.provider.enum.codex": "Codex CLI installed on this machine, with the account it is signed in with.",
+  "setting.ai.provider.enum.gemini": "Gemini CLI installed on this machine, with the account it is signed in with."
 }

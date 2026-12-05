@@ -2,7 +2,6 @@ import type { CellValue } from '../../../../../domain/database/model/Parameteriz
 import { l10n } from '../../../../../domain/i18n/translation/l10n';
 import type { TableColumnView } from '../../../../contracts/TableEditorMessages';
 import { createElement } from '../../../shared/dom/createElement';
-import { columnTypeBadge } from './columnTypeBadge';
 import { displayValue } from './displayValue';
 import { openCellEditor } from './openCellEditor';
 import type { DataTabState } from '../state/DataTabState';
@@ -84,7 +83,8 @@ export class DataGrid {
       return stored;
     }
     const index = this.state.displayColumns.indexOf(column);
-    const longest = Math.max(column.name.length, column.dataType.length, ...rows.slice(0, WIDTH_SAMPLE_ROWS).map((row) => (row.values[index] ?? NULL_PLACEHOLDER).length));
+    const headerLength = column.name.length + (column.dataType ? column.dataType.length + 3 : 0) + (column.isPrimaryKey || column.isForeignKey ? 4 : 0);
+    const longest = Math.max(headerLength, ...rows.slice(0, WIDTH_SAMPLE_ROWS).map((row) => (row.values[index] ?? NULL_PLACEHOLDER).length));
     return Math.min(MAX_INITIAL_COLUMN_WIDTH, Math.max(MIN_COLUMN_WIDTH, longest * CHARACTER_WIDTH + COLUMN_PADDING));
   }
 
@@ -106,9 +106,9 @@ export class DataGrid {
     const isRequired = !column.isNullable && !column.hasDefault && !this.state.isCustomResult;
     const key = column.isPrimaryKey ? 'PK' : column.isForeignKey ? 'FK' : '';
     const label = createElement('span', { className: 'column-label', title: `${column.name}${column.dataType ? ` · ${column.dataType}` : ''}${isRequired ? ` · ${l10n.t('required')}` : ''}` }, [
-      ...(column.dataType ? [createElement('span', { className: 'type-badge', text: columnTypeBadge(column.dataType) })] : []),
       ...(key ? [createElement('span', { className: `key-badge ${key.toLowerCase()}`, text: key })] : []),
       createElement('span', { className: 'column-name', text: `${column.name}${isRequired ? ' *' : ''}${this.sortIndicator(column.name)}` }),
+      ...(column.dataType ? [createElement('span', { className: 'badge-type', text: column.dataType })] : []),
     ]);
 
     const menuButton = createElement('button', { className: 'column-menu-button', text: '▾', title: l10n.t('Options of {0}', column.name) });

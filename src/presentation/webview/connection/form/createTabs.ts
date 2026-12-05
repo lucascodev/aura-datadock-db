@@ -13,11 +13,9 @@ function createConnectionContent(controls: ConnectionFormControls, fields: FormF
     fields.renderField(l10n.t('Connection string'), 'connection-string', controls.connectionString, l10n.t('Optional. Paste one to fill in the fields below. It is not stored.')),
     controls.stringStatus,
     fields.renderTextField('name'),
-    fields.renderField(l10n.t('Driver'), 'kind', controls.kindSelect),
-    createElement('div', { className: 'row' }, [fields.renderTextField('host'), fields.renderTextField('port')]),
-    fields.renderTextField('user'),
-    fields.renderField(l10n.t('Password'), 'password', controls.passwordInput),
-    fields.renderTextField('database'),
+    fields.renderField(l10n.t('Driver'), 'kind', controls.driverPicker.element),
+    controls.networkSection,
+    controls.fileSection,
     controls.protectionSummary,
   ];
 }
@@ -26,6 +24,7 @@ function createSecurityContent(controls: ConnectionFormControls, fields: FormFie
   return [
     fields.renderField(l10n.t('TLS'), 'tlsMode', controls.tlsSelect),
     controls.caFileRow,
+    controls.clientCertificateRow,
     renderCheckbox(controls.readOnlyCheckbox, l10n.t('Read-only'), l10n.t('Blocks every write, in the extension and in the database session.')),
   ];
 }
@@ -38,7 +37,17 @@ function createSshContent(controls: ConnectionFormControls): HTMLElement[] {
 }
 
 export function createTabs(controls: ConnectionFormControls, fields: FormFields): Tabs<FormTabId> {
+  controls.networkSection.append(
+    createElement('div', { className: 'row' }, [fields.renderTextField('host'), fields.renderTextField('port')]),
+    controls.signInRow,
+    controls.credentialsFileRow,
+    fields.renderTextField('database'),
+  );
+  controls.signInRow.append(fields.renderTextField('user'), fields.renderField(l10n.t('Password'), 'password', controls.passwordInput));
+  controls.credentialsFileRow.append(fields.renderTextField('credentialsFile'));
+  controls.fileSection.append(fields.renderTextField('databaseFile'));
   controls.caFileRow.append(fields.renderTextField('caFile'));
+  controls.clientCertificateRow.append(fields.renderTextField('certFile'), fields.renderTextField('keyFile'));
   controls.sshSection.append(
     ...SSH_FIELDS.map((name) => fields.renderTextField(name)),
     createElement('div', { className: 'hint', text: l10n.t('The tunnel uses the ssh command of your system. Password login is not supported, and an unknown host must be accepted once in a terminal.') }),

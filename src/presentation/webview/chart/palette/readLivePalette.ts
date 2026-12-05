@@ -11,8 +11,11 @@ export function readLivePalette(): ChartPalette {
   const isLight = LIGHT_THEME_CLASSES.some((name) => document.body.classList.contains(name));
   const base = isLight ? LIGHT_PALETTE : DARK_PALETTE;
   const styles = getComputedStyle(document.documentElement);
+  // The first series takes the blue of the theme, so a single-series chart matches the rest of the editor.
+  const [firstSeries, ...otherSeries] = base.categorical;
   return {
     ...base,
+    categorical: [readThemeColor(styles, '--vscode-charts-blue', firstSeries), ...otherSeries],
     surface: readThemeColor(styles, '--vscode-editor-background', base.surface),
     text: readThemeColor(styles, '--vscode-foreground', base.text),
     mutedText: readThemeColor(styles, '--vscode-descriptionForeground', base.mutedText),

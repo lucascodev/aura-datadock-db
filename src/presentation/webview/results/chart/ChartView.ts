@@ -26,7 +26,7 @@ function isDrawable(data: ChartData): data is DrawableChartData {
 
 export class ChartView {
   readonly element = createElement('div', { className: 'chart-view' });
-  private readonly controls = createElement('div');
+  private readonly controls = createElement('div', { className: 'chart-side' });
   private readonly scope = createElement('div', { className: 'summary' });
   private readonly notices = createElement('div', { className: 'chart-notices' });
   private readonly stage = createElement('div', { className: 'chart-stage' });
@@ -49,7 +49,7 @@ export class ChartView {
     this.resizeObserver = new ResizeObserver(() => this.renderer?.resize());
     this.themeObserver = new MutationObserver(() => this.draw());
     this.scope.textContent = l10n.t('Using all {0} row(s) of the result. The grid filter does not apply here.', input.rows.length);
-    this.element.append(this.controls, this.scope, this.notices, this.stage, this.message);
+    this.element.append(this.controls, createElement('div', { className: 'chart-main' }, [this.scope, this.notices, this.stage, this.message]));
   }
 
   show(): void {

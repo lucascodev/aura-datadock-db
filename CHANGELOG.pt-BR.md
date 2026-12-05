@@ -4,6 +4,46 @@
 
 Todas as mudanças relevantes deste projeto são registradas aqui. O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.2.0] - 2026-12-05
+
+### Adicionado
+
+- O painel de valor da tela de tabela muda de largura arrastando a divisória ao lado dele, ou com as setas do teclado; um clique duplo volta à largura padrão, e a largura fica guardada para a próxima tela.
+- **Gerar SQL com IA** pergunta primeiro onde as queries são escritas, com o provedor em uso já selecionado para o Enter mantê-lo, e depois o banco: uma ferramenta de linha de comando instalada e logada nesta máquina (Claude Code, Codex, encontrado também no aplicativo para desktop, ou Gemini CLI, rodada com o prompt na entrada padrão), o Ollama, os modelos do VS Code ou uma chave de API. A conexão ativa aparece primeiro, e cada conexão da árvore tem um botão próprio que pula esse passo. **Escolher provedor de IA** troca depois, e uma resposta vazia oferece outro provedor em vez de abrir um arquivo vazio.
+- Driver do BigQuery sobre a API REST, sem biblioteca do Google: o projeto como banco e os datasets como namespaces, login com chave de service account ou com as credenciais padrão do gcloud por um novo campo de arquivo de credenciais, colunas, chaves e referências pela API, GoogleSQL com valores convertidos para o tipo da coluna, resultados lidos página a página, Explain como dry run com os bytes que a instrução leria, jobs cancelados no servidor, exportação, IA e MCP, e descoberta do emulador da goccy.
+- Drivers do Redis e do Valkey, com o node-redis: bancos numerados como namespaces, chaves agrupadas por prefixo, comandos do redis-cli numa linguagem de editor própria, respostas como hashes, scans e INFO em grade, uma tela de tabela que mostra cada valor no formato do tipo e edita chaves, TTL e nome uma a uma, exportação, IA e MCP, e descoberta dos containers oficiais com a senha do `--requirepass`.
+- Drivers do Elasticsearch e do OpenSearch sobre a API REST, sem biblioteca: queries como requisições do console do Dev Tools (`GET /orders/_search` e o corpo JSON, comentários `#`, strings `"""`, corpos de `_bulk`) com linguagem de editor própria, SQL por `_sql` e `_plugins/_sql` lido página a página, hits, agregações e respostas do `_cat` como grades, índices, data streams e aliases com o mapping como colunas, uma tela de tabela que filtra com a Query DSL e edita documentos pelo `_id`, Explain pelo `_validate/query` e pela tradução do SQL, exportação pela API de scroll, IA e MCP, e descoberta dos containers oficiais com a senha e o TLS deles.
+- Drivers do Apache Cassandra e do ScyllaDB, com o driver oficial da DataStax: keyspaces como namespaces, chaves de partição e de clustering, índices secundários, coleções, filtros tipados com `ALLOW FILTERING`, edição pela chave primária com lightweight transactions, exportação, IA e MCP, e descoberta de containers `cassandra` e `scylladb/scylla`.
+- Driver do Oracle: node-oracledb no modo thin, baixado no primeiro uso (cerca de 1,2 MB, sem precisar do Oracle Client), com service names, schemas como usuários, chaves, colunas identity e virtuais, edição numa transação, blocos PL/SQL terminados por `/`, planos do `DBMS_XPLAN`, exportação, IA e MCP. Containers da imagem oficial `container-registry.oracle.com/database/free` são descobertos com a senha de `ORACLE_PWD`.
+- Driver do DuckDB: a conexão abre um arquivo `.duckdb`, com navegação, queries, edição numa transação, chaves e views, filtros tipados, exportação, IA e planos em texto. A biblioteca nativa dele é baixada no primeiro uso, as queries são canceladas na hora, e uma conexão somente leitura abre o arquivo no modo somente leitura do DuckDB.
+- Drivers que dependem de bibliotecas grandes ou nativas podem ser baixados no primeiro uso: a extensão pergunta antes, dizendo o tamanho e a licença, busca a versão fixada no registry npm por HTTPS, confere cada tarball com um checksum sha512 fixado e não roda script de instalação. **Instalar driver de arquivo…** instala sem internet, **Remover drivers baixados** apaga, e `auraDataDockDb.drivers.registry` define um mirror.
+- Driver do ClickHouse: bancos como namespaces, com navegação, queries, filtros tipados na tela de tabela, planos em texto, exportação, IA e MCP, e descoberta de containers `clickhouse/clickhouse-server`. Ele usa a interface HTTP e lê as linhas à medida que chegam; uma conexão somente leitura é garantida pelo próprio ClickHouse, e cancelar para a query no servidor.
+- Driver do Trino: catálogos como bancos e seus schemas como namespaces, com navegação, queries, filtros na tela de tabela, planos em texto, exportação, IA e MCP, e descoberta de containers `trinodb/trino`. Ele fala o protocolo HTTP do Trino diretamente, então cancelar para a query no servidor.
+- Driver do SQLite: a conexão abre um arquivo de banco, escolhido em **Procurar…** no lugar de host e porta, com navegação, queries, edição, **Explain Query** como árvore de passos a partir do `EXPLAIN QUERY PLAN`, exportação, IA e MCP. O SQLite vem com o Node.js do VS Code, então não é preciso instalar nada, e cancelar para uma query em andamento na hora.
+- Drivers compatíveis com o MySQL: Percona Server e StarRocks (navegação e queries, sem edição), e Aurora MySQL, Aurora PostgreSQL, OceanBase e Apache Doris como prévia.
+- Drivers compatíveis com o PostgreSQL: TimescaleDB e Supabase, RisingWave e Materialize (navegação e queries, sem edição na tela de tabela), e Neon, AlloyDB e Greenplum como prévia. Drivers ainda não testados contra um servidor real levam o selo **Prévia** no diálogo de drivers.
+- Drivers de CockroachDB, YugabyteDB e TiDB, com descoberta dos containers Docker deles. O TiDB não tem sessão somente leitura, então as conexões somente leitura dele são protegidas só pela extensão.
+- Driver de SQL Server, com descoberta de containers `mcr.microsoft.com/mssql/server` e Azure SQL Edge. Scripts são divididos nas linhas `GO` e nomes entre colchetes são reconhecidos. O SQL Server não tem sessão somente leitura, e como o T-SQL não tem `EXPLAIN`, o **Explicar query** mostra o plano estimado do `SHOWPLAN_ALL`, sem executar o comando.
+- O campo de connection string também lê strings `jdbc:`, com usuário e senha passados como parâmetros, e as formas ADO.NET (`Server=...;Database=...`) e JDBC do SQL Server.
+- Instâncias nomeadas (`servidor\INSTANCIA`) e login do Windows (`DOMINIO\usuario`) no SQL Server.
+- Driver de MongoDB: descoberta de containers `mongo`, Bitnami e Community Server, coleções com campos deduzidos de uma amostra, filtro e edição de documentos na tela de tabela, queries mongosh no editor (lidas pela extensão, nunca executadas como JavaScript), plano de `find` e `aggregate`, exportação, IA e MCP. Conexões somente leitura são protegidas só pela extensão.
+- Certificado do cliente (TLS mútuo) para Postgres, CockroachDB, YugabyteDB, MySQL, MariaDB e TiDB, na aba Segurança.
+
+### Alterado
+
+- O driver de uma conexão é escolhido num diálogo com busca e categorias, em vez de uma lista suspensa.
+- O formulário de conexão mantém um resumo da conexão ao lado, com o servidor e se ela é somente leitura, criptografada ou por túnel, e cada driver do diálogo de drivers diz para que serve e qual a porta padrão.
+- A tela de tabela abre com um cabeçalho que mostra a tabela, o tipo dela, quantas linhas tem, o banco e a versão, e se a conexão é somente leitura, com as abas Propriedades, Dados e Diagrama ao lado. A grade mostra o tipo completo de cada coluna.
+- O **Explicar query** abre o plano do PostgreSQL, YugabyteDB e SQL Server como uma árvore de etapas, cada uma com as linhas estimadas e a fatia do custo que acrescenta, com a etapa mais cara destacada; o **Bruto** mostra o plano como o banco devolveu.
+- Os resultados de queries mostram o tipo de cada coluna no cabeçalho da grade, no PostgreSQL, CockroachDB, YugabyteDB, MySQL, MariaDB, TiDB e SQL Server.
+- O painel de resultados lista os comandos de uma execução com o desfecho de cada um, mostra o tempo e o tipo de cada comando acima das linhas, aponta a linha e a posição de um erro, conta o tempo de uma query em execução e desenha o gráfico ao lado das configurações.
+- As telas compartilham um mesmo conjunto de estilos que segue as cores do tema do VS Code, e os botões da tela de tabela mostram ícones no lugar de símbolos.
+
+### Corrigido
+
+- Um `CREATE TRIGGER` com corpo `BEGIN ... END` roda como uma instrução só, em vez de ser cortado nos ponto e vírgulas de dentro dele.
+- Containers de Postgres, MySQL e MariaDB das imagens da Bitnami pediam senha: as variáveis `POSTGRESQL_*`, `*_ROOT_USER` e `ALLOW_EMPTY_PASSWORD` agora são lidas.
+
 ## [0.1.7] - 2026-11-20
 
 ### Adicionado

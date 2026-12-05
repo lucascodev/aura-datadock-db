@@ -3,33 +3,42 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod';
 import { ConnectionManager } from '../../application/connections/lifecycle/ConnectionManager';
 import { describeSchema } from '../../application/schema/loading/describeSchema';
-import { classifyQuery } from '../../application/query/analysis/classification/classifyQuery';
+import { classifyQueryText } from '../../application/query/language/classifyQueryText';
 import { formatValue } from '../../application/format/text/formatValue';
 import { uniqueColumnNames } from '../../application/format/text/uniqueColumnNames';
-import { scanStatements } from '../../application/query/analysis/statements/scanStatements';
+import { scanQueryStatements } from '../../application/query/language/scanQueryStatements';
 import { type ConnectionTarget } from '../../domain/connection/model/ConnectionTarget';
 import { isReachable } from '../../domain/connection/rules/isReachable';
+import { isMissingPassword } from '../../application/connections/readiness/isMissingPassword';
 import { ContainerDiscovery } from '../../infrastructure/docker/discovery/ContainerDiscovery';
 import { DockerClient } from '../../infrastructure/docker/client/DockerClient';
 import { resolveDockerEndpoint } from '../../infrastructure/docker/client/resolveDockerEndpoint';
 import { openAdapter } from '../../infrastructure/ssh/tunnel/openAdapter';
+import { DriverPackages } from '../../application/driverPackages/loading/DriverPackages';
+import type { AdapterContext } from '../../domain/database/model/AdapterContext';
+import { DEFAULT_DRIVER_REGISTRY } from '../../infrastructure/driverPackages/constants/defaultDriverRegistry';
+import { FileDriverPackageStore } from '../../infrastructure/driverPackages/store/FileDriverPackageStore';
 
 const MAX_ROWS = Number(process.env.DATADOCK_MAX_ROWS ?? 200);
 const MAX_RESPONSE_CHARS = 60_000;
 
+// Nobody can be asked to agree to a download here, so only drivers already downloaded in VS Code are loaded.
+const adapterContext: AdapterContext = {
+  driverPackages: new DriverPackages(new FileDriverPackageStore({ root: process.env.DATADOCK_DRIVERS_DIR ?? '', readRegistry: () => DEFAULT_DRIVER_REGISTRY })),
+};
 const docker = new DockerClient(resolveDockerEndpoint(process.env.DATADOCK_DOCKER_HOST));
 const connections = new ConnectionManager(
   [new ContainerDiscovery(docker)],
   { get: async () => undefined },
-  { readOnly: () => true, openAdapter },
+  { readOnly: () => true, openAdapter: (target) => openAdapter(target, adapterContext) },
 );
 
-const server = new McpServer({ name: 'aura-datadock-db', version: '0.1.7' });
+const server = new McpServer({ name: 'aura-datadock-db', version: '0.2.0' });
 
 server.registerTool(
   'list_databases',
   {
-    description: 'Lists databases running in local Docker containers (Postgres, MySQL, MariaDB) and whether they can be queried.',
+    description: 'Lists databases running in local Docker containers (Postgres, MySQL, SQL Server, MongoDB and others) and whether they can be queried.',
     inputSchema: {},
   },
   async () => {
@@ -43,10 +52,10 @@ server.registerTool(
       engine: target.kind,
       image: target.detail,
       database: target.database ?? null,
-      queryable: isReachable(target) && target.password !== undefined,
+      queryable: isReachable(target) && !isMissingPassword(target),
       note: !isReachable(target)
         ? 'Database port is not published to the host'
-        : target.password === undefined
+        : isMissingPassword(target)
           ? 'Password is not available from the container environment'
           : undefined,
     }));
@@ -57,10 +66,10 @@ server.registerTool(
 server.registerTool(
   'describe_schema',
   {
-    description: 'Returns tables, columns and foreign keys of a container database. Use it before writing queries.',
+    description: 'Returns tables, columns and foreign keys of a container database; for MongoDB, collections with the fields of a sample of documents; for Elasticsearch and OpenSearch, indexes with the fields of their mapping; for Redis and Valkey, the groups of keys by prefix. Use it before writing queries.',
     inputSchema: {
       container: z.string().describe('Container name from list_databases'),
-      namespace: z.string().optional().describe('Schema (Postgres) or database (MySQL) to restrict the output'),
+      namespace: z.string().optional().describe('Schema (Postgres, SQL Server) or database (MySQL, MongoDB) to restrict the output'),
     },
   },
   async ({ container, namespace }) => {
@@ -73,15 +82,15 @@ server.registerTool(
 server.registerTool(
   'run_query',
   {
-    description: `Runs a read-only SQL query (SELECT, WITH, SHOW, EXPLAIN) and returns up to ${MAX_ROWS} rows as JSON. Writes are rejected.`,
+    description: `Runs a read-only query and returns up to ${MAX_ROWS} rows as JSON: SQL (SELECT, WITH, SHOW, EXPLAIN) in the dialect of the engine, one mongosh find, aggregate, countDocuments or distinct for MongoDB, or one read request of the Dev Tools console for Elasticsearch and OpenSearch (GET, or POST to _search, _count or _sql, with its JSON body on the next lines), or one read command of redis-cli for Redis and Valkey, such as HGETALL user:1. Writes are rejected.`,
     inputSchema: {
       container: z.string().describe('Container name from list_databases'),
-      sql: z.string().describe('SQL in the dialect of the container engine'),
+      sql: z.string().describe('SQL in the dialect of the container engine, one mongosh statement for MongoDB, one console request for Elasticsearch and OpenSearch, or one redis-cli command for Redis and Valkey'),
     },
   },
   async ({ container, sql }) => {
     const target = await requireTarget(container);
-    const classification = classifyQuery(sql, target.kind);
+    const classification = classifyQueryText(sql, target.kind);
     if (classification.risk !== 'read') {
       return error(`Rejected: only read-only queries are allowed through MCP. ${classification.reasons.join('; ')}`);
     }
@@ -89,7 +98,7 @@ server.registerTool(
       return error('Rejected: send one statement at a time.');
     }
 
-    const [statement] = scanStatements(sql, target.kind);
+    const [statement] = scanQueryStatements(sql, target.kind);
     const adapter = await connections.getAdapter(target.id);
     const result = await adapter.runQuery(statement.text, MAX_ROWS);
     const columns = uniqueColumnNames(result.columns);

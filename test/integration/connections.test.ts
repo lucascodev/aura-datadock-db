@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { TEST_ADAPTER_CONTEXT } from '../fixtures/testAdapterContext';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -24,6 +25,10 @@ const {
   DATADOCK_TEST_SSH_PORT: sshPort,
   DATADOCK_TEST_SSH_KEY: sshKey,
   DATADOCK_TEST_SSH_KNOWN_HOSTS: knownHosts,
+  DATADOCK_TEST_MTLS_PORT: mtlsPort,
+  DATADOCK_TEST_MTLS_CA: mtlsCa,
+  DATADOCK_TEST_MTLS_CERT: mtlsCert,
+  DATADOCK_TEST_MTLS_KEY: mtlsKey,
 } = process.env;
 
 const isConfigured = Boolean(tlsPort && sshPort && sshKey && knownHosts && caFile && mysqlPort);
@@ -45,7 +50,7 @@ function target(connection: Partial<SavedConnection>): ConnectionTarget {
 }
 
 async function withConnection<T>(connectionTarget: ConnectionTarget, action: (adapter: DatabaseAdapter) => Promise<T>): Promise<T> {
-  const adapter = createAdapter(connectionTarget);
+  const adapter = createAdapter(connectionTarget, TEST_ADAPTER_CONTEXT);
   await adapter.connect();
   try {
     return await action(adapter);
@@ -90,6 +95,19 @@ describe.skipIf(!isConfigured)('saved connections against real servers', () => {
     });
   });
 
+  describe.skipIf(!mtlsPort)('Postgres with client certificates', () => {
+    const mtls = (connection: Partial<SavedConnection>) => target({ port: Number(mtlsPort), tlsMode: 'verified', caFile: mtlsCa, ...connection });
+
+    it('is refused without a client certificate', async () => {
+      await expect(withConnection(mtls({}), usesTls)).rejects.toThrow(/certificate/i);
+    });
+
+    it('connects with the certificate and its key, without a password', async () => {
+      const withoutPassword = { ...mtls({ certFile: mtlsCert, keyFile: mtlsKey }), password: undefined };
+      await expect(withConnection(withoutPassword, usesTls)).resolves.toBe(true);
+    });
+  });
+
   describe('MySQL TLS', () => {
     const mysql = (tlsMode: SavedConnection['tlsMode']) =>
       target({ kind: 'mysql', host: '127.0.0.1', port: Number(mysqlPort), user: 'root', tlsMode });
@@ -120,7 +138,7 @@ describe.skipIf(!isConfigured)('saved connections against real servers', () => {
       let adapter: DatabaseAdapter;
 
       beforeAll(async () => {
-        adapter = await openAdapter(overTunnel[kind], options);
+        adapter = await openAdapter(overTunnel[kind], TEST_ADAPTER_CONTEXT, options);
         await adapter.connect();
       });
 
@@ -178,7 +196,7 @@ describe.skipIf(!isConfigured)('saved connections against real servers', () => {
             opened++;
             const tunnel = await openSshTunnel(ssh, { host: 'postgres', port: 5432 }, options);
             tunnels.push(tunnel);
-            return new TunneledAdapter(createAdapter({ ...connectionTarget, host: '127.0.0.1', port: tunnel.localPort }), tunnel);
+            return new TunneledAdapter(createAdapter({ ...connectionTarget, host: '127.0.0.1', port: tunnel.localPort }, TEST_ADAPTER_CONTEXT), tunnel);
           },
         },
       );
@@ -197,7 +215,7 @@ describe.skipIf(!isConfigured)('saved connections against real servers', () => {
     });
 
     it('enforces read-only on the database session, through the tunnel', async () => {
-      const readOnly = await openAdapter(target({ host: 'postgres', port: 5432, ssh, isReadOnly: true }), options);
+      const readOnly = await openAdapter(target({ host: 'postgres', port: 5432, ssh, isReadOnly: true }), TEST_ADAPTER_CONTEXT, options);
       await readOnly.connect();
       try {
         await readOnly.enforceReadOnly();

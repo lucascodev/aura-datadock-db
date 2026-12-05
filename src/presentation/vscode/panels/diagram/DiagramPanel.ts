@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import type { DiagramPositions } from '../../../../application/diagram/model/DiagramModel';
 import { chooseDefaultNamespace } from '../../../../application/schema/loading/chooseDefaultNamespace';
 import type { SchemaExportFormatId } from '../../../../application/schema/model/SchemaExportFormat';
-import { SCHEMA_EXPORT_FORMATS } from '../../../../application/schema/constants/schemaExportFormats';
+import { listSchemaExportFormats } from '../../../../application/schema/exporting/listSchemaExportFormats';
 import type { ConnectionTarget } from '../../../../domain/connection/model/ConnectionTarget';
 import { saveImageFile } from '../shared/saveImageFile';
 import { renderWebviewHtml } from '../shared/renderWebviewHtml';
@@ -67,7 +67,7 @@ export class DiagramPanel {
         schema,
         namespaces,
         positions: this.readPositions(namespace),
-        exportFormats: SCHEMA_EXPORT_FORMATS.map(({ id, label }) => ({ id, label: label() })),
+        exportFormats: listSchemaExportFormats(this.target.kind).map(({ id, label }) => ({ id, label: label() })),
       });
     } catch (error) {
       this.post({ type: 'failed', message: error instanceof Error ? error.message : String(error) });

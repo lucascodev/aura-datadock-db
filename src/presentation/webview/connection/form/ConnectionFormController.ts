@@ -1,6 +1,6 @@
 import { parseConnectionString } from '../../../../application/connections/saved/parseConnectionString';
+import { isFileDatabase } from '../../../../drivers/connection/isFileDatabase';
 import { suggestProtection } from '../../../../application/connections/guidance/suggestProtection';
-import type { DriverId } from '../../../../domain/driver/model/DriverId';
 import { getDriver } from '../../../../drivers/catalog/getDriver';
 import { listDrivers } from '../../../../drivers/catalog/listDrivers';
 import { l10n } from '../../../../domain/i18n/translation/l10n';
@@ -8,12 +8,14 @@ import type { ConnectionFormHostMessage } from '../../../contracts/ConnectionFor
 import { createElement } from '../../shared/dom/createElement';
 import type { Tabs } from '../../shared/dom/Tabs';
 import { FormFields } from '../fields/FormFields';
+import { getTextFields } from '../fields/getTextFields';
 import type { ConnectionFormControls } from '../model/ConnectionFormControls';
 import type { ConnectionHost } from '../model/ConnectionHost';
 import type { FormTabId } from '../model/FormTabId';
 import { createFormControls } from './createFormControls';
 import { createTabs } from './createTabs';
 import { describeProtection } from './describeProtection';
+import { SummaryCard } from '../summary/SummaryCard';
 import { fillForm } from './fillForm';
 import { readInput } from './readInput';
 import { revealFirstError } from './revealFirstError';
@@ -23,6 +25,7 @@ export class ConnectionFormController {
   private readonly controls: ConnectionFormControls;
   private readonly tabs: Tabs<FormTabId>;
   private hasChosenProtection = false;
+  private readonly summary = new SummaryCard();
 
   constructor(
     private readonly host: ConnectionHost,
@@ -31,12 +34,9 @@ export class ConnectionFormController {
     this.fields = new FormFields((field) => host.postMessage({ type: 'chooseFile', field }));
     this.controls = createFormControls((type) => this.submit(type));
     this.tabs = createTabs(this.controls, this.fields);
-    app.append(
-      this.controls.heading,
-      this.tabs.element,
-      createElement('div', { className: 'actions' }, [this.controls.saveButton, this.controls.testButton, createElement('button', { className: 'secondary', text: l10n.t('Cancel'), onClick: () => host.postMessage({ type: 'cancel' }) })]),
-      this.controls.testStatus,
-    );
+    const actions = createElement('div', { className: 'actions' }, [this.controls.saveButton, this.controls.testButton, createElement('button', { className: 'secondary', text: l10n.t('Cancel'), onClick: () => host.postMessage({ type: 'cancel' }) })]);
+    const form = createElement('div', { className: 'form-main' }, [this.controls.heading, this.tabs.element, actions, this.controls.testStatus]);
+    app.append(createElement('div', { className: 'form-layout' }, [form, this.summary.element]));
     this.registerBehavior();
   }
 
@@ -56,15 +56,22 @@ export class ConnectionFormController {
         return;
       case 'fileChosen':
         this.fields.setText(message.field, message.path);
+        this.summary.render(this.controls, this.fields);
         return;
     }
   }
 
   private registerBehavior(): void {
-    const { connectionString, kindSelect, usesSshCheckbox, tlsSelect, readOnlyCheckbox } = this.controls;
+    const { connectionString, driverPicker, usesSshCheckbox, tlsSelect, readOnlyCheckbox } = this.controls;
     connectionString.addEventListener('change', () => this.fillFromConnectionString());
-    kindSelect.addEventListener('change', () => this.suggestDefaultPort());
+    driverPicker.onChange(() => {
+      this.suggestDefaults();
+      this.updateVisibility();
+    });
     this.fields.listenToInput('host', () => this.applySuggestedProtection());
+    this.fields.listenToInput('name', () => this.summary.render(this.controls, this.fields));
+    this.fields.listenToInput('port', () => this.summary.render(this.controls, this.fields));
+    this.fields.listenToInput('databaseFile', () => this.summary.render(this.controls, this.fields));
     usesSshCheckbox.addEventListener('change', () => {
       this.applySuggestedProtection();
       this.updateVisibility();
@@ -77,11 +84,16 @@ export class ConnectionFormController {
     }
   }
 
-  private suggestDefaultPort(): void {
+  // A port or host left as some driver's default follows the driver chosen; one typed by the user stays.
+  private suggestDefaults(): void {
+    const driver = getDriver(this.controls.driverPicker.value);
     const port = this.fields.readText('port');
-    const isDefaultPort = !port || listDrivers().some((driver) => driver.defaultPort === Number(port));
-    if (isDefaultPort) {
-      this.fields.setText('port', String(getDriver(this.controls.kindSelect.value as DriverId).defaultPort));
+    if (!port || listDrivers().some((candidate) => candidate.defaultPort === Number(port))) {
+      this.fields.setText('port', String(driver.defaultPort));
+    }
+    const host = this.fields.readText('host');
+    if (!host || listDrivers().some((candidate) => candidate.defaultHost === host)) {
+      this.fields.setText('host', driver.defaultHost ?? '');
     }
   }
 
@@ -96,31 +108,32 @@ export class ConnectionFormController {
 
   private applyInit(message: Extract<ConnectionFormHostMessage, { type: 'init' }>): void {
     const { isEditing } = message;
-    const { heading, passwordInput, kindSelect } = this.controls;
+    const { heading, passwordInput } = this.controls;
     heading.textContent = isEditing ? l10n.t('Edit Connection') : l10n.t('Add New Connection');
     passwordInput.placeholder = isEditing && message.hasPassword ? l10n.t('Leave empty to keep the current password') : '';
     this.hasChosenProtection = isEditing;
     if (message.input) {
       fillForm(this.controls, this.fields, message.input);
     } else {
-      this.fields.setText('port', String(getDriver(kindSelect.value).defaultPort));
+      this.suggestDefaults();
       this.applySuggestedProtection();
     }
     this.updateVisibility();
   }
 
   private fillFromConnectionString(): void {
-    const { connectionString, stringStatus, kindSelect, passwordInput, tlsSelect } = this.controls;
+    const { connectionString, stringStatus, driverPicker, passwordInput, tlsSelect } = this.controls;
     const parsed = parseConnectionString(connectionString.value);
     if (!parsed) {
-      stringStatus.textContent = connectionString.value.trim() ? l10n.t('This does not look like a postgres:// or mysql:// connection string.') : '';
+      stringStatus.textContent = connectionString.value.trim() ? l10n.t('This does not look like a connection string of a supported database.') : '';
       return;
     }
-    kindSelect.value = parsed.kind;
+    driverPicker.value = parsed.kind;
     this.fields.setText('host', parsed.host);
     this.fields.setText('port', parsed.port);
     this.fields.setText('user', parsed.user);
     this.fields.setText('database', parsed.database);
+    this.fields.setText('databaseFile', parsed.database);
     if (parsed.password) {
       passwordInput.value = parsed.password;
     }
@@ -145,11 +158,38 @@ export class ConnectionFormController {
   }
 
   private updateVisibility(): void {
-    const { caFileRow, sshSection, tlsSelect, usesSshCheckbox, protectionSummary } = this.controls;
+    const { caFileRow, clientCertificateRow, sshSection, tlsSelect, usesSshCheckbox, protectionSummary, driverPicker } = this.controls;
+    this.showConnectionKind(isFileDatabase(driverPicker.value));
+    this.showSignIn();
     caFileRow.hidden = tlsSelect.value !== 'verified';
+    clientCertificateRow.hidden = tlsSelect.value === 'off' || !getDriver(driverPicker.value).capabilities.clientCertificates;
     sshSection.hidden = !usesSshCheckbox.checked;
     this.tabs.setBadge('ssh', usesSshCheckbox.checked ? 'on' : '');
     protectionSummary.textContent = describeProtection(this.controls);
+    this.summary.render(this.controls, this.fields);
+  }
+
+  // A file database has no server: no host, port, user or password, no TLS and no tunnel.
+  private showConnectionKind(isFile: boolean): void {
+    const { networkSection, fileSection, tlsSelect, usesSshCheckbox } = this.controls;
+    networkSection.hidden = isFile;
+    fileSection.hidden = !isFile;
+    tlsSelect.closest('.field')?.toggleAttribute('hidden', isFile);
+    this.tabs.setHidden('ssh', isFile);
+    if (isFile) {
+      usesSshCheckbox.checked = false;
+      tlsSelect.value = 'off';
+    }
+  }
+
+  // A driver that signs in with a file of credentials asks for it in place of a user and password.
+  private showSignIn(): void {
+    const driver = getDriver(this.controls.driverPicker.value);
+    const usesCredentialsFile = driver.authentication === 'credentialsFile';
+    this.controls.signInRow.hidden = usesCredentialsFile;
+    this.controls.credentialsFileRow.hidden = !usesCredentialsFile;
+    const database = getTextFields().database;
+    this.fields.describeField('database', driver.databaseField?.label() ?? database.label, driver.databaseField?.hint() ?? database.hint);
   }
 
   private submit(type: 'save' | 'test'): void {

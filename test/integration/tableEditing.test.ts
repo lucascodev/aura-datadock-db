@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { TEST_ADAPTER_CONTEXT } from '../fixtures/testAdapterContext';
 import { createAdapter } from '../../src/infrastructure/database/factory/createAdapter';
 import { toConnectionTarget } from '../../src/application/connections/saved/toConnectionTarget';
 import { buildRowChangeStatements } from '../../src/application/editing/rows/buildRowChangeStatements';
@@ -20,39 +21,64 @@ interface Engine {
   readonly namespace: string;
   readonly createTable: string;
   readonly otherSessionDelete: string;
+  readonly hasReadOnlySession?: boolean;
+  /** SQL Server runs every statement of a call; there the extension relies on building the changes itself. */
+  readonly limitsChangesToOneStatement?: boolean;
 }
 
-const engines: readonly Engine[] = [
-  {
-    kind: 'postgres',
-    port: process.env.DATADOCK_TEST_POSTGRES_PORT,
-    user: 'datadock',
-    namespace: 'public',
-    createTable: `CREATE TABLE editing_test (
+const postgresEngine = {
+  user: 'datadock',
+  namespace: 'public',
+  createTable: `CREATE TABLE editing_test (
       region TEXT NOT NULL,
       id BIGINT NOT NULL,
       name TEXT,
       note TEXT NOT NULL DEFAULT 'none',
       PRIMARY KEY (region, id)
     )`,
-    otherSessionDelete: `DELETE FROM editing_test WHERE id = 2`,
-  },
-  ...['mysql', 'mariadb'].map((kind): Engine => ({
-    kind,
-    port: kind === 'mysql' ? process.env.DATADOCK_TEST_MYSQL_PORT : process.env.DATADOCK_TEST_MARIADB_PORT,
-    user: 'root',
-    namespace: 'shop',
-    createTable: `CREATE TABLE editing_test (
+  otherSessionDelete: `DELETE FROM editing_test WHERE id = 2`,
+};
+
+const mysqlEngine = {
+  user: 'root',
+  namespace: 'shop',
+  createTable: `CREATE TABLE editing_test (
       region VARCHAR(20) NOT NULL,
       id BIGINT NOT NULL,
       name VARCHAR(200),
       note VARCHAR(200) NOT NULL DEFAULT 'none',
       PRIMARY KEY (region, id)
     )`,
+  otherSessionDelete: `DELETE FROM editing_test WHERE id = 2`,
+};
+
+const engines: readonly Engine[] = [
+  { ...postgresEngine, kind: 'postgres', port: process.env.DATADOCK_TEST_POSTGRES_PORT },
+  { ...mysqlEngine, kind: 'mysql', port: process.env.DATADOCK_TEST_MYSQL_PORT },
+  { ...mysqlEngine, kind: 'mariadb', port: process.env.DATADOCK_TEST_MARIADB_PORT },
+  { ...postgresEngine, kind: 'cockroachdb', port: process.env.DATADOCK_TEST_COCKROACHDB_PORT },
+  { ...postgresEngine, kind: 'yugabytedb', port: process.env.DATADOCK_TEST_YUGABYTEDB_PORT },
+  { ...postgresEngine, kind: 'timescaledb', port: process.env.DATADOCK_TEST_TIMESCALEDB_PORT },
+  { ...mysqlEngine, kind: 'tidb', port: process.env.DATADOCK_TEST_TIDB_PORT, hasReadOnlySession: false },
+  {
+    kind: 'sqlserver',
+    port: process.env.DATADOCK_TEST_SQLSERVER_PORT,
+    user: 'datadock',
+    namespace: 'dbo',
+    createTable: `CREATE TABLE editing_test (
+      region VARCHAR(20) NOT NULL,
+      id BIGINT NOT NULL,
+      name NVARCHAR(200),
+      note NVARCHAR(200) NOT NULL DEFAULT 'none',
+      PRIMARY KEY (region, id)
+    )`,
     otherSessionDelete: `DELETE FROM editing_test WHERE id = 2`,
-  })),
+    hasReadOnlySession: false,
+    limitsChangesToOneStatement: false,
+  },
 ];
 
+const SCHEMA_CHANGE_TIMEOUT_MS = 120_000;
 const BIG_ID = '9007199254740993';
 
 function toTarget(engine: Engine, ssh?: ConnectionTarget['ssh']): ConnectionTarget {
@@ -74,7 +100,8 @@ function toTarget(engine: Engine, ssh?: ConnectionTarget['ssh']): ConnectionTarg
 }
 
 describe.each(engines)('editing data on $kind', (engine) => {
-  describe.skipIf(!engine.port)('against a real database', () => {
+  // Distributed engines run each schema change as a job, which takes seconds.
+  describe.skipIf(!engine.port)('against a real database', { timeout: SCHEMA_CHANGE_TIMEOUT_MS }, () => {
     let adapter: DatabaseAdapter;
     let table: TableDefinition;
 
@@ -87,7 +114,7 @@ describe.each(engines)('editing data on $kind', (engine) => {
     }
 
     beforeAll(async () => {
-      adapter = createAdapter(toTarget(engine));
+      adapter = createAdapter(toTarget(engine), TEST_ADAPTER_CONTEXT);
       await adapter.connect();
       await adapter.runQuery('DROP TABLE IF EXISTS editing_test', 1);
       await adapter.runQuery(engine.createTable, 1);
@@ -207,7 +234,7 @@ describe.each(engines)('editing data on $kind', (engine) => {
       expect(await readRows()).toHaveLength(rowsBefore);
     });
 
-    it('does not run a second statement hidden in a change, without parameters', async () => {
+    it.skipIf(engine.limitsChangesToOneStatement === false)('does not run a second statement hidden in a change, without parameters', async () => {
       const rowsBefore = (await readRows()).length;
       const smuggled = { sql: `UPDATE editing_test SET note = 'x' WHERE 1 = 0; DELETE FROM editing_test`, params: [], preview: '' };
       await expect(adapter.applyStatements([smuggled])).rejects.toThrow();
@@ -229,8 +256,8 @@ describe.each(engines)('editing data on $kind', (engine) => {
       await expect(readRows([{ column: 'region', operator: 'equals', value: 'us' }])).resolves.toHaveLength(1);
     });
 
-    it('refuses to save on a read-only session, at the database', async () => {
-      const readOnly = createAdapter(toTarget(engine));
+    it.skipIf(engine.hasReadOnlySession === false)('refuses to save on a read-only session, at the database', async () => {
+      const readOnly = createAdapter(toTarget(engine), TEST_ADAPTER_CONTEXT);
       await readOnly.connect();
       try {
         await readOnly.enforceReadOnly();
@@ -252,7 +279,7 @@ describe('saving through an SSH tunnel', () => {
       host: 'postgres',
       port: 5432,
     };
-    const adapter = await openAdapter(target, { extraArgs: ['-F', 'none', '-o', `UserKnownHostsFile=${knownHosts}`] });
+    const adapter = await openAdapter(target, TEST_ADAPTER_CONTEXT, { extraArgs: ['-F', 'none', '-o', `UserKnownHostsFile=${knownHosts}`] });
     await adapter.connect();
     try {
       await adapter.runQuery('DROP TABLE IF EXISTS tunnel_editing', 1);

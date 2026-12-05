@@ -1,50 +1,88 @@
 html, body {
   height: 100%;
-  margin: 0;
-  padding: 0;
   overflow: hidden;
-  color: var(--vscode-foreground);
-  background: var(--vscode-editor-background);
-  font-family: var(--vscode-font-family);
-  font-size: var(--vscode-font-size);
 }
 
-[hidden] { display: none !important; }
-
-#app, .tabs { height: 100%; }
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
 
 #app > .tabs {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
 }
 
-.tab-list {
+/* Header: where the table lives and what it is, with the tabs of the screen beside it */
+
+.table-header {
   flex: none;
   display: flex;
-  gap: 2px;
-  padding: 0 8px;
-  border-bottom: 1px solid var(--vscode-panel-border);
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--dd-space-3);
+  padding: var(--dd-space-3) var(--dd-space-4) var(--dd-space-2);
+  border-bottom: 1px solid var(--dd-border);
 }
 
-.tab-list .tab {
+.table-identity {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.table-path { font-size: 0.92em; }
+
+.table-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dd-space-2);
+}
+
+.table-title {
+  margin: 0 4px 0 0;
+  font-size: 1.6em;
+  font-weight: 700;
+}
+
+/* Tab lists inside a tab, such as the sections of Properties, keep the underlined look */
+.tab-list:not(.segmented) {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--dd-border);
+}
+
+.tab-list:not(.segmented) .tab {
+  min-height: 0;
   margin-bottom: -1px;
   padding: 6px 12px;
   border: 0;
   border-bottom: 2px solid transparent;
   border-radius: 0;
-  color: var(--vscode-descriptionForeground);
+  color: var(--dd-muted);
   background: transparent;
 }
 
-.tab-list .tab:hover:not(:disabled) {
-  color: var(--vscode-foreground);
+.tab-list:not(.segmented) .tab:hover:not(:disabled) {
+  color: var(--dd-text);
   background: transparent;
 }
 
-.tab-list .tab.active {
-  color: var(--vscode-foreground);
-  border-bottom-color: var(--vscode-focusBorder);
+.tab-list:not(.segmented) .tab.active {
+  color: var(--dd-text);
+  border-bottom-color: var(--dd-accent);
   font-weight: 600;
+}
+
+.tab-list.segmented .tab {
+  min-height: calc(var(--dd-control-height) - 2px);
+  padding: 0 14px;
 }
 
 #app > .tabs > .tab-panel {
@@ -52,49 +90,11 @@ html, body {
   min-height: 0;
 }
 
-.muted { color: var(--vscode-descriptionForeground); }
-
-button {
-  padding: 2px 8px;
-  border: 1px solid var(--vscode-button-border, transparent);
-  border-radius: 2px;
-  color: var(--vscode-button-foreground);
-  background: var(--vscode-button-background);
-  font: inherit;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-button:hover:not(:disabled) { background: var(--vscode-button-hoverBackground); }
-
-button:disabled { opacity: 0.45; cursor: default; }
-
-button.secondary {
-  color: var(--vscode-button-secondaryForeground);
-  background: var(--vscode-button-secondaryBackground);
-}
-
-button.secondary:hover:not(:disabled) { background: var(--vscode-button-secondaryHoverBackground); }
-
-button.toggle.active {
-  color: var(--vscode-button-foreground);
-  background: var(--vscode-button-background);
-}
-
-button.toggle.active:hover:not(:disabled) { background: var(--vscode-button-hoverBackground); }
-
-button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
-  outline: 1px solid var(--vscode-focusBorder);
-  outline-offset: 1px;
-}
-
-input, select, textarea {
-  padding: 3px 6px;
-  border: 1px solid var(--vscode-input-border, transparent);
-  border-radius: 2px;
-  color: var(--vscode-input-foreground);
-  background: var(--vscode-input-background);
-  font: inherit;
+button.toggle.active,
+button.toggle.active:hover:not(:disabled) {
+  border-color: var(--dd-accent);
+  color: var(--dd-selected-text);
+  background: var(--dd-selected);
 }
 
 .data-tab {
@@ -384,6 +384,7 @@ input, select, textarea {
 
 .column-menu-button {
   flex: none;
+  min-height: 0;
   padding: 0 4px;
   border: 0;
   color: var(--vscode-descriptionForeground);
@@ -451,6 +452,7 @@ input, select, textarea {
 
 .cell-input {
   box-sizing: border-box;
+  min-height: 0;
   width: 100%;
   height: 100%;
   padding: 0 2px;
@@ -608,6 +610,8 @@ input, select, textarea {
 }
 
 .menu-item {
+  justify-content: flex-start;
+  min-height: 26px;
   padding: 3px 10px;
   border: 0;
   color: inherit;
@@ -725,3 +729,137 @@ input, select, textarea {
   stroke: var(--vscode-focusBorder);
   stroke-width: 2.2;
 }
+
+/* Redesign: rounded controls, banners, mode rail with icons and grouped bottom bar */
+
+.filter-bar { padding: var(--dd-space-2) var(--dd-space-4); }
+
+.where-input, .sql-editor { border-radius: var(--dd-radius-sm); }
+
+.chip {
+  padding: 2px 10px;
+  border: 1px solid var(--dd-border);
+  border-radius: 999px;
+  color: var(--dd-text);
+  background: color-mix(in srgb, var(--dd-info) 12%, transparent);
+  font-family: var(--dd-code);
+  font-size: 0.92em;
+}
+
+.notice {
+  margin: 0 var(--dd-space-4) var(--dd-space-2);
+  padding: var(--dd-space-2) var(--dd-space-3);
+  border: 1px solid color-mix(in srgb, var(--dd-warn) 45%, transparent);
+  border-left-width: 1px;
+  border-radius: var(--dd-radius-md);
+  background: color-mix(in srgb, var(--dd-warn) 10%, transparent);
+}
+
+.status { margin: 0 var(--dd-space-4) var(--dd-space-2); }
+
+.status.success { color: var(--dd-ok); }
+
+.data-body { gap: var(--dd-space-2); padding: 0 var(--dd-space-4); border-top: 0; }
+
+.mode-rail {
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-lg);
+  align-self: flex-start;
+}
+
+.mode-button {
+  flex-direction: column;
+  gap: 2px;
+  width: 52px;
+  min-height: 0;
+  padding: 6px 0;
+  border-radius: var(--dd-radius-md);
+  font-size: 0.82em;
+  writing-mode: horizontal-tb;
+  transform: none;
+}
+
+.mode-button .icon { width: 16px; height: 16px; }
+
+.mode-button.active { color: var(--dd-selected-text); background: var(--dd-selected); }
+
+.grid-scroller {
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-md);
+}
+
+.column-label .badge-type { margin-left: 2px; }
+
+.key-badge {
+  padding: 0 4px;
+  border-radius: var(--dd-radius-sm);
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  font-size: 0.78em;
+  font-weight: 700;
+}
+
+.value-panel {
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-lg);
+  background: var(--dd-raised);
+}
+
+.value-editor { border-radius: var(--dd-radius-sm); }
+
+.bottom-bar {
+  margin: var(--dd-space-2) var(--dd-space-4) var(--dd-space-2);
+  padding: 6px var(--dd-space-2);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-lg);
+  background: var(--dd-raised);
+}
+
+.bar-group + .bar-group {
+  padding-left: var(--dd-space-2);
+  border-left: 1px solid var(--dd-border);
+}
+
+.sql-panel {
+  margin: 0 var(--dd-space-4) var(--dd-space-2);
+  border: 1px solid var(--dd-border);
+  border-radius: var(--dd-radius-lg);
+}
+
+.properties-tab, .diagram-tab { padding: var(--dd-space-2) var(--dd-space-4); }
+
+.properties-table { border: 1px solid var(--dd-border); border-radius: var(--dd-radius-md); }
+
+/* The divider between the rows and the value panel, which drags to resize the panel. */
+.resize-handle {
+  flex: none;
+  align-self: stretch;
+  position: relative;
+  width: 8px;
+  margin: 0 calc(-1 * var(--dd-space-2) / 2);
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.resize-handle::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 2px;
+  border-radius: 1px;
+  background: transparent;
+  transition: background 0.1s;
+}
+
+.resize-handle:hover::after,
+.resize-handle:focus-visible::after,
+.resize-handle.dragging::after {
+  background: var(--vscode-focusBorder);
+}
+
+.resize-handle:focus-visible { outline: none; }
+
+.resize-handle:has(+ .value-panel[hidden]) { display: none; }

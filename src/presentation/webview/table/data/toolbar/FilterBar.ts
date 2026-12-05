@@ -5,7 +5,9 @@ import { createElement } from '../../../shared/dom/createElement';
 import { l10n } from '../../../../../domain/i18n/translation/l10n';
 import { createFilterCompletionSource } from '../../sqlField/completion/createFilterCompletionSource';
 import { createQueryCompletionSource } from '../../sqlField/completion/createQueryCompletionSource';
+import { whenEnabled } from '../../sqlField/completion/whenEnabled';
 import { SqlField } from '../../sqlField/editor/SqlField';
+import { describeDataModel } from '../../../../../drivers/dataModel/traits/describeDataModel';
 import type { DataTabState } from '../state/DataTabState';
 
 interface FilterBarCallbacks {
@@ -22,6 +24,7 @@ export class FilterBar {
   private readonly sqlButton = createElement('button', { className: 'secondary toggle', text: l10n.t('Show SQL'), title: l10n.t('Show the SQL of this view below the rows'), onClick: () => this.callbacks.onToggleSql() });
   private readonly valueButton = createElement('button', { className: 'secondary toggle', text: l10n.t('Value'), title: l10n.t('Show or hide the value panel'), onClick: () => this.callbacks.onToggleValue() });
   private schema?: NamespaceSchema;
+  private isDocument = false;
 
   constructor(
     private readonly state: DataTabState,
@@ -33,11 +36,15 @@ export class FilterBar {
       placeholder: l10n.t('Enter an SQL expression to filter the rows (use Ctrl+Space)'),
       wrapsLines: true,
       submitKey: 'Enter',
-      completions: createFilterCompletionSource({
-        wholeQuery: createQueryCompletionSource(() => this.schema),
-        getKind: () => this.schema?.kind ?? '',
-        getColumns: () => this.state.columns,
-      }),
+      // SQL suggestions mean nothing in the filter document of a collection.
+      completions: whenEnabled(
+        () => !this.isDocument,
+        createFilterCompletionSource({
+          wholeQuery: createQueryCompletionSource(() => this.schema),
+          getKind: () => this.schema?.kind ?? '',
+          getColumns: () => this.state.columns,
+        }),
+      ),
       onChange: (value) => this.forgetFilterWhenEmptied(value),
       onSubmit: () => this.apply(),
     });
@@ -55,7 +62,18 @@ export class FilterBar {
 
   setSchema(schema: NamespaceSchema): void {
     this.schema = schema;
+    const { filterSyntax, containerKind } = describeDataModel(schema.kind);
+    this.isDocument = filterSyntax !== 'sql';
     this.field.setDriver(schema.kind);
+    // The SQL of the view and SQL suggestions mean nothing for a collection, which takes a filter document instead.
+    this.sqlButton.hidden = this.isDocument;
+    if (filterSyntax === 'pattern') {
+      this.field.setHint(l10n.t('Enter a pattern of key names, such as user:1*'), l10n.t('Pattern of the keys'));
+    } else if (containerKind === 'index') {
+      this.field.setHint(l10n.t('Enter a Query DSL query, such as {"match": {"status": "paid"}}'), l10n.t('Query of the index'));
+    } else if (this.isDocument) {
+      this.field.setHint(l10n.t('Enter a filter document, such as {"status": "paid"}'), l10n.t('Filter document of the collection'));
+    }
   }
 
   render(): void {
@@ -85,7 +103,7 @@ export class FilterBar {
 
   private apply(): void {
     const text = this.field.value.trim();
-    if (isWholeQuery(this.schema?.kind ?? '', text)) {
+    if (!this.isDocument && isWholeQuery(this.schema?.kind ?? '', text)) {
       this.field.value = '';
       this.state.whereExpression = '';
       this.callbacks.onWholeQuery(text);

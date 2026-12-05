@@ -1,5 +1,6 @@
 import { type ConnectionSourceKind, type ConnectionTarget } from '../../../domain/connection/model/ConnectionTarget';
 import { isReachable } from '../../../domain/connection/rules/isReachable';
+import { isMissingPassword } from '../readiness/isMissingPassword';
 import type { ConnectionSource } from '../../../domain/connection/ports/ConnectionSource';
 import type { DatabaseAdapter } from '../../../domain/database/ports/DatabaseAdapter';
 import { explainConnectionFailure } from '../guidance/explainConnectionFailure';
@@ -96,7 +97,7 @@ export class ConnectionManager {
     if (!isReachable(target)) {
       return Promise.reject(new Error(l10n.t('The database port of {0} is not published to the host', target.name)));
     }
-    if (target.password === undefined) {
+    if (isMissingPassword(target)) {
       return Promise.reject(new MissingPasswordError(target));
     }
 
@@ -191,5 +192,5 @@ export class ConnectionManager {
 }
 
 function canBecomeActiveAutomatically(target: ConnectionTarget): boolean {
-  return target.source === 'docker' && isReachable(target) && target.password !== undefined;
+  return target.source === 'docker' && isReachable(target) && !isMissingPassword(target);
 }

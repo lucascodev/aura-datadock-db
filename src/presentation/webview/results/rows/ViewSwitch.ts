@@ -1,5 +1,6 @@
 import { l10n } from '../../../../domain/i18n/translation/l10n';
 import { createElement } from '../../shared/dom/createElement';
+import { createIconButton } from '../../shared/dom/createIconButton';
 import type { ChartView } from '../chart/ChartView';
 import type { ResultGrid } from '../grid/ResultGrid';
 import type { ResultView } from '../model/ResultView';
@@ -18,14 +19,11 @@ export class ViewSwitch {
     private readonly gridTools: HTMLElement,
     private readonly chart: ChartView,
   ) {
-    this.buttons = VIEWS.map((view) =>
-      createElement('button', {
-        className: 'view-button',
-        text: view === 'grid' ? l10n.t('Grid') : l10n.t('Chart'),
-        onClick: () => this.show(view),
-      }),
-    );
-    this.element = createElement('span', { className: 'view-switch' }, this.buttons);
+    this.buttons = VIEWS.map((view) => {
+      const text = view === 'grid' ? l10n.t('Grid') : l10n.t('Chart');
+      return createIconButton({ icon: view === 'grid' ? 'grid' : 'chartBar', text, title: text, onClick: () => this.show(view) });
+    });
+    this.element = createElement('span', { className: 'segmented view-switch' }, this.buttons);
     this.element.setAttribute('role', 'group');
     this.element.setAttribute('aria-label', l10n.t('Show the result as'));
   }

@@ -1,6 +1,6 @@
 import type { DriverId } from '../../../../domain/driver/model/DriverId';
-import type { SqlDialect } from '../../../../domain/driver/model/SqlDialect';
-import { getDriver } from '../../../../drivers/catalog/getDriver';
+import { getSqlDialect } from '../../../../drivers/sql/getSqlDialect';
+import type { LexicalRules } from '../../../../domain/dialect/model/LexicalRules';
 import type { SqlStatement } from '../../model/SqlStatement';
 
 const STRING_PLACEHOLDER = " '?' ";
@@ -13,8 +13,17 @@ const WORD_CHARACTER = /\w/;
 
 const CONDITIONAL_COMMENT_OPENING = /^\/\*M?!\d*/;
 
+const LINE_BREAK = '\n';
+
+// The body of a trigger is a block of statements, each ending in a semicolon, between BEGIN and END.
+const TRIGGER_OPENING = /^\s*create\b[^(;]*?\btrigger\b/i;
+
+const BLOCK_OPENING = /\b(?:begin|case)\b/gi;
+
+const BLOCK_CLOSING = /\bend\b/gi;
+
 export function scanStatements(sql: string, kind?: DriverId): SqlStatement[] {
-  return new SqlScanner(sql, kind ? getDriver(kind).dialect : undefined).scan();
+  return new SqlScanner(sql, kind ? getSqlDialect(kind) : undefined).scan();
 }
 
 class SqlScanner {
@@ -24,11 +33,16 @@ class SqlScanner {
   private end = 0;
   private isInsideConditionalComment = false;
   private readonly statements: SqlStatement[] = [];
+  private readonly batchSeparator?: RegExp;
 
   constructor(
     private readonly sql: string,
-    private readonly dialect?: SqlDialect,
-  ) {}
+    private readonly dialect?: LexicalRules,
+  ) {
+    const separator = dialect?.batchSeparator;
+    // The separator stands alone on its line, optionally with a repeat count, as in "GO 5".
+    this.batchSeparator = separator ? new RegExp(String.raw`[ \t]*${separator}(?:[ \t]+\d+)?[ \t]*(?=\r?\n|$)`, 'iy') : undefined;
+  }
 
   scan(): SqlStatement[] {
     while (this.position < this.sql.length) {
@@ -53,14 +67,35 @@ class SqlScanner {
       this.skipQuoted(char, STRING_PLACEHOLDER);
     } else if (char === '"' || char === '`') {
       this.skipQuoted(char, IDENTIFIER_PLACEHOLDER);
+    } else if (char === '[' && this.dialect?.hasBracketIdentifiers) {
+      this.skipQuoted(']', IDENTIFIER_PLACEHOLDER);
+    } else if (this.readBatchSeparator()) {
+      this.consumeBatchSeparator();
     } else if (dollarTag) {
       this.skipDollarQuoted(dollarTag);
+    } else if (char === ';' && (this.isInsideTriggerBody() || this.dialect?.blockStatementOpening?.test(this.sanitized))) {
+      this.consumePlainCharacter(char);
     } else if (char === ';') {
       this.position++;
       this.finishStatement(this.position);
     } else {
       this.consumePlainCharacter(char);
     }
+  }
+
+  private readBatchSeparator(): RegExpExecArray | null {
+    const isLineStart = this.position === 0 || this.sql[this.position - 1] === LINE_BREAK;
+    if (!this.batchSeparator || !isLineStart) {
+      return null;
+    }
+    this.batchSeparator.lastIndex = this.position;
+    return this.batchSeparator.exec(this.sql);
+  }
+
+  private consumeBatchSeparator(): void {
+    const from = this.position;
+    this.position += this.readBatchSeparator()?.[0].length ?? 0;
+    this.finishStatement(from);
   }
 
   private consumeBlockComment(): void {
@@ -143,7 +178,7 @@ class SqlScanner {
     if (this.dialect?.backslashEscapes === 'all-strings') {
       return quote !== '`';
     }
-    if (quote !== "'") {
+    if (quote !== "'" || this.dialect?.backslashEscapes === 'none') {
       return false;
     }
     return this.dialect?.backslashEscapes === 'escape-strings-only' ? this.isEscapeStringPrefix() : true;
@@ -153,6 +188,15 @@ class SqlScanner {
     const previous = this.sql[this.position - 1];
     const beforePrevious = this.sql[this.position - 2] ?? '';
     return (previous === 'E' || previous === 'e') && !WORD_CHARACTER.test(beforePrevious);
+  }
+
+  // CASE also closes with END, so it counts as a block to keep the END of a CASE from closing the trigger.
+  private isInsideTriggerBody(): boolean {
+    if (!TRIGGER_OPENING.test(this.sanitized)) {
+      return false;
+    }
+    const openings = this.sanitized.match(BLOCK_OPENING)?.length ?? 0;
+    return openings > (this.sanitized.match(BLOCK_CLOSING)?.length ?? 0);
   }
 
   private markSignificant(from: number): void {

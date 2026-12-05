@@ -1,9 +1,11 @@
+import { getDriver } from '../../../../drivers/catalog/getDriver';
+import { describeDataModel } from '../../../../drivers/dataModel/traits/describeDataModel';
 import * as vscode from 'vscode';
-import { classifyQuery } from '../../../../application/query/analysis/classification/classifyQuery';
+import { classifyQueryText } from '../../../../application/query/language/classifyQueryText';
 import { selectTableNeighborhood } from '../../../../application/diagram/building/selectTableNeighborhood';
 import { buildRowChangeStatements } from '../../../../application/editing/rows/buildRowChangeStatements';
-import { buildTablePageQuery } from '../../../../application/editing/tableQuery/buildTablePageQuery';
-import { buildTableSelect } from '../../../../application/editing/tableQuery/buildTableSelect';
+import { buildBrowsePage } from '../../../../application/editing/browsing/buildBrowsePage';
+import { buildBrowseSelect } from '../../../../application/editing/browsing/buildBrowseSelect';
 import { describeEditability } from '../../../../application/editing/rows/describeEditability';
 import { isColumnEditable } from '../../../../application/editing/rows/isColumnEditable';
 import type { RowChange } from '../../../../application/editing/model/RowChange';
@@ -12,7 +14,7 @@ import { formatValue } from '../../../../application/format/text/formatValue';
 import { decideQueryGuard } from '../../../../application/query/execution/decideQueryGuard';
 import { findIncomingReferences } from '../../../../application/schema/relationships/findIncomingReferences';
 import { renderDdl } from '../../../../application/schema/rendering/ddl/renderDdl';
-import { scanStatements } from '../../../../application/query/analysis/statements/scanStatements';
+import { scanQueryStatements } from '../../../../application/query/language/scanQueryStatements';
 import type { ConnectionTarget } from '../../../../domain/connection/model/ConnectionTarget';
 import type { DatabaseAdapter } from '../../../../domain/database/ports/DatabaseAdapter';
 import type { NamespaceSchema } from '../../../../domain/schema/model/NamespaceSchema';
@@ -20,10 +22,11 @@ import type { CellValue, ParameterizedStatement } from '../../../../domain/datab
 import type { TableDefinition } from '../../../../domain/schema/model/TableDefinition';
 import { renderWebviewHtml } from '../shared/renderWebviewHtml';
 import { webviewResourceRoots } from '../shared/webviewResourceRoots';
-import type { TableColumnView, TableEditorHostMessage, TableEditorWebviewMessage, TablePropertiesView } from '../../../contracts/TableEditorMessages';
+import type { TableColumnView, TableEditorHostMessage, TableEditorWebviewMessage, TableHeaderView, TablePropertiesView } from '../../../contracts/TableEditorMessages';
 import { l10n } from '../../../../domain/i18n/translation/l10n';
 import type { TableEditorDependencies, TableEditorOptions } from '../model/TableEditorDependencies';
 import { findTable } from './findTable';
+import { readServerVersion } from './readServerVersion';
 
 const VIEW_TYPE = 'auraDataDockDb.tableEditor';
 const PENDING_TITLE_PREFIX = '● ';
@@ -94,6 +97,13 @@ export class TableEditorPanel {
       type: 'init',
       title: `${table.namespace}.${table.name}`,
       tableName: table.name,
+      header: {
+        connectionName: target.name,
+        namespace: table.namespace,
+        kind: describeContainer(table, target),
+        driverLabel: getDriver(target.kind).label,
+        isReadOnly: this.dependencies.isReadOnly(target),
+      },
       columns: table.columns.map((column) => this.toColumnView(column)),
       primaryKey: table.primaryKey,
       editability: describeEditability(table, target.kind, this.dependencies.isReadOnly(target)),
@@ -103,13 +113,18 @@ export class TableEditorPanel {
       properties: this.buildProperties(),
     });
     this.shouldAddRow = false;
+    void readServerVersion(this.dependencies, target).then((version) => {
+      if (version) {
+        this.post({ type: 'serverVersion', version });
+      }
+    });
   }
 
   private buildProperties(): TablePropertiesView {
     return {
       table: this.table,
       incomingReferences: findIncomingReferences(this.schema, this.table.name),
-      ddl: renderDdl(this.schema, { tableNames: [this.table.name] }),
+      ddl: getDriver(this.target.kind).dataModel === 'relational' ? renderDdl(this.schema, { tableNames: [this.table.name] }) : undefined,
       diagramSchema: selectTableNeighborhood(this.schema, this.table.name),
     };
   }
@@ -161,7 +176,7 @@ export class TableEditorPanel {
     try {
       await this.refreshDefinition();
       const adapter = await this.dependencies.getAdapter(this.target.id);
-      const { page, count } = buildTablePageQuery(this.table, this.target.kind, request);
+      const { page, count } = buildBrowsePage(this.table, this.target.kind, request);
       const result = await adapter.queryPage(page);
       if (requestId !== this.lastPageRequestId) {
         return;
@@ -196,18 +211,18 @@ export class TableEditorPanel {
 
   private async runSql(sql: string, limit: number): Promise<void> {
     try {
-      const classification = classifyQuery(sql, this.target.kind);
+      const classification = classifyQueryText(sql, this.target.kind);
       if (classification.statementCount !== 1 || classification.risk !== 'read') {
         const hasRun = await this.dependencies.runScript(this.target, sql);
         this.post(hasRun ? { type: 'scriptFinished' } : { type: 'failed', message: '' });
         return;
       }
-      const [statement] = scanStatements(sql, this.target.kind);
+      const [statement] = scanQueryStatements(sql, this.target.kind);
       const adapter = await this.dependencies.getAdapter(this.target.id);
       const result = await adapter.runQuery(statement.text, limit);
       this.post({
         type: 'customResult',
-        result: { sql: statement.text, columns: result.columns, rows: toCellRows(result.rows), isTruncated: result.truncated, durationMs: result.durationMs },
+        result: { sql: statement.text, columns: result.columns, columnTypes: result.columnTypes, rows: toCellRows(result.rows), isTruncated: result.truncated, durationMs: result.durationMs },
       });
     } catch (error) {
       this.post({ type: 'failed', message: toMessage(error) });
@@ -216,7 +231,7 @@ export class TableEditorPanel {
 
   private async runChart(sql: string): Promise<void> {
     try {
-      const classification = classifyQuery(sql, this.target.kind);
+      const classification = classifyQueryText(sql, this.target.kind);
       if (classification.statementCount !== 1 || classification.risk !== 'read') {
         this.post({ type: 'failed', message: l10n.t('A chart needs a single query that reads data.') });
         return;
@@ -230,7 +245,7 @@ export class TableEditorPanel {
 
   private async exportData(selection: TableRowSelection): Promise<void> {
     try {
-      await this.dependencies.exportRows(this.target, this.table, buildTableSelect(this.table, this.target.kind, selection));
+      await this.dependencies.exportRows(this.target, this.table, buildBrowseSelect(this.table, this.target.kind, selection));
     } catch (error) {
       this.post({ type: 'failed', message: toMessage(error) });
     }
@@ -254,7 +269,7 @@ export class TableEditorPanel {
       this.updateTitle();
       this.post({ type: 'saved', affectedRows });
       await this.dependencies.recordHistory({
-        sql: joinPreviews(statements),
+        sql: joinPreviews(statements, this.target),
         connectionKey: this.target.key,
         connectionName: this.target.name,
         executedAt: startedAt,
@@ -290,7 +305,9 @@ export class TableEditorPanel {
 
   private async preview(changes: readonly RowChange[]): Promise<void> {
     try {
-      await this.dependencies.openSql(this.target, `-- ${l10n.t('Preview of the pending changes. Save Changes runs them in a transaction.')}\n${joinPreviews(this.buildStatements(changes))}\n`);
+      const { lineComment } = describeDataModel(this.target.kind);
+      const header = `${lineComment} ${l10n.t('Preview of the pending changes. Save Changes runs them in a transaction.')}`;
+      await this.dependencies.openSql(this.target, `${header}\n${joinPreviews(this.buildStatements(changes), this.target)}\n`);
     } catch (error) {
       this.post({ type: 'failed', message: toMessage(error) });
     }
@@ -301,8 +318,15 @@ function toCellRows(rows: readonly (readonly unknown[])[]): CellValue[][] {
   return rows.map((row) => row.map((value) => (value === null || value === undefined ? null : formatValue(value))));
 }
 
-function joinPreviews(statements: readonly ParameterizedStatement[]): string {
-  return statements.map((statement) => `${statement.preview};`).join('\n');
+// Console requests have no terminator, so a blank line keeps them apart.
+function joinPreviews(statements: readonly ParameterizedStatement[], target: ConnectionTarget): string {
+  const { statementTerminator } = describeDataModel(target.kind);
+  return statements.map((statement) => `${statement.preview}${statementTerminator}`).join(statementTerminator ? '\n' : '\n\n');
+}
+
+function describeContainer(table: TableDefinition, target: ConnectionTarget): TableHeaderView['kind'] {
+  const { containerKind } = describeDataModel(target.kind);
+  return containerKind === 'table' ? table.kind : containerKind;
 }
 
 function describeChanges(changes: readonly RowChange[], target: ConnectionTarget): string {

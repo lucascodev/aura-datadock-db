@@ -2,7 +2,7 @@
   "name": "aura-datadock-db",
   "displayName": "%extension.displayName%",
   "description": "%extension.description%",
-  "version": "0.1.7",
+  "version": "0.2.0",
   "publisher": "lucascodev",
   "author": {
     "name": "Lucas Pereira dos Reis"
@@ -24,6 +24,32 @@
     "postgres",
     "mysql",
     "mariadb",
+    "cockroachdb",
+    "yugabytedb",
+    "tidb",
+    "sql server",
+    "mssql",
+    "mongodb",
+    "timescaledb",
+    "supabase",
+    "neon",
+    "risingwave",
+    "materialize",
+    "percona",
+    "starrocks",
+    "aurora",
+    "sqlite",
+    "trino",
+    "clickhouse",
+    "duckdb",
+    "oracle",
+    "cassandra",
+    "scylladb",
+    "elasticsearch",
+    "opensearch",
+    "redis",
+    "valkey",
+    "bigquery",
     "sql",
     "mcp",
     "ai",
@@ -148,6 +174,22 @@
         "category": "Aura DataDock DB"
       },
       {
+        "command": "auraDataDockDb.chooseAiProvider",
+        "title": "%command.chooseAiProvider.title%",
+        "category": "Aura DataDock DB",
+        "icon": "$(hubot)"
+      },
+      {
+        "command": "auraDataDockDb.installDriverFromFile",
+        "title": "%command.installDriverFromFile.title%",
+        "category": "Aura DataDock DB"
+      },
+      {
+        "command": "auraDataDockDb.removeDownloadedDrivers",
+        "title": "%command.removeDownloadedDrivers.title%",
+        "category": "Aura DataDock DB"
+      },
+      {
         "command": "auraDataDockDb.runFile",
         "title": "%command.runFile.title%",
         "category": "Aura DataDock DB",
@@ -234,6 +276,12 @@
         "title": "%command.disconnect.title%",
         "category": "Aura DataDock DB",
         "icon": "$(debug-disconnect)"
+      },
+      {
+        "command": "auraDataDockDb.showPortHint",
+        "title": "%command.showPortHint.title%",
+        "category": "Aura DataDock DB",
+        "icon": "$(info)"
       },
       {
         "command": "auraDataDockDb.activateConnection",
@@ -325,6 +373,11 @@
           "group": "navigation@3"
         },
         {
+          "command": "auraDataDockDb.chooseAiProvider",
+          "when": "view == auraDataDockDb.connections",
+          "group": "ai@1"
+        },
+        {
           "command": "auraDataDockDb.refresh",
           "when": "view == auraDataDockDb.connections",
           "group": "navigation@4"
@@ -367,6 +420,11 @@
           "group": "inline"
         },
         {
+          "command": "auraDataDockDb.generateSql",
+          "when": "view == auraDataDockDb.connections && viewItem =~ /^connection-.*-ready$/",
+          "group": "inline"
+        },
+        {
           "command": "auraDataDockDb.newQuery",
           "when": "view == auraDataDockDb.connections && viewItem =~ /^(connection-.*-ready|database)$/",
           "group": "1_connection@1"
@@ -387,6 +445,11 @@
           "group": "2_manage@1"
         },
         {
+          "command": "auraDataDockDb.showPortHint",
+          "when": "view == auraDataDockDb.connections && viewItem == connection-docker-unreachable",
+          "group": "2_manage@1"
+        },
+        {
           "command": "auraDataDockDb.setPassword",
           "when": "view == auraDataDockDb.connections && viewItem =~ /^connection-/",
           "group": "2_manage@2"
@@ -403,113 +466,117 @@
         },
         {
           "command": "auraDataDockDb.createTable",
-          "when": "view == auraDataDockDb.schema && viewItem == namespace",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^namespace .*editStructure/",
           "group": "inline"
         },
         {
           "command": "auraDataDockDb.createTable",
-          "when": "view == auraDataDockDb.schema && viewItem == namespace",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^namespace .*editStructure/",
           "group": "1_schema@1"
         },
         {
           "command": "auraDataDockDb.showDiagram",
-          "when": "view == auraDataDockDb.schema && viewItem == namespace",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^namespace( |$)/",
           "group": "1_schema@2"
         },
         {
           "command": "auraDataDockDb.exportSchema",
-          "when": "view == auraDataDockDb.schema && viewItem == namespace",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^namespace( |$)/",
           "group": "1_schema@3"
         },
         {
           "command": "auraDataDockDb.addRow",
-          "when": "view == auraDataDockDb.schema && viewItem == table",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^table .*editRows/",
           "group": "inline"
         },
         {
           "command": "auraDataDockDb.openTable",
-          "when": "view == auraDataDockDb.schema && viewItem =~ /^(table|view)$/",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^(table|view)( |$)/",
           "group": "1_data@1"
         },
         {
           "command": "auraDataDockDb.addRow",
-          "when": "view == auraDataDockDb.schema && viewItem == table",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^table .*editRows/",
           "group": "1_data@2"
         },
         {
           "command": "auraDataDockDb.newTableQuery",
-          "when": "view == auraDataDockDb.schema && viewItem =~ /^(table|view)$/",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^(table|view)( |$)/",
           "group": "1_data@3"
         },
         {
           "command": "auraDataDockDb.addColumn",
-          "when": "view == auraDataDockDb.schema && viewItem == table",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^table .*editStructure/",
           "group": "2_structure@1"
         },
         {
           "command": "auraDataDockDb.renameTable",
-          "when": "view == auraDataDockDb.schema && viewItem == table",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^table .*editStructure/",
           "group": "2_structure@2"
         },
         {
           "command": "auraDataDockDb.showTableDdl",
-          "when": "view == auraDataDockDb.schema && viewItem =~ /^(table|view)$/",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^(table|view) .*relational/",
           "group": "2_structure@3"
         },
         {
           "command": "auraDataDockDb.exportTable",
-          "when": "view == auraDataDockDb.schema && viewItem =~ /^(table|view)$/",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^(table|view)( |$)/",
           "group": "3_export@1"
         },
         {
           "command": "auraDataDockDb.copySelect",
-          "when": "view == auraDataDockDb.schema && viewItem =~ /^(table|view)$/",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^(table|view)( |$)/",
           "group": "3_export@2"
         },
         {
           "command": "auraDataDockDb.truncateTable",
-          "when": "view == auraDataDockDb.schema && viewItem == table",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^table .*editStructure/",
           "group": "4_danger@1"
         },
         {
           "command": "auraDataDockDb.dropTable",
-          "when": "view == auraDataDockDb.schema && viewItem =~ /^(table|view)$/",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^(table|view) .*editStructure/",
           "group": "4_danger@2"
         },
         {
           "command": "auraDataDockDb.renameColumn",
-          "when": "view == auraDataDockDb.schema && viewItem == column",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^column .*editStructure/",
           "group": "1_column@1"
         },
         {
           "command": "auraDataDockDb.createIndex",
-          "when": "view == auraDataDockDb.schema && viewItem == column",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^column .*editStructure/",
           "group": "1_column@2"
         },
         {
           "command": "auraDataDockDb.dropColumn",
-          "when": "view == auraDataDockDb.schema && viewItem == column",
+          "when": "view == auraDataDockDb.schema && viewItem =~ /^column .*editStructure/",
           "group": "2_danger@1"
         }
       ],
       "editor/title": [
         {
           "command": "auraDataDockDb.runQuery",
-          "when": "editorLangId == sql",
+          "when": "editorLangId == sql || auraDataDockDb.isBoundQueryDocument",
           "group": "navigation"
         },
         {
           "command": "auraDataDockDb.runFile",
-          "when": "editorLangId == sql",
+          "when": "editorLangId == sql || auraDataDockDb.isBoundQueryDocument",
           "group": "navigation"
         },
         {
           "command": "auraDataDockDb.explainQuery",
-          "when": "editorLangId == sql",
+          "when": "editorLangId == sql || auraDataDockDb.isBoundQueryDocument",
           "group": "navigation"
         }
       ],
       "commandPalette": [
+        {
+          "command": "auraDataDockDb.showPortHint",
+          "when": "false"
+        },
         {
           "command": "auraDataDockDb.openTable",
           "when": "false"
@@ -593,13 +660,13 @@
         "command": "auraDataDockDb.runQuery",
         "key": "ctrl+enter",
         "mac": "cmd+enter",
-        "when": "editorTextFocus && editorLangId == sql"
+        "when": "editorTextFocus && (editorLangId == sql || auraDataDockDb.isBoundQueryDocument)"
       },
       {
         "command": "auraDataDockDb.runFile",
         "key": "ctrl+shift+enter",
         "mac": "cmd+shift+enter",
-        "when": "editorTextFocus && editorLangId == sql"
+        "when": "editorTextFocus && (editorLangId == sql || auraDataDockDb.isBoundQueryDocument)"
       }
     ],
     "configuration": {
@@ -627,19 +694,31 @@
           "description": "%setting.dockerHost.description%",
           "scope": "machine"
         },
+        "auraDataDockDb.drivers.registry": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "%setting.drivers.registry.description%",
+          "scope": "machine"
+        },
         "auraDataDockDb.ai.provider": {
           "type": "string",
           "enum": [
             "vscode",
             "anthropic",
             "openai",
-            "ollama"
+            "ollama",
+            "claudeCode",
+            "codex",
+            "gemini"
           ],
           "enumDescriptions": [
             "%setting.ai.provider.enum.vscode%",
             "%setting.ai.provider.enum.anthropic%",
             "%setting.ai.provider.enum.openai%",
-            "%setting.ai.provider.enum.ollama%"
+            "%setting.ai.provider.enum.ollama%",
+            "%setting.ai.provider.enum.claudeCode%",
+            "%setting.ai.provider.enum.codex%",
+            "%setting.ai.provider.enum.gemini%"
           ],
           "default": "vscode",
           "description": "%setting.ai.provider.description%",
@@ -707,6 +786,34 @@
         "id": "auraDataDockDb.mcp",
         "label": "Aura DataDock DB"
       }
+    ],
+    "languages": [
+      {
+        "id": "datadock-search-console",
+        "aliases": [
+          "Search Console"
+        ],
+        "configuration": "./media/syntaxes/searchConsole.language-configuration.json"
+      },
+      {
+        "id": "datadock-redis",
+        "aliases": [
+          "Redis"
+        ],
+        "configuration": "./media/syntaxes/redis.language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "datadock-search-console",
+        "scopeName": "source.datadock-search-console",
+        "path": "./media/syntaxes/searchConsole.tmLanguage.json"
+      },
+      {
+        "language": "datadock-redis",
+        "scopeName": "source.datadock-redis",
+        "path": "./media/syntaxes/redis.tmLanguage.json"
+      }
     ]
   },
   "scripts": {
@@ -719,30 +826,39 @@
     "package": "vsce package --no-dependencies",
     "publish:vsce": "vsce publish --no-dependencies",
     "publish:ovsx": "ovsx publish --no-dependencies",
-    "test:integration": "node scripts/runIntegrationTests.mjs"
+    "test:integration": "node scripts/runIntegrationTests.mjs",
+    "drivers:manifest": "node scripts/buildDriverManifest.mjs"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",
     "@codemirror/commands": "^6.11.1",
+    "@codemirror/lang-javascript": "^6.2.5",
     "@codemirror/lang-sql": "^6.10.0",
     "@codemirror/language": "^6.13.1",
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.43.15",
     "@lezer/highlight": "^1.2.5",
     "@modelcontextprotocol/sdk": "^1.32.2",
+    "@redis/client": "6.4.0",
+    "cassandra-driver": "4.10.0",
     "echarts": "^6.1.0",
+    "mongodb": "^7.10.0",
     "mysql2": "^3.24.6",
     "pg": "^8.23.1",
     "pg-cursor": "^2.22.1",
+    "tedious": "^20.4.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@duckdb/node-api": "2.0.1-r.1",
     "@types/node": "^22.20.5",
+    "@types/oracledb": "26.0.1",
     "@types/pg": "^8.23.1",
     "@types/pg-cursor": "^2.7.2",
     "@types/vscode": "~1.101.0",
     "@vscode/vsce": "^4.1.0",
     "esbuild": "^0.28.2",
+    "oracledb": "26.1.0",
     "ovsx": "^1.3.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.0"

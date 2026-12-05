@@ -9,16 +9,15 @@ export class HostMessageReceiver {
   constructor(private readonly screen: TableScreen) {}
 
   handle(message: TableEditorHostMessage): void {
+    if (this.handleHeader(message)) {
+      return;
+    }
     switch (message.type) {
       case 'init':
         this.applyInit(message);
         return;
       case 'page':
         this.showPage(message);
-        return;
-      case 'count':
-        this.screen.state.total = message.total;
-        this.screen.renderDetails();
         return;
       case 'saved':
         this.finishSave(message.affectedRows);
@@ -39,12 +38,27 @@ export class HostMessageReceiver {
     }
   }
 
+  private handleHeader(message: TableEditorHostMessage): boolean {
+    if (message.type === 'count') {
+      this.screen.state.total = message.total;
+      this.screen.header.setRowCount(message.total);
+      this.screen.renderDetails();
+      return true;
+    }
+    if (message.type === 'serverVersion') {
+      this.screen.header.setServerVersion(message.version);
+      return true;
+    }
+    return false;
+  }
+
   private applyInit(message: InitMessage): void {
     const { state, host, propertiesTab, diagramTab } = this.screen;
     const isFirstInit = state.columns.length === 0;
     state.columns = message.columns;
     state.primaryKey = message.primaryKey;
     state.editability = message.editability;
+    this.screen.header.render(message.tableName, message.header);
     if (isFirstInit) {
       state.limit = message.pageSize;
     }

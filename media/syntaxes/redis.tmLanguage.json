@@ -1,0 +1,33 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Redis",
+  "scopeName": "source.datadock-redis",
+  "patterns": [{ "include": "#comment" }, { "include": "#command" }],
+  "repository": {
+    "comment": {
+      "match": "^\s*(#|//).*$",
+      "name": "comment.line.redis"
+    },
+    "command": {
+      "begin": "^\s*([A-Za-z][A-Za-z._]*)",
+      "beginCaptures": { "1": { "name": "keyword.other.command.redis" } },
+      "end": "$",
+      "patterns": [{ "include": "#double" }, { "include": "#single" }, { "include": "#number" }]
+    },
+    "double": {
+      "begin": "\"",
+      "end": "\"",
+      "name": "string.quoted.double.redis",
+      "patterns": [{ "match": "\\(x[0-9A-Fa-f]{2}|.)", "name": "constant.character.escape.redis" }]
+    },
+    "single": {
+      "begin": "'",
+      "end": "'",
+      "name": "string.quoted.single.redis"
+    },
+    "number": {
+      "match": "(?<=\s)-?\d+(\.\d+)?(?=\s|$)",
+      "name": "constant.numeric.redis"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Search Console",
+  "scopeName": "source.datadock-search-console",
+  "patterns": [{ "include": "#comment" }, { "include": "#request" }, { "include": "#tripleString" }, { "include": "source.json" }],
+  "repository": {
+    "comment": {
+      "match": "^\s*(#|//).*$",
+      "name": "comment.line.search-console"
+    },
+    "request": {
+      "match": "^\s*((?i:GET|POST|PUT|DELETE|HEAD|PATCH))\s+(\S.*)$",
+      "captures": {
+        "1": { "name": "keyword.other.http-method.search-console" },
+        "2": { "name": "string.unquoted.path.search-console" }
+      }
+    },
+    "tripleString": {
+      "begin": "\"\"\"",
+      "end": "\"\"\"",
+      "name": "string.quoted.triple.search-console"
+    }
+  }
+}

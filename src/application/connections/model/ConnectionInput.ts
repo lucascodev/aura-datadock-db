@@ -10,6 +10,9 @@ export interface ConnectionInput {
   readonly database: string;
   readonly tlsMode: TlsMode;
   readonly caFile: string;
+  readonly certFile: string;
+  readonly keyFile: string;
+  readonly credentialsFile: string;
   readonly isReadOnly: boolean;
   readonly usesSsh: boolean;
   readonly sshHost: string;

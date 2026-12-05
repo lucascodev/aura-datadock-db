@@ -5,6 +5,7 @@ import { connectToHost } from '../shared/host/connectToHost';
 import type { ResultsContext } from './model/ResultsContext';
 import { renderResults } from './screen/renderResults';
 import { ResultsSession } from './session/ResultsSession';
+import { showNotice } from './rows/showNotice';
 
 useL10nCatalog(readL10nCatalog());
 
@@ -16,10 +17,12 @@ const context: ResultsContext = {
 };
 
 window.addEventListener('message', (event: MessageEvent<ResultsHostMessage>) => {
-  if (event.data.type === 'state') {
-    context.session.receive(event.data.state);
-    context.rerender();
+  if (event.data.type === 'notice') {
+    showNotice(context.app, event.data.text);
+    return;
   }
+  context.session.receive(event.data.state);
+  context.rerender();
 });
 
 context.host.postMessage({ type: 'ready' });

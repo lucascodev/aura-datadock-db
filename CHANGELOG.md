@@ -4,6 +4,46 @@
 
 All notable changes to this project are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-05
+
+### Added
+
+- The value panel of the table screen resizes by dragging the divider beside it, or with the arrow keys; a double click gives back its width, and the width is kept for the next screen.
+- **Generate SQL with AI** asks first where queries are written, with the one in use selected so Enter keeps it, then for the database: a command line tool installed and signed in on this machine (Claude Code, Codex, found in its desktop app too, or Gemini CLI, run with the prompt on standard input), Ollama, the models of VS Code or an API key. The active connection is listed first, and each connection of the tree has a button of its own that skips that step. **Choose AI Provider** changes it later, and an empty answer offers another provider instead of opening an empty file.
+- BigQuery driver over its REST API, with no Google library: the project as the database and datasets as namespaces, sign-in with a service account key or the default credentials of gcloud through a new credentials file field, columns, keys and references from the API, GoogleSQL with values cast to their column type, results read page after page, Explain as a dry run with the bytes a statement would read, jobs cancelled on the server, export, AI and MCP, and discovery of the goccy emulator.
+- Redis and Valkey drivers, with node-redis: numbered databases as namespaces, keys grouped by prefix, redis-cli commands in an editor language of their own, replies such as hashes, scans and INFO as grids, a table screen that shows each value in the shape of its type and edits keys, their TTL and their name one by one, export, AI and MCP, and discovery of the official containers with the password of `--requirepass`.
+- Elasticsearch and OpenSearch drivers over their REST API, with no library: queries as requests of the Dev Tools console (`GET /orders/_search` and its JSON body, `#` comments, `"""` strings, `_bulk` bodies) with an editor language of their own, SQL through `_sql` and `_plugins/_sql` read page after page, hits, aggregations and `_cat` replies as grids, indexes, data streams and aliases with the mapping as columns, a table screen that filters with the Query DSL and edits documents by `_id`, Explain from `_validate/query` and the SQL translation, export with the scroll API, AI and MCP, and discovery of the official containers with their password and TLS.
+- Apache Cassandra and ScyllaDB drivers, with the official DataStax driver: keyspaces as namespaces, partition and clustering keys, secondary indexes, collections, typed filters with `ALLOW FILTERING`, editing by primary key with lightweight transactions, export, AI and MCP, and discovery of `cassandra` and `scylladb/scylla` containers.
+- Oracle driver: node-oracledb in its thin mode, downloaded on first use (about 1.2 MB, no Oracle Client needed), with service names, schemas as users, keys, identity and virtual columns, editing in one transaction, PL/SQL blocks ended by `/`, plans from `DBMS_XPLAN`, export, AI and MCP. Containers of the official `container-registry.oracle.com/database/free` image are discovered with the password of `ORACLE_PWD`.
+- DuckDB driver: a connection opens a `.duckdb` file, with browsing, queries, editing in one transaction, keys and views, typed filters, export, AI and plans as text. Its native library is downloaded on first use, queries are cancelled at once, and a read-only connection opens the file in DuckDB's read-only mode.
+- Drivers that depend on large or native libraries can be downloaded on first use: the extension asks first, saying the size and license, fetches the pinned version from the npm registry over HTTPS, checks every tarball against a pinned sha512 checksum and runs no install script. **Install Driver from File…** installs them without internet, **Remove Downloaded Drivers** deletes them, and `auraDataDockDb.drivers.registry` sets a mirror.
+- ClickHouse driver: databases as namespaces, with browsing, queries, typed filters on the table screen, plans as text, export, AI and MCP, and discovery of `clickhouse/clickhouse-server` containers. It uses the HTTP interface and streams the rows as they come; a read-only connection is enforced by ClickHouse itself, and cancelling stops the query on the server.
+- Trino driver: catalogs as databases and their schemas as namespaces, with browsing, queries, filters on the table screen, plans as text, export, AI and MCP, and discovery of `trinodb/trino` containers. It speaks the HTTP protocol of Trino directly, so cancelling stops the query on the server.
+- SQLite driver: a connection opens a database file, chosen with **Browse…** in place of host and port, with browsing, queries, editing, **Explain Query** as a tree of steps from `EXPLAIN QUERY PLAN`, export, AI and MCP. SQLite comes with the Node.js of VS Code, so nothing needs to be installed, and cancelling stops a running query at once.
+- MySQL-compatible drivers: Percona Server and StarRocks (browsing and queries, without editing), and Aurora MySQL, Aurora PostgreSQL, OceanBase and Apache Doris as previews.
+- PostgreSQL-compatible drivers: TimescaleDB and Supabase, RisingWave and Materialize (browsing and queries, without editing on the table screen), and Neon, AlloyDB and Greenplum as previews. Drivers not yet checked against a running server carry a **Preview** badge in the driver dialog.
+- CockroachDB, YugabyteDB and TiDB drivers, with discovery of their Docker containers. TiDB has no read-only session, so its read-only connections are protected by the extension alone.
+- SQL Server driver, with discovery of `mcr.microsoft.com/mssql/server` and Azure SQL Edge containers. Scripts split on `GO` lines and bracketed names are understood. SQL Server has no read-only session, and since T-SQL has no `EXPLAIN`, **Explain Query** shows the estimated plan from `SHOWPLAN_ALL`, without running the statement.
+- The connection string field also reads `jdbc:` strings, with the user and password given as parameters, and the ADO.NET (`Server=...;Database=...`) and JDBC forms of SQL Server.
+- SQL Server named instances (`server\INSTANCE`) and Windows sign-in (`DOMAIN\user`).
+- MongoDB driver: discovery of `mongo`, Bitnami and Community Server containers, collections with fields inferred from a sample, filtering and editing documents on the table screen, mongosh queries in the editor (read by the extension, never run as JavaScript), plans of `find` and `aggregate`, export, AI and MCP. Read-only connections are protected by the extension alone.
+- Client certificates (mutual TLS) for Postgres, CockroachDB, YugabyteDB, MySQL, MariaDB and TiDB, on the Security tab.
+
+### Changed
+
+- The driver of a connection is chosen in a dialog with search and categories, instead of a dropdown list.
+- The connection form keeps a summary of the connection beside it, with its server and whether it is read-only, encrypted or tunneled, and each driver of the driver dialog says what it is for and its default port.
+- The table screen opens with a header that names the table, its kind, how many rows it has, the database and its version, and whether the connection is read-only, with the Properties, Data and Diagram tabs beside it. The grid shows the full type of each column.
+- **Explain Query** opens the plan of PostgreSQL, YugabyteDB and SQL Server as a tree of steps, each with its estimated rows and the share of the cost it adds, with the costliest step marked; **Raw** shows the plan as the database returned it.
+- Query results name the database type of each column in the grid header, for PostgreSQL, CockroachDB, YugabyteDB, MySQL, MariaDB, TiDB and SQL Server.
+- The results panel lists the statements of a run with how each one ended, shows the time and kind of each statement above its rows, points at the line and position of an error, counts the time of a running query and draws the chart beside its settings.
+- The screens share one set of styles that follows the colors of the VS Code theme, and the buttons of the table screen show icons instead of symbols.
+
+### Fixed
+
+- A `CREATE TRIGGER` with a `BEGIN ... END` body runs as one statement, instead of being split at the semicolons inside it.
+- Postgres, MySQL and MariaDB containers from the Bitnami images asked for a password: their `POSTGRESQL_*`, `*_ROOT_USER` and `ALLOW_EMPTY_PASSWORD` variables are now read.
+
 ## [0.1.7] - 2026-11-20
 
 ### Added

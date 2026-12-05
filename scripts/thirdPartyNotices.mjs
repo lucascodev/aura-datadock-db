@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const NOTICES_FILE = 'THIRD_PARTY_NOTICES.md';
@@ -7,6 +7,8 @@ const LEGAL_FILE = /^(licen[cs]e|copying|notice)(\.|-|$)/i;
 const README_FILE = /^readme/i;
 const README_LICENSE_SECTION = /^#+\s*licen[cs]e\s*\n([\s\S]*?)(?=^#|(?![\s\S]))/im;
 const SECTION_DIVIDER = '\n\n---\n\n';
+// License texts of packages published without one, copied from their repositories, as licenses/@scope__name.txt.
+const KEPT_LICENSES = 'scripts/licenses';
 
 const HEADER = `# Third-party notices
 
@@ -55,12 +57,17 @@ function readBundledPackage(directory) {
   const files = readdirSync(directory);
   const legalFiles = files.filter((file) => LEGAL_FILE.test(file)).sort();
   const legalTexts = legalFiles.map((file) => normalizeLineBreaks(readFileSync(join(directory, file), 'utf8')));
-  const texts = legalTexts.length > 0 ? legalTexts : readReadmeLicense(directory, files);
+  const texts = legalTexts.length > 0 ? legalTexts : [...readReadmeLicense(directory, files), ...readKeptLicense(manifest.name)].slice(0, 1);
 
   if (texts.length === 0) {
     throw new Error(`${manifest.name}@${manifest.version} is bundled without a license text. Add it before publishing.`);
   }
   return { name: manifest.name, version: manifest.version, license: manifest.license, legalTexts: texts };
+}
+
+function readKeptLicense(name) {
+  const path = join(KEPT_LICENSES, `${name.replace('/', '__')}.txt`);
+  return existsSync(path) ? [normalizeLineBreaks(readFileSync(path, 'utf8'))] : [];
 }
 
 function readReadmeLicense(directory, files) {
