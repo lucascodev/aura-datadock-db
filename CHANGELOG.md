@@ -29,6 +29,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Fixed
 
+- A `CREATE TRIGGER` with a `BEGIN ... END` body runs as one statement, instead of being split at the semicolons inside it.
 - Postgres, MySQL and MariaDB containers from the Bitnami images asked for a password: their `POSTGRESQL_*`, `*_ROOT_USER` and `ALLOW_EMPTY_PASSWORD` variables are now read.
 
 ## [0.1.7] - 2026-11-20

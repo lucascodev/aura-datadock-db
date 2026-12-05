@@ -29,6 +29,7 @@ Todas as mudanças relevantes deste projeto são registradas aqui. O formato seg
 
 ### Corrigido
 
+- Um `CREATE TRIGGER` com corpo `BEGIN ... END` roda como uma instrução só, em vez de ser cortado nos ponto e vírgulas de dentro dele.
 - Containers de Postgres, MySQL e MariaDB das imagens da Bitnami pediam senha: as variáveis `POSTGRESQL_*`, `*_ROOT_USER` e `ALLOW_EMPTY_PASSWORD` agora são lidas.
 
 ## [0.1.7] - 2026-11-20

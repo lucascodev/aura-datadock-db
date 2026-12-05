@@ -15,6 +15,13 @@ const CONDITIONAL_COMMENT_OPENING = /^\/\*M?!\d*/;
 
 const LINE_BREAK = '\n';
 
+// The body of a trigger is a block of statements, each ending in a semicolon, between BEGIN and END.
+const TRIGGER_OPENING = /^\s*create\b[^(;]*?\btrigger\b/i;
+
+const BLOCK_OPENING = /\b(?:begin|case)\b/gi;
+
+const BLOCK_CLOSING = /\bend\b/gi;
+
 export function scanStatements(sql: string, kind?: DriverId): SqlStatement[] {
   return new SqlScanner(sql, kind ? getSqlDialect(kind) : undefined).scan();
 }
@@ -66,6 +73,8 @@ class SqlScanner {
       this.consumeBatchSeparator();
     } else if (dollarTag) {
       this.skipDollarQuoted(dollarTag);
+    } else if (char === ';' && this.isInsideTriggerBody()) {
+      this.consumePlainCharacter(char);
     } else if (char === ';') {
       this.position++;
       this.finishStatement(this.position);
@@ -179,6 +188,15 @@ class SqlScanner {
     const previous = this.sql[this.position - 1];
     const beforePrevious = this.sql[this.position - 2] ?? '';
     return (previous === 'E' || previous === 'e') && !WORD_CHARACTER.test(beforePrevious);
+  }
+
+  // CASE also closes with END, so it counts as a block to keep the END of a CASE from closing the trigger.
+  private isInsideTriggerBody(): boolean {
+    if (!TRIGGER_OPENING.test(this.sanitized)) {
+      return false;
+    }
+    const openings = this.sanitized.match(BLOCK_OPENING)?.length ?? 0;
+    return openings > (this.sanitized.match(BLOCK_CLOSING)?.length ?? 0);
   }
 
   private markSignificant(from: number): void {

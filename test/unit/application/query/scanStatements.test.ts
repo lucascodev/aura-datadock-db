@@ -23,6 +23,16 @@ describe('scanStatements', () => {
     expect(scanStatements('-- nothing\n/* here */')).toEqual([]);
   });
 
+  it('keeps the body of a trigger in one statement', () => {
+    const trigger = 'CREATE TRIGGER stamp AFTER UPDATE ON orders\nBEGIN\n  UPDATE orders SET status = CASE WHEN total > 0 THEN 1 ELSE 0 END WHERE id = NEW.id;\n  INSERT INTO audit VALUES (NEW.id);\nEND';
+    expect(scanStatements(`${trigger};\nSELECT 1;`, 'mysql').map((statement) => statement.text)).toEqual([trigger, 'SELECT 1']);
+  });
+
+  it('splits a trigger without a block, and words like "end" in strings, as usual', () => {
+    expect(scanStatements('CREATE TRIGGER t AFTER INSERT ON a FOR EACH ROW EXECUTE FUNCTION f(); SELECT 1', 'postgres')).toHaveLength(2);
+    expect(scanStatements("CREATE TRIGGER t AFTER INSERT ON a BEGIN SELECT 'end'; SELECT 2; END; SELECT 3", 'mysql')).toHaveLength(2);
+  });
+
   describe('postgres dialect', () => {
     it('does not treat # as a comment, so JSON operators cannot hide a statement', () => {
       const sql = `SELECT data #>> '{a}' FROM t; DROP TABLE t`;
