@@ -173,6 +173,12 @@
         "category": "Aura DataDock DB"
       },
       {
+        "command": "auraDataDockDb.chooseAiProvider",
+        "title": "%command.chooseAiProvider.title%",
+        "category": "Aura DataDock DB",
+        "icon": "$(hubot)"
+      },
+      {
         "command": "auraDataDockDb.installDriverFromFile",
         "title": "%command.installDriverFromFile.title%",
         "category": "Aura DataDock DB"
@@ -364,6 +370,11 @@
           "command": "auraDataDockDb.generateSql",
           "when": "view == auraDataDockDb.connections",
           "group": "navigation@3"
+        },
+        {
+          "command": "auraDataDockDb.chooseAiProvider",
+          "when": "view == auraDataDockDb.connections",
+          "group": "ai@1"
         },
         {
           "command": "auraDataDockDb.refresh",
@@ -689,13 +700,19 @@
             "vscode",
             "anthropic",
             "openai",
-            "ollama"
+            "ollama",
+            "claudeCode",
+            "codex",
+            "gemini"
           ],
           "enumDescriptions": [
             "%setting.ai.provider.enum.vscode%",
             "%setting.ai.provider.enum.anthropic%",
             "%setting.ai.provider.enum.openai%",
-            "%setting.ai.provider.enum.ollama%"
+            "%setting.ai.provider.enum.ollama%",
+            "%setting.ai.provider.enum.claudeCode%",
+            "%setting.ai.provider.enum.codex%",
+            "%setting.ai.provider.enum.gemini%"
           ],
           "default": "vscode",
           "description": "%setting.ai.provider.description%",

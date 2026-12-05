@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { createAiProvider } from '../composition/services/createAiProvider';
+import { createAiServices } from '../composition/ai/createAiServices';
 import { createConnectionServices } from '../composition/services/createConnectionServices';
 import type { ConnectionManager } from '../../application/connections/lifecycle/ConnectionManager';
 import { useL10nCatalog } from '../../domain/i18n/translation/l10n';
@@ -35,7 +35,7 @@ export async function activate(extension: vscode.ExtensionContext): Promise<void
     refresh: refreshActions.refresh,
     openAdapter: connection.openAdapter,
     usage,
-    createAiProvider: () => createAiProvider(config(), extension.secrets),
+    ...createAiServices(config, extension.secrets),
   });
   const providers = createEditorProviders(context, workspace);
 

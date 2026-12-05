@@ -32,7 +32,7 @@ Open source VS Code extension that connects to your Postgres, MySQL, MariaDB, Co
 - **Charts**: view a query result as a line, area, bar, pie, scatter with regression, histogram, boxplot or heatmap, and export it as PNG or SVG.
 - **Export**: results and whole tables as CSV, JSON, NDJSON, Markdown and SQL `INSERT`; schema as DDL, Mermaid, DBML and JSON; diagram as SVG and PNG.
 - **Safeguards**: read-only globally or per connection, confirmation before `DROP`, `TRUNCATE`, `ALTER` and `DELETE` or `UPDATE` without `WHERE`, and confirmation of any write on a remote database.
-- **AI to generate SQL**: describe what you need and the extension writes the query from the real schema, including foreign keys. Works with VS Code models (GitHub Copilot), Anthropic, OpenAI or a local Ollama.
+- **AI to generate SQL**: describe what you need and the extension writes the query from the real schema, including foreign keys. Works with a command line tool already installed and signed in (Claude Code, Codex CLI or Gemini CLI), a local Ollama, the models of VS Code (GitHub Copilot), or an Anthropic or OpenAI API key. The first time, the extension lists what this machine has and asks which to use.
 - **MCP server for reads, off by default**: agents such as VS Code agent mode, Claude Code and Cursor can list databases, read the schema and run read queries.
 - **English and Brazilian Portuguese interface**: the interface is available in English and Brazilian Portuguese and follows the VS Code display language.
 
@@ -259,13 +259,13 @@ The DDL is generated from the database catalog and includes columns, primary and
 | `auraDataDockDb.history.maxEntries` | `200` | How many queries to keep in the history; `0` turns it off |
 | `auraDataDockDb.dockerHost` | empty | Docker endpoint; empty uses `DOCKER_HOST` or the system default |
 | `auraDataDockDb.drivers.registry` | empty | npm registry for [drivers downloaded on first use](#drivers-downloaded-on-first-use); empty uses `https://registry.npmjs.org`. Only applies in user settings |
-| `auraDataDockDb.ai.provider` | `vscode` | `vscode`, `anthropic`, `openai` or `ollama` |
+| `auraDataDockDb.ai.provider` | `vscode` | `claudeCode`, `codex`, `gemini`, `ollama`, `vscode`, `anthropic` or `openai` |
 | `auraDataDockDb.ai.model` | empty | Provider model; empty uses the default |
 | `auraDataDockDb.ai.ollamaUrl` | `http://localhost:11434` | Ollama address |
 | `auraDataDockDb.mcp.enabled` | `false` | Exposes the databases to agents through MCP. Only applies in user settings |
 | `auraDataDockDb.telemetry.enabled` | `true` | Sends usage statistics. See [Telemetry](#telemetry) |
 
-API keys are saved with the **Aura DataDock DB: Set AI Provider API Key** command and, like passwords, are kept in the system keychain, never in `settings.json`.
+The provider is chosen with **Aura DataDock DB: Choose AI Provider**, which lists the command line tools found on the PATH, Ollama when installed, the models of VS Code when there are any, and the APIs. A command line tool runs once per request with the prompt on its standard input, under the account it is signed in with. API keys are saved with the same command or with **Aura DataDock DB: Set AI Provider API Key** and, like passwords, are kept in the system keychain, never in `settings.json`.
 
 ## Drivers downloaded on first use
 

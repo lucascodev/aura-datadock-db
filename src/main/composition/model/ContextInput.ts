@@ -1,4 +1,5 @@
 import type { AiProvider } from '../../../application/ai/ports/AiProvider';
+import type { AiToolFinder } from '../../../application/ai/ports/AiToolFinder';
 import type { UsageReporter } from '../../../application/telemetry/ports/UsageReporter';
 import type { DatabaseAdapter } from '../../../domain/database/ports/DatabaseAdapter';
 import type { ConnectionTarget } from '../../../domain/connection/model/ConnectionTarget';
@@ -16,4 +17,5 @@ export interface ContextInput {
   refresh(): Promise<void>;
   openAdapter(target: ConnectionTarget): Promise<DatabaseAdapter>;
   createAiProvider(): Promise<AiProvider>;
+  readonly aiTools: AiToolFinder;
 }

@@ -1,5 +1,6 @@
 import type * as vscode from 'vscode';
 import type { ConnectionNode } from '../../tree/nodes/connection/ConnectionNode';
+import { chooseAiProvider } from '../ai/chooseAiProvider';
 import { generateSql } from '../ai/generateSql';
 import { setAiApiKey } from '../ai/setAiApiKey';
 import { setPassword } from '../connection/setPassword';
@@ -11,5 +12,6 @@ export function registerAiCommands(context: DataDockContext): vscode.Disposable[
     registerCommand(context.usage, 'setPassword', (argument?: ConnectionNode | string) => setPassword(context, argument)),
     registerCommand(context.usage, 'generateSql', () => generateSql(context)),
     registerCommand(context.usage, 'setAiApiKey', () => setAiApiKey(context)),
+    registerCommand(context.usage, 'chooseAiProvider', () => chooseAiProvider(context)),
   ];
 }

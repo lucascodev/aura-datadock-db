@@ -64,5 +64,9 @@
   "capabilities.virtualWorkspaces.description": "A extensão precisa de acesso local ao Docker, ao SSH e a arquivos.",
   "command.installDriverFromFile.title": "Instalar driver de arquivo…",
   "command.removeDownloadedDrivers.title": "Remover drivers baixados",
-  "setting.drivers.registry.description": "Registry npm de onde vêm os drivers baixados no primeiro uso, como o mirror da empresa. Deixe vazio para `https://registry.npmjs.org`. Só endereços `https://` são aceitos, e todo tarball é conferido com o checksum fixado pela extensão, seja qual for o registry. Só vale nas configurações de usuário."
+  "setting.drivers.registry.description": "Registry npm de onde vêm os drivers baixados no primeiro uso, como o mirror da empresa. Deixe vazio para `https://registry.npmjs.org`. Só endereços `https://` são aceitos, e todo tarball é conferido com o checksum fixado pela extensão, seja qual for o registry. Só vale nas configurações de usuário.",
+  "command.chooseAiProvider.title": "Escolher provedor de IA",
+  "setting.ai.provider.enum.claudeCode": "Claude Code instalado nesta máquina, com a conta em que está logado.",
+  "setting.ai.provider.enum.codex": "Codex CLI instalado nesta máquina, com a conta em que está logado.",
+  "setting.ai.provider.enum.gemini": "Gemini CLI instalado nesta máquina, com a conta em que está logado."
 }
