@@ -12,7 +12,8 @@ interface DriverDatabaseFile {
 
 interface DriverDockerSupport {
   readonly imagePatterns: readonly RegExp[];
-  resolveCredentials(env: Readonly<Record<string, string>>): ResolvedCredentials;
+  /** Reads the credentials from the environment of the container and, for images configured that way, its command. */
+  resolveCredentials(env: Readonly<Record<string, string>>, command: readonly string[]): ResolvedCredentials;
 }
 
 // What every driver declares, whatever the way it stores data.

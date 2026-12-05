@@ -47,6 +47,8 @@
     "scylladb",
     "elasticsearch",
     "opensearch",
+    "redis",
+    "valkey",
     "sql",
     "mcp",
     "ai",
@@ -769,6 +771,13 @@
           "Search Console"
         ],
         "configuration": "./media/syntaxes/searchConsole.language-configuration.json"
+      },
+      {
+        "id": "datadock-redis",
+        "aliases": [
+          "Redis"
+        ],
+        "configuration": "./media/syntaxes/redis.language-configuration.json"
       }
     ],
     "grammars": [
@@ -776,6 +785,11 @@
         "language": "datadock-search-console",
         "scopeName": "source.datadock-search-console",
         "path": "./media/syntaxes/searchConsole.tmLanguage.json"
+      },
+      {
+        "language": "datadock-redis",
+        "scopeName": "source.datadock-redis",
+        "path": "./media/syntaxes/redis.tmLanguage.json"
       }
     ]
   },
@@ -802,6 +816,7 @@
     "@codemirror/view": "^6.43.15",
     "@lezer/highlight": "^1.2.5",
     "@modelcontextprotocol/sdk": "^1.32.2",
+    "@redis/client": "6.4.0",
     "cassandra-driver": "4.10.0",
     "echarts": "^6.1.0",
     "mongodb": "^7.10.0",

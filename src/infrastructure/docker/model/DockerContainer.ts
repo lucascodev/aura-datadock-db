@@ -18,6 +18,8 @@ export interface DockerContainerDetails {
   readonly Id: string;
   readonly Config: {
     readonly Env?: string[];
+    /** The command the container runs, where some images take settings such as redis-server --requirepass. */
+    readonly Cmd?: string[] | null;
     readonly Image: string;
   };
 }

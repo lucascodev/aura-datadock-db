@@ -1,0 +1,34 @@
+// Commands that only read, by name; any command missing from these lists counts as a write.
+export const READ_COMMANDS = new Set([
+  'GET', 'MGET', 'GETRANGE', 'SUBSTR', 'STRLEN', 'LCS', 'EXISTS', 'TYPE', 'TTL', 'PTTL', 'EXPIRETIME', 'PEXPIRETIME', 'KEYS', 'SCAN',
+  'RANDOMKEY', 'DBSIZE', 'DUMP', 'TOUCH', 'SORT_RO', 'HGET', 'HMGET', 'HGETALL', 'HKEYS', 'HVALS', 'HLEN', 'HEXISTS', 'HSTRLEN',
+  'HSCAN', 'HRANDFIELD', 'HTTL', 'HPTTL', 'HEXPIRETIME', 'HPEXPIRETIME', 'LRANGE', 'LLEN', 'LINDEX', 'LPOS', 'SMEMBERS',
+  'SISMEMBER', 'SMISMEMBER', 'SCARD', 'SRANDMEMBER', 'SSCAN', 'SINTER', 'SINTERCARD', 'SUNION', 'SDIFF', 'ZRANGE',
+  'ZRANGEBYSCORE', 'ZRANGEBYLEX', 'ZREVRANGE', 'ZREVRANGEBYSCORE', 'ZREVRANGEBYLEX', 'ZCARD', 'ZSCORE', 'ZMSCORE', 'ZRANK',
+  'ZREVRANK', 'ZCOUNT', 'ZLEXCOUNT', 'ZSCAN', 'ZRANDMEMBER', 'ZINTER', 'ZUNION', 'ZDIFF', 'ZINTERCARD', 'XRANGE', 'XREVRANGE',
+  'XLEN', 'XREAD', 'XPENDING', 'GEOPOS', 'GEODIST', 'GEOHASH', 'GEOSEARCH', 'GEORADIUS_RO', 'GEORADIUSBYMEMBER_RO', 'BITCOUNT',
+  'BITPOS', 'GETBIT', 'BITFIELD_RO', 'PFCOUNT', 'PING', 'ECHO', 'INFO', 'TIME', 'LASTSAVE', 'ROLE', 'SELECT', 'JSON.GET',
+  'JSON.MGET', 'JSON.TYPE', 'JSON.STRLEN', 'JSON.ARRLEN', 'JSON.ARRINDEX', 'JSON.OBJKEYS', 'JSON.OBJLEN', 'JSON.RESP', 'FT.SEARCH',
+  'FT.AGGREGATE', 'FT.INFO', 'FT._LIST', 'FT.EXPLAIN', 'FT.TAGVALS', 'TS.GET', 'TS.MGET', 'TS.RANGE', 'TS.REVRANGE', 'TS.MRANGE',
+  'TS.MREVRANGE', 'TS.INFO', 'TS.QUERYINDEX', 'VSIM', 'VCARD', 'VDIM', 'VEMB', 'VINFO', 'VLINKS', 'VRANDMEMBER', 'VGETATTR',
+]);
+
+// Commands with subcommands, and the subcommands of each that only read; an empty list means every one reads.
+export const READ_SUBCOMMANDS: ReadonlyMap<string, readonly string[]> = new Map([
+  ['CONFIG', ['GET']],
+  ['CLIENT', ['LIST', 'INFO', 'GETNAME', 'ID']],
+  ['OBJECT', []],
+  ['MEMORY', ['USAGE', 'STATS', 'DOCTOR']],
+  ['XINFO', []],
+  ['COMMAND', []],
+  ['ACL', ['WHOAMI', 'LIST', 'USERS', 'CAT', 'GETUSER']],
+  ['SLOWLOG', ['GET', 'LEN']],
+  ['PUBSUB', []],
+  ['MODULE', ['LIST']],
+  ['FUNCTION', ['LIST', 'STATS']],
+  ['CLUSTER', ['INFO', 'NODES', 'SLOTS', 'SHARDS', 'MYID', 'KEYSLOT', 'COUNTKEYSINSLOT']],
+]);
+
+// Commands that empty databases, stop the server or change how it runs, with the subcommands that do it.
+export const DESTRUCTIVE_COMMANDS = new Set(['FLUSHDB', 'FLUSHALL', 'SHUTDOWN', 'SWAPDB', 'DEBUG', 'MIGRATE', 'REPLICAOF', 'SLAVEOF', 'FAILOVER']);
+export const DESTRUCTIVE_SUBCOMMANDS = new Set(['CONFIG SET', 'CONFIG RESETSTAT', 'CONFIG REWRITE', 'SCRIPT FLUSH', 'FUNCTION FLUSH', 'FUNCTION DELETE', 'FUNCTION RESTORE', 'CLUSTER RESET', 'CLUSTER FLUSHSLOTS', 'ACL DELUSER', 'ACL SETUSER', 'MODULE UNLOAD', 'CLIENT KILL']);

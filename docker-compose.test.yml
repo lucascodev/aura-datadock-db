@@ -324,3 +324,27 @@ services:
       interval: 5s
       timeout: 10s
       retries: 60
+
+  redis:
+    image: redis:8.12.1
+    profiles: [redis]
+    # The official image takes its password in the command.
+    command: redis-server --requirepass Datadock2026
+    ports:
+      - "127.0.0.1:56379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "Datadock2026", "--no-auth-warning", "ping"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  valkey:
+    image: valkey/valkey:9.2.1
+    profiles: [valkey]
+    ports:
+      - "127.0.0.1:56380:6379"
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 2s
+      timeout: 5s
+      retries: 30

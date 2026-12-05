@@ -34,7 +34,7 @@ export class ContainerDiscovery implements ConnectionSource {
 
   private async toConnectionTarget({ container, kind }: DatabaseContainer): Promise<ConnectionTarget> {
     const details = await this.docker.inspectContainer(container.Id);
-    const credentials = resolveCredentials(kind, parseEnv(details.Config.Env));
+    const credentials = resolveCredentials(kind, parseEnv(details.Config.Env), details.Config.Cmd ?? []);
     const privatePort = getDriver(kind).defaultPort;
     const address = resolvePublishedPort(container.Ports, privatePort);
     const name = containerDisplayName(container);

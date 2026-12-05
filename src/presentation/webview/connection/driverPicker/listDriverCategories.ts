@@ -11,6 +11,7 @@ function categoryLabels(): Readonly<Record<DriverCategory, string>> {
     embedded: l10n.t('Embedded'),
     document: l10n.t('Documents'),
     search: l10n.t('Search'),
+    keyValue: l10n.t('Key-value'),
   };
 }
 
