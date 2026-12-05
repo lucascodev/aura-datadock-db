@@ -2,7 +2,7 @@
 
 [English](README.md) | **Português (Brasil)**
 
-Extensão open source para VS Code que conecta aos seus bancos Postgres, MySQL, MariaDB, CockroachDB, YugabyteDB e TiDB. Os que rodam em containers Docker aparecem sozinhos, sem nenhuma configuração, e os demais você adiciona com conexão direta ou por túnel SSH. Ela mostra schemas, tabelas e colunas na barra lateral, desenha o diagrama do banco, executa queries, exporta dados e schema, e entrega o schema para a IA que você já usa.
+Extensão open source para VS Code que conecta aos seus bancos Postgres, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB e SQL Server. Os que rodam em containers Docker aparecem sozinhos, sem nenhuma configuração, e os demais você adiciona com conexão direta ou por túnel SSH. Ela mostra schemas, tabelas e colunas na barra lateral, desenha o diagrama do banco, executa queries, exporta dados e schema, e entrega o schema para a IA que você já usa.
 
 ## Capturas de tela
 
@@ -20,12 +20,12 @@ Extensão open source para VS Code que conecta aos seus bancos Postgres, MySQL, 
 
 ## Recursos
 
-- **Descoberta automática**: detecta containers de Postgres, MySQL, MariaDB, CockroachDB, YugabyteDB e TiDB (incluindo PostGIS, TimescaleDB, pgvector e Percona) e lê usuário, senha e banco das variáveis de ambiente do container.
+- **Descoberta automática**: detecta containers de Postgres, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB e SQL Server (incluindo PostGIS, TimescaleDB, pgvector e Percona) e lê usuário, senha e banco das variáveis de ambiente do container.
 - **Conexões salvas**: bancos locais ou remotos, com TLS, túnel SSH e connection string. O Docker é opcional.
 - **Todos os bancos do servidor**: uma conexão Postgres se expande nos bancos do servidor, então um container que cria vários bancos mostra todos eles.
 - **Seção DB Schema**: schemas, tabelas, views, colunas, índices e chaves estrangeiras da conexão selecionada, com filtro e ações no menu.
 - **Tela de tabela**: abas Propriedades, Dados e Diagrama. Edite células, adicione, duplique e exclua linhas, filtre por expressão SQL, veja os dados em grade, texto ou registro, e rode SQL embaixo da grade, com gravação em transação.
-- **Drivers**: PostgreSQL, MySQL, MariaDB, CockroachDB, YugabyteDB e TiDB, com arquitetura pronta para novos bancos.
+- **Drivers**: PostgreSQL, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB e SQL Server, com arquitetura pronta para novos bancos.
 - **Diagrama ER / MER**: tabelas e relacionamentos em notação pé-de-galinha, com cardinalidade derivada das constraints, nos níveis todas as colunas, só chaves e só entidades.
 - **Editor de queries**: executa a seleção, o comando sob o cursor ou o arquivo inteiro, com autocomplete de tabelas e colunas, `EXPLAIN`, cancelamento e histórico. Cada arquivo fica ligado ao seu banco.
 - **Grade de resultados**: uma aba por comando, ordenação, filtro, cópia de célula, linha ou coluna, e rolagem fluida com muitas linhas.
@@ -63,7 +63,7 @@ Se a senha do container vier de um arquivo de secret (`POSTGRES_PASSWORD_FILE`, 
 
 ### Adicionando uma conexão
 
-O formulário de **Adicionar conexão** tem três abas. Cole uma connection string (`postgres://`, `mysql://`, `mariadb://`, `cockroachdb://`, `yugabytedb://`, `tidb://`) para preencher os campos, e use **Testar conexão** antes de salvar.
+O formulário de **Adicionar conexão** tem três abas. Cole uma connection string (`postgres://`, `mysql://`, `mariadb://`, `cockroachdb://`, `yugabytedb://`, `tidb://`, `sqlserver://`) para preencher os campos, e use **Testar conexão** antes de salvar.
 
 | Aba | O que configura |
 | --- | --- |
@@ -145,7 +145,7 @@ O menu da árvore tem **Criar tabela**, **Adicionar coluna**, **Renomear tabela*
 
 Um banco remoto pode ser produção, por isso:
 
-- Novas conexões remotas vêm em **somente leitura**. A proteção vale na extensão e na sessão do banco. O TiDB não tem sessão somente leitura, então nele a proteção vale só na extensão.
+- Novas conexões remotas vêm em **somente leitura**. A proteção vale na extensão e na sessão do banco. O TiDB e o SQL Server não têm sessão somente leitura, então neles a proteção vale só na extensão.
 - Sem o somente leitura, **qualquer escrita pede confirmação**, mesmo com `auraDataDockDb.confirmDestructiveQueries` desligado.
 - Uma conexão salva **nunca vira a conexão ativa sozinha**. Ela só é usada depois de você escolher.
 - A árvore, o editor e a barra de status mostram quando o banco é remoto.
@@ -247,7 +247,7 @@ O que é enviado:
 
 - Que a extensão iniciou.
 - O identificador de cada comando executado, como `runQuery` ou `showDiagram`.
-- Quando uma conexão abre: o tipo do banco (`postgres`, `mysql`, `mariadb`, `cockroachdb`, `yugabytedb` ou `tidb`), se veio do Docker ou de uma conexão salva, e se usa SSH ou é remota.
+- Quando uma conexão abre: o tipo do banco (`postgres`, `mysql`, `mariadb`, `cockroachdb`, `yugabytedb`, `tidb` ou `sqlserver`), se veio do Docker ou de uma conexão salva, e se usa SSH ou é remota.
 - A versão da extensão, o editor (VS Code, Cursor e outros), o sistema operacional e o identificador anônimo da máquina gerado pelo VS Code.
 
 O que nunca é enviado: host, porta, usuário, senha, nomes de banco, schema, tabela ou coluna, texto das queries, dados das linhas, caminhos de arquivo e mensagens de erro.

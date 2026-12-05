@@ -4,19 +4,20 @@ import { scanStatements } from '../../../../../application/query/analysis/statem
 import type { DataDockContext } from '../../model/DataDockContext';
 import { executeQuery } from './executeQuery';
 import { resolveDocumentConnection } from '../../registry/resolveDocumentConnection';
+import type { DriverId } from '../../../../../domain/driver/model/DriverId';
 
-export async function runFromEditor(context: DataDockContext, editor: vscode.TextEditor, transform: (statement: string) => string): Promise<void> {
+export async function runFromEditor(context: DataDockContext, editor: vscode.TextEditor, transform: (statement: string, kind: DriverId) => string): Promise<void> {
   const target = await resolveDocumentConnection(context, editor.document);
   if (!target) {
     return;
   }
   const sql = editor.selection.isEmpty ? statementUnderCursor(editor, target.kind) : editor.document.getText(editor.selection).trim();
   if (sql) {
-    await executeQuery(context, target, transform(sql));
+    await executeQuery(context, target, transform(sql, target.kind));
   }
 }
 
-function statementUnderCursor(editor: vscode.TextEditor, kind: Parameters<typeof scanStatements>[1]): string | undefined {
+function statementUnderCursor(editor: vscode.TextEditor, kind: DriverId): string | undefined {
   const offset = editor.document.offsetAt(editor.selection.active);
   return statementAtOffset(scanStatements(editor.document.getText(), kind), offset)?.text;
 }

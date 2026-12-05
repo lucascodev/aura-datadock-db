@@ -20,7 +20,7 @@ export function buildWhere(table: TableDefinition, kind: DriverId, selection: Ta
 
 function buildCondition(table: TableDefinition, kind: DriverId, filter: TableFilter): TemplatePart[] {
   const column = quoteColumn(table, kind, filter.column);
-  const { caseInsensitiveLike, castToText } = getDriver(kind).dialect;
+  const { caseInsensitiveLike, castToText, likeEscape } = getDriver(kind).dialect;
 
   switch (filter.operator) {
     case 'equals':
@@ -32,9 +32,9 @@ function buildCondition(table: TableDefinition, kind: DriverId, filter: TableFil
     case 'lessThan':
       return [`${column} < `, bound(filter.value)];
     case 'contains':
-      return [`${castToText(column)} ${caseInsensitiveLike} `, bound(`%${escapeLike(filter.value)}%`)];
+      return [`${castToText(column)} ${caseInsensitiveLike} `, bound(`%${escapeLike(filter.value)}%`), likeEscape];
     case 'startsWith':
-      return [`${castToText(column)} ${caseInsensitiveLike} `, bound(`${escapeLike(filter.value)}%`)];
+      return [`${castToText(column)} ${caseInsensitiveLike} `, bound(`${escapeLike(filter.value)}%`), likeEscape];
     case 'isNull':
       return [`${column} IS NULL`];
     case 'isNotNull':

@@ -7,7 +7,7 @@ import { SEEDERS } from './seedIntegrationEngines.mjs';
 const COMPOSE_FILE = 'docker-compose.test.yml';
 const SSH_PORT = '52222';
 const isWindows = process.platform === 'win32';
-const OPTIONAL_ENGINE_PORTS = { cockroachdb: 56257, yugabytedb: 55434, tidb: 54000 };
+const OPTIONAL_ENGINE_PORTS = { cockroachdb: 56257, yugabytedb: 55434, tidb: 54000, sqlserver: 51433 };
 
 function readOptionalEngines() {
   const flag = process.argv.indexOf('--engines');

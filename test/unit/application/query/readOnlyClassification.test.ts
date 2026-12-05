@@ -78,3 +78,26 @@ describe('functions that act on the server', () => {
     expect(classifyQuery('SELECT load_file(1)', 'postgres').risk).toBe('read');
   });
 });
+
+describe('read-only classification on SQL Server', () => {
+  it.each([
+    "SELECT 1 EXEC xp_cmdshell 'dir'",
+    'SELECT * FROM t EXECUTE sp_configure',
+    "SELECT 1 BACKUP DATABASE shop TO DISK = 'x'",
+    'SELECT 1 GRANT CONTROL TO public',
+    'SELECT * INTO copy FROM t',
+    'SELECT 1 DELETE FROM t',
+    'EXEC sp_who',
+    "MERGE t USING s ON t.id = s.id WHEN MATCHED THEN DELETE;",
+  ])('counts %s as a write, since T-SQL chains statements without semicolons', (sql) => {
+    expect(classifyQuery(sql, 'sqlserver').risk).not.toBe('read');
+  });
+
+  it.each(['SELECT TOP (10) * FROM [dbo].[orders]', "SELECT name FROM sys.objects WHERE type = 'U'", 'WITH q AS (SELECT 1 AS n) SELECT n FROM q'])('reads %s', (sql) => {
+    expect(classifyQuery(sql, 'sqlserver').risk).toBe('read');
+  });
+
+  it('keeps other dialects free of the T-SQL keywords', () => {
+    expect(classifyQuery('SELECT execute FROM jobs', 'postgres').risk).toBe('read');
+  });
+});

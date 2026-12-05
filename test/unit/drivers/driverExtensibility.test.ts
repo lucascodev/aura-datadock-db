@@ -17,6 +17,7 @@ import { toSqlLiteral } from '../../../src/application/sql/building/toSqlLiteral
 import { renderDdl } from '../../../src/application/schema/rendering/ddl/renderDdl';
 import { chooseDefaultNamespace } from '../../../src/application/schema/loading/chooseDefaultNamespace';
 import { scanStatements } from '../../../src/application/query/analysis/statements/scanStatements';
+import { buildExplain } from '../../../src/application/query/analysis/statements/buildExplain';
 import { suggestCompletions } from '../../../src/application/completion/suggestions/complete/suggestCompletions';
 import { detectDatabaseKind } from '../../../src/infrastructure/docker/discovery/detectDatabaseKind';
 import { resolveCredentials } from '../../../src/infrastructure/docker/discovery/resolveCredentials';
@@ -39,7 +40,10 @@ const { FAKE_ADAPTER, fakeDriver, readOnlyDriver } = vi.hoisted(() => {
       hasHashComments: false,
       hasConditionalComments: false,
       serverSideFunctions: [],
+      writeKeywords: ['zap'],
       hasDollarQuotes: false,
+      hasBracketIdentifiers: false,
+      batchSeparator: undefined,
       backslashEscapes: 'escape-strings-only',
       stringLiteralEscapesBackslash: false,
       assistantName: 'FakeDB',
@@ -47,12 +51,16 @@ const { FAKE_ADAPTER, fakeDriver, readOnlyDriver } = vi.hoisted(() => {
       autoIncrementPrimaryKey: 'serial',
       insertAllDefaults: 'DEFAULT VALUES',
       caseInsensitiveLike: 'LIKE',
+      unicodeStringPrefix: 'U&',
+      likeEscape: " ESCAPE '!'",
       placeholder: (position) => `@p${position}`,
+      booleanLiteral: (value) => (value ? 'YES' : 'NO'),
       binaryLiteral: (hex) => `0x${hex}`,
       castToText: (column) => `TEXT(${column})`,
       isBinaryType: (dataType) => dataType === 'raw',
       renameTable: (table, _namespace, newName) => `RENAME ${table} AS ${newName}`,
-      pageClause: (limit, offset) => ` SKIP ${offset} FETCH ${limit}`,
+      pageClause: (limit, offset, isOrdered) => `${isOrdered ? '' : ' ORDER BY NOTHING'} SKIP ${offset} FETCH ${limit}`,
+      explain: () => undefined,
       addColumn: (table, column, definition) => `ALTER ${table} WITH ${column} ${definition}`,
       renameColumn: (table, column, newName) => `ALTER ${table} RENAME ${column} AS ${newName}`,
       truncateTable: (table) => `EMPTY ${table}`,
@@ -132,8 +140,21 @@ describe('adding a driver only through its description and adapter', () => {
 
     const { page } = buildTablePageQuery(orders, 'fakedb', { offset: 0, limit: 10, filters: [{ column: 'status', operator: 'contains', value: 'a' }] });
     expect(page.sql).toContain('TEXT(~status~)');
+    expect(page.sql).toContain(" ESCAPE '!'");
     expect(page.sql).toContain(' SKIP 0 FETCH 10');
     expect(page.sql).not.toContain('LIMIT');
+    expect(page.sql).not.toContain('ORDER BY NOTHING');
+  });
+
+  it('pages a table without a key in the way its dialect asks', () => {
+    const keyless = { ...orders, primaryKey: [] };
+    expect(buildTablePageQuery(keyless, 'fakedb', { offset: 0, limit: 10, filters: [] }).page.sql).toContain(' ORDER BY NOTHING SKIP 0 FETCH 10');
+  });
+
+  it('writes booleans and text in its dialect, and refuses a plan it cannot show', () => {
+    expect(toSqlLiteral('fakedb', true)).toBe('YES');
+    expect(toSqlLiteral('fakedb', "it's")).toBe("U&'it''s'");
+    expect(() => buildExplain('SELECT 1', 'fakedb')).toThrow('FakeDB cannot show the plan of a query here.');
   });
 
   it('changes structure with its syntax', () => {

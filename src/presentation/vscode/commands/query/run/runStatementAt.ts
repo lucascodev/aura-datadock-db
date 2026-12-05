@@ -14,6 +14,6 @@ export async function runStatementAt(context: DataDockContext, uri: vscode.Uri, 
   }
   const statement = statementAtOffset(scanStatements(document.getText(), target.kind), offset);
   if (statement) {
-    await executeQuery(context, target, shouldExplain ? buildExplain(statement.text) : statement.text);
+    await executeQuery(context, target, shouldExplain ? buildExplain(statement.text, target.kind) : statement.text);
   }
 }

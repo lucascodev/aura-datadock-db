@@ -25,7 +25,8 @@ src/
   drivers/          Catálogo de bancos, puro: nenhuma conexão acontece aqui
     catalog/          Busca no catálogo e quoting de identificadores
     postgres/, mysql/, mariadb/,
-    cockroachdb/, yugabytedb/, tidb/   Descrição e dialeto de cada banco
+    cockroachdb/, yugabytedb/, tidb/,
+    sqlserver/        Descrição e dialeto de cada banco
     standard/         Statements e capacidades comuns aos drivers que seguem o SQL padrão
   application/      Regras e casos de uso, sem bibliotecas externas
     ai/               Contrato de provedor e montagem do prompt
@@ -125,7 +126,7 @@ A expressão de filtro é o único SQL escrito à mão nesta tela, e tem três b
 
 1. `validateWhereExpression` usa `classifyQuery` para exigir um único comando de leitura. É análise de texto, e não enxerga uma função com efeito colateral.
 2. A expressão entra entre parênteses e em linhas próprias, para um `--` não comentar o resto da consulta.
-3. O banco executa só um comando por chamada. No MySQL e no MariaDB isso vem de `execute`, com prepared statement. No Postgres, o `pg` usa o protocolo simples, que aceita vários comandos, quando a consulta não tem parâmetros; por isso `queryPage` e `applyStatements` forçam `queryMode: 'extended'`. Um teste de integração executa `SELECT ...; DELETE ...` direto no adapter e confere que nenhuma linha sumiu.
+3. O banco executa só um comando por chamada. No MySQL e no MariaDB isso vem de `execute`, com prepared statement. No Postgres, o `pg` usa o protocolo simples, que aceita vários comandos, quando a consulta não tem parâmetros; por isso `queryPage` e `applyStatements` forçam `queryMode: 'extended'`. O SQL Server não tem esse modo: o T-SQL executa todos os comandos de uma chamada, mesmo sem ponto e vírgula entre eles. Lá o `queryPage` roda dentro de uma transação que sempre é desfeita, e falha quando o servidor informa mais de um comando concluído; leituras não disparam triggers, então essa contagem é exata. As alterações mantêm uma transação só, sem a contagem, porque triggers somam nela, e são sempre montadas pela extensão com valores ligados. Um teste de integração executa `SELECT ...; DELETE ...` direto no adapter e confere que nenhuma linha sumiu.
 
 O SQL do painel embaixo da grade segue outro caminho. Um único comando de leitura vai para `runQuery` e aparece na grade, sem edição, porque um resultado arbitrário não tem como identificar a linha de origem. O resto vai para `executeQuery`, que aplica as mesmas confirmações do editor e devolve se chegou a executar, para a tela não afirmar nada quando a confirmação é recusada.
 

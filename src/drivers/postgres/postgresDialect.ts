@@ -1,4 +1,5 @@
 import type { SqlDialect } from '../../domain/dialect/model/SqlDialect';
+import { standardLiteralRules } from '../standard/standardLiteralRules';
 import { standardStatementRules } from '../standard/standardStatementRules';
 
 export const postgresDialect: SqlDialect = {
@@ -47,7 +48,10 @@ export const postgresDialect: SqlDialect = {
     'ts_stat',
     'ts_rewrite',
   ],
+  writeKeywords: [],
   hasDollarQuotes: true,
+  hasBracketIdentifiers: false,
+  batchSeparator: undefined,
   backslashEscapes: 'escape-strings-only',
   stringLiteralEscapesBackslash: false,
   assistantName: 'PostgreSQL',
@@ -60,5 +64,6 @@ export const postgresDialect: SqlDialect = {
   castToText: (column) => `CAST(${column} AS TEXT)`,
   isBinaryType: (dataType) => dataType === 'bytea',
   renameTable: (table, _namespace, newName) => `ALTER TABLE ${table} RENAME TO ${newName}`,
+  ...standardLiteralRules,
   ...standardStatementRules,
 };

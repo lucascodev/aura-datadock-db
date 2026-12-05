@@ -12,7 +12,7 @@ import { quoteTable } from '../../../src/drivers/catalog/quoteTable';
 
 describe('driver catalog', () => {
   it('lists the supported drivers', () => {
-    expect(listDrivers().map((driver) => driver.id)).toEqual(['postgres', 'mysql', 'mariadb', 'cockroachdb', 'yugabytedb', 'tidb']);
+    expect(listDrivers().map((driver) => driver.id)).toEqual(['postgres', 'mysql', 'mariadb', 'cockroachdb', 'yugabytedb', 'tidb', 'sqlserver']);
   });
 
   it('has an adapter registered for every driver', () => {
@@ -60,6 +60,8 @@ describe('driver catalog', () => {
     ['cockroachdb/cockroach:v25.4.1', 'cockroachdb'],
     ['yugabytedb/yugabyte:2025.1.0.0-b1', 'yugabytedb'],
     ['pingcap/tidb:v8.5.4', 'tidb'],
+    ['mcr.microsoft.com/mssql/server:2022-latest', 'sqlserver'],
+    ['mcr.microsoft.com/azure-sql-edge:latest', 'sqlserver'],
   ])('detects %s as %s, apart from the database it speaks like', (image, kind) => {
     expect(detectDatabaseKind(image)).toBe(kind);
   });
@@ -83,5 +85,10 @@ describe('driver catalog', () => {
     expect(getDriver('tidb').authentication).toBe('optional');
     expect(getDriver('cockroachdb').authentication).toBe('optional');
     expect(getDriver('yugabytedb').authentication).toBe('password');
+  });
+
+  it('reads the administrator password of a SQL Server container, in either variable the image accepts', () => {
+    expect(resolveCredentials('sqlserver', { MSSQL_SA_PASSWORD: 'pw' })).toEqual({ user: 'sa', password: 'pw' });
+    expect(resolveCredentials('sqlserver', { SA_PASSWORD: 'old' })).toEqual({ user: 'sa', password: 'old' });
   });
 });

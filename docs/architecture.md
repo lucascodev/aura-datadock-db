@@ -25,7 +25,8 @@ src/
   drivers/          Database catalog, pure: no connection happens here
     catalog/          Catalog lookup and identifier quoting
     postgres/, mysql/, mariadb/,
-    cockroachdb/, yugabytedb/, tidb/   Descriptor and dialect of each database
+    cockroachdb/, yugabytedb/, tidb/,
+    sqlserver/        Descriptor and dialect of each database
     standard/         Statements and capabilities shared by drivers that follow standard SQL
   application/      Rules and use cases, with no external libraries
     ai/               Provider contract and prompt building
@@ -125,7 +126,7 @@ The filter expression is the only hand-written SQL on this screen, and it has th
 
 1. `validateWhereExpression` uses `classifyQuery` to require a single read statement. It is text analysis, and does not see a function with side effects.
 2. The expression goes inside parentheses and on its own lines, so a `--` does not comment out the rest of the query.
-3. The database runs only one statement per call. In MySQL and MariaDB this comes from `execute`, with a prepared statement. In Postgres, `pg` uses the simple protocol, which accepts several statements, when the query has no parameters; that is why `queryPage` and `applyStatements` force `queryMode: 'extended'`. An integration test runs `SELECT ...; DELETE ...` directly on the adapter and checks that no row disappeared.
+3. The database runs only one statement per call. In MySQL and MariaDB this comes from `execute`, with a prepared statement. In Postgres, `pg` uses the simple protocol, which accepts several statements, when the query has no parameters; that is why `queryPage` and `applyStatements` force `queryMode: 'extended'`. SQL Server has no such mode: T-SQL runs every statement of a call, even without semicolons between them. There `queryPage` runs inside a transaction that is always rolled back, and fails when the server reports more than one finished statement; reads fire no triggers, so that count is exact. Changes keep a single transaction without the count, because triggers add to it, and they are always built by the extension with bound values. An integration test runs `SELECT ...; DELETE ...` directly on the adapter and checks that no row disappeared.
 
 The SQL in the panel below the grid takes another path. A single read statement goes to `runQuery` and appears in the grid, without editing, because an arbitrary result has no way to identify the source row. Everything else goes to `executeQuery`, which applies the same confirmations as the editor and returns whether it actually ran, so the screen does not claim anything when the confirmation is declined.
 
