@@ -129,7 +129,7 @@ export class DriverPicker {
           ...(driver.isPreview ? [createElement('span', { className: 'pill warn driver-preview', text: l10n.t('Preview'), title: l10n.t('Not yet checked against a running server') })] : []),
         ]),
         createElement('span', { className: 'driver-tile-note', text: driver.note() }),
-        createElement('span', { className: 'driver-tile-port', text: l10n.t('port {0}', driver.defaultPort) }),
+        createElement('span', { className: 'driver-tile-port', text: driver.databaseFile ? l10n.t('file') : l10n.t('port {0}', driver.defaultPort) }),
       ]),
     ]);
     tile.type = 'button';
