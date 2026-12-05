@@ -332,7 +332,7 @@ html, body {
 }
 
 .grid th, .grid td {
-  height: 26px;
+  height: 24px;
   box-sizing: border-box;
   padding: 0 10px;
   overflow: hidden;
@@ -353,6 +353,8 @@ html, body {
   cursor: pointer;
   user-select: none;
 }
+
+.grid th .badge-type { margin-left: 6px; }
 
 .grid th:hover { background: var(--dd-hover); }
 

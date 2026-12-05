@@ -96,21 +96,24 @@ export class ResultGrid {
 
   private measureColumn(column: ResultColumnView, index: number): number {
     const sample = this.rows.slice(0, WIDTH_SAMPLE_ROWS);
-    const longest = Math.max(column.name.length + 2, ...sample.map((row) => (row[index] ?? NULL_TEXT).length));
+    const headerLength = column.name.length + 2 + (column.typeName ? column.typeName.length + 2 : 0);
+    const longest = Math.max(headerLength, ...sample.map((row) => (row[index] ?? NULL_TEXT).length));
     return Math.min(MAX_COLUMN_WIDTH, Math.max(MIN_COLUMN_WIDTH, longest * CHARACTER_WIDTH + COLUMN_PADDING));
   }
 
   private renderHead(): void {
     const cells = this.columns.map((column, index) =>
       createElement('th', {
-        text: `${column.name}${this.sortIndicator(index)}`,
         title: l10n.t('Sort by {0}', column.name),
         className: column.isNumeric ? 'numeric' : undefined,
         onClick: () => {
           this.sort = nextSort(this.sort, index);
           this.applyView();
         },
-      }),
+      }, [
+        createElement('span', { text: `${column.name}${this.sortIndicator(index)}` }),
+        ...(column.typeName ? [createElement('span', { className: 'badge-type', text: column.typeName })] : []),
+      ]),
     );
     this.head.replaceChildren(createElement('tr', {}, [createElement('th', { className: 'row-number', text: '#' }), ...cells]));
   }
