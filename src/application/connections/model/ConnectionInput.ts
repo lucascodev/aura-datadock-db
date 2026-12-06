@@ -13,6 +13,7 @@ export interface ConnectionInput {
   readonly certFile: string;
   readonly keyFile: string;
   readonly credentialsFile: string;
+  readonly options: Readonly<Record<string, string>>;
   readonly isReadOnly: boolean;
   readonly usesSsh: boolean;
   readonly sshHost: string;

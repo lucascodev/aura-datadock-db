@@ -4,7 +4,7 @@ import type { FormFields } from '../fields/FormFields';
 import { isFileDatabase } from '../../../../drivers/connection/isFileDatabase';
 import type { ConnectionFormControls } from '../model/ConnectionFormControls';
 
-export function readInput(controls: ConnectionFormControls, fields: FormFields): ConnectionInput {
+export function readInput(controls: ConnectionFormControls, fields: FormFields, options: Readonly<Record<string, string>>): ConnectionInput {
   return {
     name: fields.readText('name'),
     kind: controls.driverPicker.value,
@@ -17,6 +17,7 @@ export function readInput(controls: ConnectionFormControls, fields: FormFields):
     certFile: fields.readText('certFile'),
     keyFile: fields.readText('keyFile'),
     credentialsFile: fields.readText('credentialsFile'),
+    options,
     isReadOnly: controls.readOnlyCheckbox.checked,
     usesSsh: controls.usesSshCheckbox.checked,
     sshHost: fields.readText('sshHost'),

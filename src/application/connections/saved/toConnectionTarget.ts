@@ -25,6 +25,7 @@ export function toConnectionTarget(connection: SavedConnection): ConnectionTarge
     user: connection.user,
     database: connection.database,
     credentialsFile: connection.credentialsFile,
+    options: connection.options,
     credentialSource: 'missing',
     isRemote: !isFile && (connection.ssh !== undefined || !isLocalHost(connection.host)),
     isReadOnly: connection.isReadOnly,

@@ -17,6 +17,8 @@ import { listDatabaseFileExtensions } from '../../../../drivers/connection/listD
 
 const VIEW_TYPE = 'auraDataDockDb.connectionForm';
 const TEST_CONNECTION_ID = 'connection-test';
+// Service account keys of BigQuery are JSON; private keys of Snowflake users are PEM files, often named .p8.
+const CREDENTIALS_FILE_EXTENSIONS = ['json', 'p8', 'pem', 'key'];
 
 interface ConnectionFormDependencies {
   readonly extensionUri: vscode.Uri;
@@ -171,6 +173,7 @@ function toInput(connection: SavedConnection): ConnectionInput {
     certFile: connection.certFile ?? '',
     keyFile: connection.keyFile ?? '',
     credentialsFile: connection.credentialsFile ?? '',
+    options: connection.options ?? {},
     isReadOnly: connection.isReadOnly,
     usesSsh: connection.ssh !== undefined,
     sshHost: connection.ssh?.host ?? '',
@@ -186,5 +189,5 @@ function toFileFilters(field: ConnectionFileField): Record<string, string[]> | u
   if (field === 'databaseFile') {
     return { [l10n.t('Database files')]: listDatabaseFileExtensions(), [l10n.t('All files')]: ['*'] };
   }
-  return field === 'credentialsFile' ? { [l10n.t('Credentials files')]: ['json'], [l10n.t('All files')]: ['*'] } : undefined;
+  return field === 'credentialsFile' ? { [l10n.t('Credentials files')]: CREDENTIALS_FILE_EXTENSIONS, [l10n.t('All files')]: ['*'] } : undefined;
 }

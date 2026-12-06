@@ -23,6 +23,7 @@ const input: ConnectionInput = {
   certFile: '',
   keyFile: '',
   credentialsFile: '',
+  options: {},
   isReadOnly: true,
   usesSsh: false,
   sshHost: '',

@@ -17,6 +17,7 @@ const sqliteInput: ConnectionInput = {
   certFile: '',
   keyFile: '',
   credentialsFile: '',
+  options: {},
   isReadOnly: false,
   usesSsh: true,
   sshHost: '',
