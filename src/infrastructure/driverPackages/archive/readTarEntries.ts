@@ -1,5 +1,5 @@
 import { gunzipSync } from 'node:zlib';
-import type { TarEntry } from '../model/TarEntry';
+import type { ArchiveEntry } from '../model/ArchiveEntry';
 
 const BLOCK = 512;
 const PAX_HEADER = 'x';
@@ -7,6 +7,7 @@ const PAX_GLOBAL_HEADER = 'g';
 const GNU_LONG_NAME = 'L';
 const FILE_TYPES = new Set(['0', '\0', '']);
 const DIRECTORY_TYPE = '5';
+const SYMBOLIC_LINK_TYPE = '2';
 
 function readText(block: Buffer, start: number, length: number): string {
   const field = block.subarray(start, start + length);
@@ -24,19 +25,23 @@ function readPaxPath(data: Buffer): string | undefined {
   return match?.[1];
 }
 
-function toEntry(header: Buffer, path: string, data: Buffer): TarEntry | undefined {
+function toEntry(header: Buffer, path: string, data: Buffer): ArchiveEntry | undefined {
   const type = readText(header, 156, 1);
+  const mode = readOctal(header, 100, 8);
   if (FILE_TYPES.has(type)) {
-    return { path, type: 'file', mode: readOctal(header, 100, 8), data };
+    return { path, type: 'file', mode, data };
   }
-  return type === DIRECTORY_TYPE ? { path, type: 'directory', mode: readOctal(header, 100, 8), data } : undefined;
+  if (type === SYMBOLIC_LINK_TYPE) {
+    return { path, type: 'link', mode, data, linkTarget: readText(header, 157, 100) };
+  }
+  return type === DIRECTORY_TYPE ? { path, type: 'directory', mode, data } : undefined;
 }
 
-// Reads a gzipped ustar archive, as npm packs it. Links and devices are left out, so no entry can point outside the
-// folder it is written to; long names come from pax or GNU headers.
-export function readTarEntries(gzipped: Buffer): TarEntry[] {
+// Reads a gzipped ustar archive, as npm packs it. Hard links and devices are left out, and symbolic links are kept
+// for the writer, which only follows the ones inside the folder; long names come from pax or GNU headers.
+export function readTarEntries(gzipped: Buffer): ArchiveEntry[] {
   const archive = gunzipSync(gzipped);
-  const entries: TarEntry[] = [];
+  const entries: ArchiveEntry[] = [];
   let longName: string | undefined;
   for (let offset = 0; offset + BLOCK <= archive.length; ) {
     const header = archive.subarray(offset, offset + BLOCK);
