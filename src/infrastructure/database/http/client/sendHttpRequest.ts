@@ -1,11 +1,17 @@
 import { request as requestHttp } from 'node:http';
 import { request as requestHttps } from 'node:https';
+import { gunzipSync } from 'node:zlib';
 import type { HttpReply, HttpRequest } from '../model/HttpExchange';
 import { parseExactJson } from './parseExactJson';
 
 // Replies such as an error page of a proxy are plain text and are kept as text.
 function parseBody(text: string, contentType: string | undefined): unknown {
   return text && contentType?.includes('json') ? parseExactJson(text) : text;
+}
+
+// Some services compress large replies whatever the request asks, as the result partitions of Snowflake.
+function decode(body: Buffer, encoding: string | undefined): string {
+  return (encoding === 'gzip' ? gunzipSync(body) : body).toString('utf8');
 }
 
 // Node sends a GET body without chunked encoding, so the length of any body is given or the server never reads it.
@@ -20,7 +26,7 @@ export function sendHttpRequest(request: HttpRequest): Promise<HttpReply> {
       incoming.on('error', reject);
       incoming.on('end', () => {
         try {
-          resolve({ status: incoming.statusCode ?? 0, body: parseBody(Buffer.concat(chunks).toString('utf8'), incoming.headers['content-type']) });
+          resolve({ status: incoming.statusCode ?? 0, body: parseBody(decode(Buffer.concat(chunks), incoming.headers['content-encoding']), incoming.headers['content-type']) });
         } catch (error) {
           reject(error);
         }
