@@ -7,6 +7,7 @@ import { DuckDbAdapter } from '../duckdb/adapter/DuckDbAdapter';
 import { OracleAdapter } from '../oracle/adapter/OracleAdapter';
 import { BigQueryAdapter } from '../bigquery/adapter/BigQueryAdapter';
 import { SnowflakeAdapter } from '../snowflake/adapter/SnowflakeAdapter';
+import { HanaAdapter } from '../hana/adapter/HanaAdapter';
 import { CassandraAdapter } from '../cassandra/adapter/CassandraAdapter';
 import { CASSANDRA_FLAVOR, SCYLLA_FLAVOR } from '../cassandra/constants/cassandraFlavors';
 import { RedisAdapter } from '../redis/adapter/RedisAdapter';
@@ -52,6 +53,7 @@ export const ADAPTER_FACTORIES: Readonly<Record<DriverId, AdapterFactory>> = {
   'aurora-postgresql': (target) => new PostgresAdapter(target, STANDARD_POSTGRES_FLAVOR),
   sqlserver: (target) => new SqlServerAdapter(target),
   oracle: (target, context) => new OracleAdapter(target, context),
+  hana: (target) => new HanaAdapter(target),
   sqlite: (target) => new SqliteAdapter(target),
   duckdb: (target, context) => new DuckDbAdapter(target, context),
   trino: (target) => new TrinoAdapter(target),
