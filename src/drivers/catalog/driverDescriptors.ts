@@ -29,6 +29,7 @@ import { postgresDriver } from '../postgres/descriptor';
 import { sqlserverDriver } from '../sqlserver/descriptor';
 import { oracleDriver } from '../oracle/descriptor';
 import { hanaDriver } from '../hana/descriptor';
+import { db2Driver } from '../db2/descriptor';
 import { tidbDriver } from '../tidb/descriptor';
 import { trinoDriver } from '../trino/descriptor';
 import { bigqueryDriver } from '../bigquery/descriptor';
@@ -42,6 +43,7 @@ export const DRIVER_DESCRIPTORS: readonly DriverDescriptor[] = [
   sqlserverDriver,
   oracleDriver,
   hanaDriver,
+  db2Driver,
   supabaseDriver,
   neonDriver,
   alloydbDriver,

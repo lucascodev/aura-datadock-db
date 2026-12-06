@@ -8,5 +8,136 @@
     "id": "oracledb",
     "label": "Oracle",
     "package": "oracledb"
+  },
+  {
+    "id": "ibm_db",
+    "label": "IBM Db2",
+    "package": "ibm_db",
+    "runtimeDependencies": [
+      "bindings",
+      "fs-extra"
+    ],
+    "files": [
+      {
+        "url": "https://public.dhe.ibm.com/ibmdl/export/pub/software/data/db2/drivers/odbc_cli/v12.1.4/ntx64_odbc_cli.zip",
+        "integrity": "sha512-JrdjAlnfCklAqvfveLwvKScQk+GgaJ7H88pXJN2HapJVZmRTS9/CDJ57R/r764UQi4o8J9m61PBzwRj2HPTtVQ==",
+        "size": 26859193,
+        "format": "zip",
+        "target": "installer",
+        "license": "IBM Data Server Driver for ODBC and CLI",
+        "os": [
+          "win32"
+        ],
+        "cpu": [
+          "x64"
+        ]
+      },
+      {
+        "url": "https://public.dhe.ibm.com/ibmdl/export/pub/software/data/db2/drivers/odbc_cli/v12.1.4/linuxx64_odbc_cli.tar.gz",
+        "integrity": "sha512-2qN2lgM1RNpE6gjTAppTE11Khovkdq2A7EOtZ8iexHCIiM/NLXM1rOMN6sqbactuObTYHc4grOGgKnwFvj7wGw==",
+        "size": 26600225,
+        "format": "tgz",
+        "target": "installer",
+        "license": "IBM Data Server Driver for ODBC and CLI",
+        "os": [
+          "linux"
+        ],
+        "cpu": [
+          "x64"
+        ]
+      },
+      {
+        "url": "https://public.dhe.ibm.com/ibmdl/export/pub/software/data/db2/drivers/odbc_cli/v12.1.4/macarm64_odbc_cli.tar.gz",
+        "integrity": "sha512-hEW2hnaJR0eZU6oGzZlRSyXdXj80A0tjM7xK2UrVxA26r3uvUr8oy4AFSIem2abDcI2wU0F3PsgVWA5GbvHJLA==",
+        "size": 18500986,
+        "format": "tgz",
+        "target": "installer",
+        "license": "IBM Data Server Driver for ODBC and CLI",
+        "os": [
+          "darwin"
+        ],
+        "cpu": [
+          "arm64"
+        ]
+      },
+      {
+        "url": "https://public.dhe.ibm.com/ibmdl/export/pub/software/data/db2/drivers/odbc_cli/v11.5.9/macos64_odbc_cli.tar.gz",
+        "integrity": "sha512-ycCtwdVtkAS7NwLgbP0u77YOUU3UlqSXx0zcdD39bRvvScbsByMLhOk5DH4+QGoKjHITX1nKL2yugHROxgyvGg==",
+        "size": 21563030,
+        "format": "tgz",
+        "target": "installer",
+        "license": "IBM Data Server Driver for ODBC and CLI",
+        "os": [
+          "darwin"
+        ],
+        "cpu": [
+          "x64"
+        ]
+      }
+    ],
+    "unpack": [
+      {
+        "archive": "build.zip",
+        "entry": "build/Release/odbc_bindings_win.node",
+        "target": "build/Release/odbc_bindings.node",
+        "os": [
+          "win32"
+        ],
+        "cpu": [
+          "x64"
+        ]
+      },
+      {
+        "archive": "build.zip",
+        "entry": "build/Release/odbc_bindings_linux.node",
+        "target": "build/Release/odbc_bindings.node",
+        "os": [
+          "linux"
+        ],
+        "cpu": [
+          "x64"
+        ]
+      },
+      {
+        "archive": "build.zip",
+        "entry": "build/Release/odbc_bindings_macarm.node",
+        "target": "build/Release/odbc_bindings.node",
+        "os": [
+          "darwin"
+        ],
+        "cpu": [
+          "arm64"
+        ]
+      },
+      {
+        "archive": "build.zip",
+        "entry": "build/Release/odbc_bindings_mac.node",
+        "target": "build/Release/odbc_bindings.node",
+        "os": [
+          "darwin"
+        ],
+        "cpu": [
+          "x64"
+        ]
+      }
+    ],
+    "preload": [
+      {
+        "path": "installer/clidriver/lib/libdb2.so.1",
+        "os": [
+          "linux"
+        ]
+      }
+    ],
+    "machOLinks": [
+      {
+        "binary": "build/Release/odbc_bindings.node",
+        "library": "libdb2.dylib",
+        "target": "installer/clidriver/lib/libdb2.dylib",
+        "os": [
+          "darwin"
+        ]
+      }
+    ]
   }
 ]

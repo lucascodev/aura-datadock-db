@@ -7,7 +7,7 @@ import { SEEDERS } from './seedIntegrationEngines.mjs';
 const COMPOSE_FILE = 'docker-compose.test.yml';
 const SSH_PORT = '52222';
 const isWindows = process.platform === 'win32';
-const OPTIONAL_ENGINE_PORTS = { cockroachdb: 56257, yugabytedb: 55434, timescaledb: 55436, tidb: 54000, sqlserver: 51433, mongodb: 57017, trino: 58080, clickhouse: 58123, oracle: 51521, cassandra: 59042, scylladb: 59043, elasticsearch: 59200, opensearch: 59201, redis: 56379, valkey: 56380, bigquery: 59050 };
+const OPTIONAL_ENGINE_PORTS = { cockroachdb: 56257, yugabytedb: 55434, timescaledb: 55436, tidb: 54000, sqlserver: 51433, mongodb: 57017, trino: 58080, clickhouse: 58123, oracle: 51521, db2: 56000, cassandra: 59042, scylladb: 59043, elasticsearch: 59200, opensearch: 59201, redis: 56379, valkey: 56380, bigquery: 59050 };
 
 function readOptionalEngines() {
   const flag = process.argv.indexOf('--engines');

@@ -163,5 +163,185 @@ export const DRIVER_PACKAGES: readonly DriverPackageEntry[] = [
         size: 1248971
       }
     ]
+  },
+  {
+    id: 'ibm_db',
+    label: 'IBM Db2',
+    packageName: 'ibm_db',
+    version: '4.1.1',
+    license: 'MIT',
+    tarballs: [
+      {
+        name: 'bindings',
+        version: '1.5.0',
+        path: 'bindings/-/bindings-1.5.0.tgz',
+        integrity: 'sha512-p2q/t/mhvuOj/UeLlV6566GD/guowlr0hHxClI0W9m7MWYkL1F0hLo+0Aexs9HSPCtR1SXQ0TD3MMKrXZajbiQ==',
+        size: 4174
+      },
+      {
+        name: 'file-uri-to-path',
+        version: '1.0.0',
+        path: 'file-uri-to-path/-/file-uri-to-path-1.0.0.tgz',
+        integrity: 'sha512-0Zt+s3L7Vf1biwWZ29aARiVYLx7iMGnEUl9x33fbB/j3jR81u/O2LbqK+Bm1CDSNDKVtJ/YjwY7TUd5SkeLQLw==',
+        size: 3549
+      },
+      {
+        name: 'fs-extra',
+        version: '11.4.1',
+        path: 'fs-extra/-/fs-extra-11.4.1.tgz',
+        integrity: 'sha512-KYAb4c9BJQI6QqGKthV68OHe0badztdXJWKo0WtBA9IuCFPTKvE5ZdUBglP833aMjhaSPNO4A5j/EkzZtGlKjA==',
+        size: 16504
+      },
+      {
+        name: 'graceful-fs',
+        version: '4.2.11',
+        path: 'graceful-fs/-/graceful-fs-4.2.11.tgz',
+        integrity: 'sha512-RbJ5/jmFcNNCcDV5o9eTnBLJ/HszWV0P73bc+Ff4nS/rJj+YaS6IGyiOL0VoBYX+l1Wrl3k63h/KrH+nhJ0XvQ==',
+        size: 9804
+      },
+      {
+        name: 'ibm_db',
+        version: '4.1.1',
+        path: 'ibm_db/-/ibm_db-4.1.1.tgz',
+        integrity: 'sha512-vR+Sk8Nx0j2HYpJwWf1IZ1jRZZUOyXbgaLLxgSpzvy1AZaaR22gUFnks03c3qpfa6D/wydScLdzTb1Ao+Uazxg==',
+        size: 2649535
+      },
+      {
+        name: 'jsonfile',
+        version: '6.2.1',
+        path: 'jsonfile/-/jsonfile-6.2.1.tgz',
+        integrity: 'sha512-zwOTdL3rFQ/lRdBnntKVOX6k5cKJwEc1HdilT71BWEu7J41gXIB2MRp+vxduPSwZJPWBxEzv4yH1wYLJGUHX4Q==',
+        size: 3519
+      },
+      {
+        name: 'universalify',
+        version: '2.0.1',
+        path: 'universalify/-/universalify-2.0.1.tgz',
+        integrity: 'sha512-gptHNQghINnc/vTGIk0SOFGFNXw7JVrlRUtConJRlvaw6DuX0wO5Jeko9sWrMBhh+PsYAZ7oXAiOnf/UKogyiw==',
+        size: 2068
+      }
+    ],
+    files: [
+      {
+        url: 'https://public.dhe.ibm.com/ibmdl/export/pub/software/data/db2/drivers/odbc_cli/v12.1.4/ntx64_odbc_cli.zip',
+        integrity: 'sha512-JrdjAlnfCklAqvfveLwvKScQk+GgaJ7H88pXJN2HapJVZmRTS9/CDJ57R/r764UQi4o8J9m61PBzwRj2HPTtVQ==',
+        size: 26859193,
+        format: 'zip',
+        target: 'installer',
+        license: 'IBM Data Server Driver for ODBC and CLI',
+        os: [
+          'win32'
+        ],
+        cpu: [
+          'x64'
+        ]
+      },
+      {
+        url: 'https://public.dhe.ibm.com/ibmdl/export/pub/software/data/db2/drivers/odbc_cli/v12.1.4/linuxx64_odbc_cli.tar.gz',
+        integrity: 'sha512-2qN2lgM1RNpE6gjTAppTE11Khovkdq2A7EOtZ8iexHCIiM/NLXM1rOMN6sqbactuObTYHc4grOGgKnwFvj7wGw==',
+        size: 26600225,
+        format: 'tgz',
+        target: 'installer',
+        license: 'IBM Data Server Driver for ODBC and CLI',
+        os: [
+          'linux'
+        ],
+        cpu: [
+          'x64'
+        ]
+      },
+      {
+        url: 'https://public.dhe.ibm.com/ibmdl/export/pub/software/data/db2/drivers/odbc_cli/v12.1.4/macarm64_odbc_cli.tar.gz',
+        integrity: 'sha512-hEW2hnaJR0eZU6oGzZlRSyXdXj80A0tjM7xK2UrVxA26r3uvUr8oy4AFSIem2abDcI2wU0F3PsgVWA5GbvHJLA==',
+        size: 18500986,
+        format: 'tgz',
+        target: 'installer',
+        license: 'IBM Data Server Driver for ODBC and CLI',
+        os: [
+          'darwin'
+        ],
+        cpu: [
+          'arm64'
+        ]
+      },
+      {
+        url: 'https://public.dhe.ibm.com/ibmdl/export/pub/software/data/db2/drivers/odbc_cli/v11.5.9/macos64_odbc_cli.tar.gz',
+        integrity: 'sha512-ycCtwdVtkAS7NwLgbP0u77YOUU3UlqSXx0zcdD39bRvvScbsByMLhOk5DH4+QGoKjHITX1nKL2yugHROxgyvGg==',
+        size: 21563030,
+        format: 'tgz',
+        target: 'installer',
+        license: 'IBM Data Server Driver for ODBC and CLI',
+        os: [
+          'darwin'
+        ],
+        cpu: [
+          'x64'
+        ]
+      }
+    ],
+    unpack: [
+      {
+        archive: 'build.zip',
+        entry: 'build/Release/odbc_bindings_win.node',
+        target: 'build/Release/odbc_bindings.node',
+        os: [
+          'win32'
+        ],
+        cpu: [
+          'x64'
+        ]
+      },
+      {
+        archive: 'build.zip',
+        entry: 'build/Release/odbc_bindings_linux.node',
+        target: 'build/Release/odbc_bindings.node',
+        os: [
+          'linux'
+        ],
+        cpu: [
+          'x64'
+        ]
+      },
+      {
+        archive: 'build.zip',
+        entry: 'build/Release/odbc_bindings_macarm.node',
+        target: 'build/Release/odbc_bindings.node',
+        os: [
+          'darwin'
+        ],
+        cpu: [
+          'arm64'
+        ]
+      },
+      {
+        archive: 'build.zip',
+        entry: 'build/Release/odbc_bindings_mac.node',
+        target: 'build/Release/odbc_bindings.node',
+        os: [
+          'darwin'
+        ],
+        cpu: [
+          'x64'
+        ]
+      }
+    ],
+    preload: [
+      {
+        path: 'installer/clidriver/lib/libdb2.so.1',
+        os: [
+          'linux'
+        ]
+      }
+    ],
+    machOLinks: [
+      {
+        binary: 'build/Release/odbc_bindings.node',
+        library: 'libdb2.dylib',
+        target: 'installer/clidriver/lib/libdb2.dylib',
+        os: [
+          'darwin'
+        ]
+      }
+    ]
   }
 ];

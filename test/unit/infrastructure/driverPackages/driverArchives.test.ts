@@ -6,6 +6,7 @@ import { readTarEntries } from '../../../../src/infrastructure/driverPackages/ar
 import { writePackageFiles } from '../../../../src/infrastructure/driverPackages/archive/writePackageFiles';
 import { fitsPlatform } from '../../../../src/infrastructure/driverPackages/platform/fitsPlatform';
 import { makeTarball, paxPath } from '../../../fixtures/makeTarball';
+import type { DriverTarball } from '../../../../src/infrastructure/driverPackages/model/DriverPackageManifest';
 
 const folders: string[] = [];
 
@@ -20,21 +21,23 @@ afterEach(() => {
 });
 
 describe('driver archives', () => {
-  it('reads files, folders and pax long names, and leaves links out', () => {
+  it('reads files, folders, pax long names and symbolic links', () => {
     const longName = `package/${'deep/'.repeat(30)}index.js`;
     const tarball = makeTarball([
       { path: 'package/lib', type: '5', mode: 0o755 },
       { path: 'package/lib/index.js', content: 'module.exports = 42;' },
       { path: 'PaxHeader', type: 'x', content: paxPath(longName) },
       { path: 'package/short-name.js', content: 'long' },
-      { path: 'package/link', type: '2' },
+      { path: 'package/link', type: '2', linkTarget: 'lib/index.js' },
     ]);
     const entries = readTarEntries(tarball);
     expect(entries.map((entry) => [entry.path, entry.type])).toEqual([
       ['package/lib', 'directory'],
       ['package/lib/index.js', 'file'],
       [longName, 'file'],
+      ['package/link', 'link'],
     ]);
+    expect(entries[3].linkTarget).toBe('lib/index.js');
     expect(entries[1].data.toString()).toBe('module.exports = 42;');
   });
 
@@ -53,7 +56,7 @@ describe('driver archives', () => {
 });
 
 describe('fitsPlatform', () => {
-  const tarball = { name: 'n', version: '1', path: 'p', integrity: 'i', size: 1 };
+  const tarball: DriverTarball = { name: 'n', version: '1', path: 'p', integrity: 'i', size: 1 };
 
   it('takes a package without platform fields everywhere', () => {
     expect(fitsPlatform(tarball, { os: 'win32', cpu: 'x64' })).toBe(true);
