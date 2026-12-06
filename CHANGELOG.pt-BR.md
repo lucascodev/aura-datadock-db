@@ -4,6 +4,12 @@
 
 Todas as mudanças relevantes deste projeto são registradas aqui. O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [Unreleased]
+
+### Alterado
+
+- **Gerar SQL com IA** e o servidor MCP contam à IA como as chaves de cada grupo do Redis e do Valkey são nomeadas e o tipo que guardam, como `user:<number> (hash)`, para ela escrever comandos para as chaves que existem. As partes que mudam de chave para chave, como ids e e-mails, viram marcadores, então nenhum dado do banco é enviado; o grupo das chaves sem prefixo fica de fora pelo mesmo motivo.
+
 ## [0.2.0] - 2026-12-05
 
 ### Adicionado

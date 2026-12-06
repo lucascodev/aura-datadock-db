@@ -1,3 +1,4 @@
+import type { KeyShape } from '../../../domain/database/keys/model/KeyShape';
 import type { DatabaseAdapter } from '../../../domain/database/ports/DatabaseAdapter';
 import type { ForeignKey } from '../../../domain/schema/model/ForeignKey';
 import type { TableDefinition } from '../../../domain/schema/model/TableDefinition';
@@ -29,11 +30,20 @@ export async function describeSchema(
 }
 
 function describeTable(table: TableDefinition): string {
+  if (table.keyShapes) {
+    return describeKeyGroup(table, table.keyShapes);
+  }
   const columns = table.columns
     .map((column) => `${column.name} ${column.dataType}${column.isPrimaryKey ? ' PK' : ''}${column.nullable ? '' : ' NOT NULL'}`)
     .join(', ');
   const references = table.foreignKeys.map(describeForeignKey).join('');
   return `${table.namespace}.${table.name}(${columns})${references}`;
+}
+
+// The columns of a group of keys are the same for every group, so what tells groups apart is how their keys are named.
+function describeKeyGroup(table: TableDefinition, shapes: readonly KeyShape[]): string {
+  const name = `${table.namespace}.${table.name}`;
+  return shapes.length ? `${name} keys: ${shapes.map(({ pattern, type }) => `${pattern} (${type})`).join(', ')}` : name;
 }
 
 function describeForeignKey(foreignKey: ForeignKey): string {
