@@ -2,6 +2,14 @@
 
 **English** | [Português (Brasil)](README.pt-BR.md)
 
+<p align="center">
+  <a href="https://marketplace.visualstudio.com/items?itemName=lucascodev.aura-datadock-db"><img src="https://img.shields.io/badge/VS_Code-Marketplace-007ACC?style=flat-square&logo=visualstudiocode&logoColor=white" alt="VS Code Marketplace"></a>
+  <a href="https://open-vsx.org/extension/lucascodev/aura-datadock-db"><img src="https://img.shields.io/badge/Open_VSX-Registry-A60EE5?style=flat-square&logo=eclipseide&logoColor=white" alt="Open VSX"></a>
+  <a href="https://github.com/lucascodev/aura-datadock-db"><img src="https://img.shields.io/github/stars/lucascodev/aura-datadock-db?style=flat-square&logo=github&label=Star%20on%20GitHub&color=F5C518" alt="Star on GitHub"></a>
+</p>
+
+> ⭐ If Aura DataDock DB saves you time, [star it on GitHub](https://github.com/lucascodev/aura-datadock-db). It helps other developers find the extension.
+
 Open source VS Code extension that connects to your Postgres, MySQL, MariaDB, CockroachDB, YugabyteDB, TiDB, SQL Server, Oracle, MongoDB, Cassandra, ScyllaDB, Elasticsearch, OpenSearch, Redis and Valkey, plus TimescaleDB, Supabase, RisingWave, Materialize, Percona, StarRocks, Trino, ClickHouse and BigQuery databases, and SQLite and DuckDB files. Databases running in Docker containers show up on their own, with no configuration, and you add the rest with a direct connection or an SSH tunnel. It shows schemas, tables and columns in the sidebar, draws the database diagram, runs queries, exports data and schema, and hands the schema to the AI you already use.
 
 ## Screenshots
