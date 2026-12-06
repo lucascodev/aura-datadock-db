@@ -73,7 +73,7 @@ describe('BigQuery driver', () => {
   });
 
   it('asks for a credentials file instead of a user, and keeps it with the connection', () => {
-    const input = { name: 'Warehouse', kind: 'bigquery', host: 'bigquery.googleapis.com', port: '443', user: '', database: 'shop-prod', tlsMode: 'verified' as const, caFile: '', certFile: '', keyFile: '', credentialsFile: 'C:/keys/shop.json', isReadOnly: true, usesSsh: false, sshHost: '', sshPort: '', sshUser: '', sshIdentityFile: '', sshJumpHost: '' };
+    const input = { name: 'Warehouse', kind: 'bigquery', host: 'bigquery.googleapis.com', port: '443', user: '', database: 'shop-prod', tlsMode: 'verified' as const, caFile: '', certFile: '', keyFile: '', credentialsFile: 'C:/keys/shop.json', options: {}, isReadOnly: true, usesSsh: false, sshHost: '', sshPort: '', sshUser: '', sshIdentityFile: '', sshJumpHost: '' };
     const validation = validateConnectionInput(input, []);
     expect(validation.isValid && validation.connection).toMatchObject({ kind: 'bigquery', database: 'shop-prod', credentialsFile: 'C:/keys/shop.json' });
     const postgres = validateConnectionInput({ ...input, kind: 'postgres', port: '5432' }, []);

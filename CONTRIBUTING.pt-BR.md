@@ -13,6 +13,8 @@ npm install
 docker compose -f docker-compose.dev.yml up -d
 ```
 
+Use a linha do Node.js do `.nvmrc`, a LTS ativa, que o `nvm use` lê; o CI pega a versão mais recente dela, com as correções de segurança. A extensão roda no Node.js do VS Code, então essa versão serve só para compilar e testar.
+
 Abra a pasta no VS Code e pressione `F5`. O `docker-compose.dev.yml` sobe um Postgres e um MySQL com tabelas de exemplo para testar. Os seeds só rodam na criação do banco; depois de alterá-los, recrie os containers com `docker compose -f docker-compose.dev.yml down -v` seguido de `up -d`.
 
 ## Branches

@@ -4,6 +4,21 @@
 
 Todas as mudanças relevantes deste projeto são registradas aqui. O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.3.0] - 2026-12-06
+
+### Adicionado
+
+- Driver do Snowflake, como prévia, pela SQL API e sem biblioteca do Snowflake: os bancos da conta com os schemas como namespaces, login com um token de acesso programático ou com a chave privada de um par de chaves (o JWT assinado pelo Node.js), o warehouse e o role da conexão, comandos `USE` guardados para os comandos seguintes, resultados lidos partição a partição, Explain em árvore com os bytes que cada passo lê, comandos cancelados no servidor, chaves de `SHOW`, export, IA e MCP.
+- Driver do IBM Db2 com o ibm_db e o CLI driver da IBM, baixados no primeiro uso: schemas como namespaces, colunas, chaves, referências, índices e views do SYSCAT, salvamentos numa transação, comandos cancelados no servidor, blocos de SQL PL mantidos inteiros, export, IA e MCP, e descoberta de containers `icr.io/db2_community/db2`. Builds para Windows x64, Linux x64 e macOS.
+- Drivers baixados no primeiro uso podem pegar arquivos do fabricante, conferidos com um sha512 fixado como os tarballs do npm e aceitos por **Instalar driver de arquivo…**, um build tirado de um arquivo que o pacote traz, e a preparação nativa que uma biblioteca pede no Linux e no macOS.
+- Driver do SAP HANA, como prévia, com o hdb, o cliente da SAP em JavaScript puro, empacotado junto: schemas como namespaces, HANA Cloud com TLS ou um banco tenant pelo banco de sistema, colunas, chaves, referências, índices e views das views SYS, salvamentos numa transação, blocos de SQLScript mantidos inteiros, `EXPLAIN PLAN` em árvore com custos, export, IA e MCP, e descoberta de containers `saplabs/hanaexpress`.
+- O corpo de um trigger do MySQL não termina mais num `END IF` ou `END WHILE` dentro dele.
+- Os drivers podem declarar configurações próprias, pedidas no formulário de conexão abaixo do banco e lidas dos parâmetros de uma connection string, como o warehouse e o role do Snowflake.
+
+### Alterado
+
+- **Gerar SQL com IA** e o servidor MCP contam à IA como as chaves de cada grupo do Redis e do Valkey são nomeadas e o tipo que guardam, como `user:<number> (hash)`, para ela escrever comandos para as chaves que existem. As partes que mudam de chave para chave, como ids e e-mails, viram marcadores, então nenhum dado do banco é enviado; o grupo das chaves sem prefixo fica de fora pelo mesmo motivo.
+
 ## [0.2.0] - 2026-12-05
 
 ### Adicionado

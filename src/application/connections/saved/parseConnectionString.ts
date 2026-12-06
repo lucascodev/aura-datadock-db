@@ -1,6 +1,7 @@
 import type { TlsMode } from '../../../domain/connection/model/ConnectionTls';
 import { findDriverByScheme } from '../../../drivers/catalog/findDriverByScheme';
 import type { ParsedConnectionString } from '../model/ParsedConnectionString';
+import { readConnectionStringOptions } from './readConnectionStringOptions';
 import { readDriverConnectionString } from './readDriverConnectionString';
 
 const TLS_BY_QUERY_VALUE: Readonly<Record<string, TlsMode | undefined>> = {
@@ -46,6 +47,7 @@ function readUrl(text: string): ParsedConnectionString | undefined {
     // The first segment of the path names the database; Trino adds the schema after it, as in /tpch/tiny.
     database: decodeURIComponent(url.pathname.split('/')[1] ?? ''),
     tlsMode: readTlsMode(url),
+    options: readConnectionStringOptions(url, driver.connectionOptions ?? []),
   };
 }
 

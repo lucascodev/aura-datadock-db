@@ -1,4 +1,5 @@
 import { JSON_KEY_TYPE } from '../../../../domain/database/keys/constants/jsonKeyType';
+import { GONE_KEY_TYPE } from '../constants/goneKeyType';
 import type { RedisConnection } from '../model/RedisConnection';
 import { toPlainReply } from '../values/toPlainReply';
 
@@ -7,7 +8,6 @@ type Reader = readonly [size: readonly string[] | undefined, value: readonly str
 // How many entries of a stream the grid shows; the rest is read with XRANGE in the editor.
 const STREAM_ENTRIES = '1000';
 const NO_EXPIRY = -1;
-const GONE = 'none';
 
 const READERS: Readonly<Record<string, (key: string) => Reader>> = {
   string: (key) => [['STRLEN', key], ['GET', key]],
@@ -33,7 +33,7 @@ function toValueText(type: string, reply: unknown): string {
 
 async function readKey(connection: RedisConnection, key: string): Promise<unknown[] | undefined> {
   const type = String(await connection.sendCommand(['TYPE', key]));
-  if (type === GONE) {
+  if (type === GONE_KEY_TYPE) {
     return undefined;
   }
   const [sizeCommand, valueCommand] = READERS[type]?.(key) ?? [undefined, undefined];

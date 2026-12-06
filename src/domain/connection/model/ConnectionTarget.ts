@@ -21,6 +21,8 @@ export interface ConnectionTarget {
   readonly password?: string;
   readonly database?: string;
   readonly credentialsFile?: string;
+  /** The settings only its driver has, by name, as the warehouse and role of Snowflake. */
+  readonly options?: Readonly<Record<string, string>>;
   readonly credentialSource: CredentialSource;
   readonly credentialScope?: string;
   readonly isRemote: boolean;

@@ -2,12 +2,15 @@ import { parseConnectionString } from '../../../../application/connections/saved
 import { isFileDatabase } from '../../../../drivers/connection/isFileDatabase';
 import { suggestProtection } from '../../../../application/connections/guidance/suggestProtection';
 import { getDriver } from '../../../../drivers/catalog/getDriver';
+import { acceptsCredentialsFile } from '../../../../domain/driver/traits/rules/acceptsCredentialsFile';
+import { signsInWithUser } from '../../../../domain/driver/traits/rules/signsInWithUser';
 import { listDrivers } from '../../../../drivers/catalog/listDrivers';
 import { l10n } from '../../../../domain/i18n/translation/l10n';
 import type { ConnectionFormHostMessage } from '../../../contracts/ConnectionFormMessages';
 import { createElement } from '../../shared/dom/createElement';
 import type { Tabs } from '../../shared/dom/Tabs';
 import { FormFields } from '../fields/FormFields';
+import { OptionFields } from '../fields/OptionFields';
 import { getTextFields } from '../fields/getTextFields';
 import type { ConnectionFormControls } from '../model/ConnectionFormControls';
 import type { ConnectionHost } from '../model/ConnectionHost';
@@ -22,6 +25,7 @@ import { revealFirstError } from './revealFirstError';
 
 export class ConnectionFormController {
   private readonly fields: FormFields;
+  private readonly options: OptionFields;
   private readonly controls: ConnectionFormControls;
   private readonly tabs: Tabs<FormTabId>;
   private hasChosenProtection = false;
@@ -32,8 +36,9 @@ export class ConnectionFormController {
     app: HTMLElement,
   ) {
     this.fields = new FormFields((field) => host.postMessage({ type: 'chooseFile', field }));
+    this.options = new OptionFields(this.fields);
     this.controls = createFormControls((type) => this.submit(type));
-    this.tabs = createTabs(this.controls, this.fields);
+    this.tabs = createTabs(this.controls, this.fields, this.options.element);
     const actions = createElement('div', { className: 'actions' }, [this.controls.saveButton, this.controls.testButton, createElement('button', { className: 'secondary', text: l10n.t('Cancel'), onClick: () => host.postMessage({ type: 'cancel' }) })]);
     const form = createElement('div', { className: 'form-main' }, [this.controls.heading, this.tabs.element, actions, this.controls.testStatus]);
     app.append(createElement('div', { className: 'form-layout' }, [form, this.summary.element]));
@@ -114,6 +119,7 @@ export class ConnectionFormController {
     this.hasChosenProtection = isEditing;
     if (message.input) {
       fillForm(this.controls, this.fields, message.input);
+      this.options.fill(message.input.options);
     } else {
       this.suggestDefaults();
       this.applySuggestedProtection();
@@ -137,6 +143,7 @@ export class ConnectionFormController {
     if (parsed.password) {
       passwordInput.value = parsed.password;
     }
+    this.options.fill(parsed.options ?? {});
     this.applySuggestedProtection();
     if (parsed.tlsMode) {
       tlsSelect.value = parsed.tlsMode;
@@ -182,14 +189,18 @@ export class ConnectionFormController {
     }
   }
 
-  // A driver that signs in with a file of credentials asks for it in place of a user and password.
+  // A driver that signs in with a file of credentials asks for it in place of a user and password, and some drivers
+  // take either; fields that mean something of their own for the driver say so, and its own settings are asked for.
   private showSignIn(): void {
     const driver = getDriver(this.controls.driverPicker.value);
-    const usesCredentialsFile = driver.authentication === 'credentialsFile';
-    this.controls.signInRow.hidden = usesCredentialsFile;
-    this.controls.credentialsFileRow.hidden = !usesCredentialsFile;
-    const database = getTextFields().database;
-    this.fields.describeField('database', driver.databaseField?.label() ?? database.label, driver.databaseField?.hint() ?? database.hint);
+    this.controls.signInRow.hidden = !signsInWithUser(driver.authentication);
+    this.controls.credentialsFileRow.hidden = !acceptsCredentialsFile(driver.authentication);
+    const texts = getTextFields();
+    this.fields.describeField('host', driver.hostField?.label() ?? texts.host.label, driver.hostField?.hint() ?? texts.host.hint);
+    this.fields.describeField('database', driver.databaseField?.label() ?? texts.database.label, driver.databaseField?.hint() ?? texts.database.hint);
+    this.fields.describeField('credentialsFile', driver.credentialsFileField?.label() ?? texts.credentialsFile.label, driver.credentialsFileField?.hint() ?? texts.credentialsFile.hint);
+    this.fields.describeField('password', driver.passwordField?.label() ?? l10n.t('Password'), driver.passwordField?.hint());
+    this.options.show(driver.connectionOptions ?? []);
   }
 
   private submit(type: 'save' | 'test'): void {
@@ -199,7 +210,7 @@ export class ConnectionFormController {
     this.tabs.markErrors(new Set());
     testStatus.textContent = type === 'test' ? l10n.t('Testing…') : '';
     testStatus.className = 'test-status';
-    this.host.postMessage({ type, input: readInput(this.controls, this.fields), password: passwordInput.value });
+    this.host.postMessage({ type, input: readInput(this.controls, this.fields, this.options.read()), password: passwordInput.value });
   }
 
   private setBusy(isBusy: boolean): void {

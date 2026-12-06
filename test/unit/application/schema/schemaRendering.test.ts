@@ -214,6 +214,13 @@ describe('describeSchema', () => {
     expect(description).toContain('FK(warehouse_id) -> logistics.warehouses(id)');
   });
 
+  it('describes a group of keys by how its keys are named instead of its columns', async () => {
+    const keyGroup = { ...shopSchema.tables[0], namespace: 'db0', name: 'user:*', foreignKeys: [], keyShapes: [{ pattern: 'user:<number>', type: 'hash' }, { pattern: 'user:<number>:orders', type: 'list' }] };
+    const allKeys = { ...keyGroup, name: '*', keyShapes: [] };
+    const keys = { listNamespaces: async () => ['db0'], readSchema: async () => ({ ...shopSchema, namespace: 'db0', tables: [allKeys, keyGroup] }) };
+    expect(await describeSchema(keys, { maxTables: 50 })).toBe('db0.*\ndb0.user:* keys: user:<number> (hash), user:<number>:orders (list)');
+  });
+
   it('respects the table limit', async () => {
     const description = await describeSchema(adapter, { maxTables: 2 });
     expect(description.split('\n')).toHaveLength(3);

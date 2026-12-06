@@ -3,6 +3,8 @@ import type { SshSettings } from '../../../domain/connection/model/SshSettings';
 import type { ConnectionInput } from '../model/ConnectionInput';
 import { getDriver } from '../../../drivers/catalog/getDriver';
 import { isFileDatabase } from '../../../drivers/connection/isFileDatabase';
+import { acceptsCredentialsFile } from '../../../domain/driver/traits/rules/acceptsCredentialsFile';
+import { toConnectionOptions } from './toConnectionOptions';
 
 function optional(value: string): string | undefined {
   return value.trim() || undefined;
@@ -27,6 +29,7 @@ export function toConnection(input: ConnectionInput): Omit<SavedConnection, 'id'
   if (isFileDatabase(input.kind)) {
     return toFileConnection(input);
   }
+  const driver = getDriver(input.kind);
   return {
     name: input.name.trim(),
     kind: input.kind,
@@ -38,7 +41,8 @@ export function toConnection(input: ConnectionInput): Omit<SavedConnection, 'id'
     caFile: input.tlsMode === 'verified' ? optional(input.caFile) : undefined,
     certFile: input.tlsMode === 'off' ? undefined : optional(input.certFile),
     keyFile: input.tlsMode === 'off' ? undefined : optional(input.keyFile),
-    credentialsFile: getDriver(input.kind).authentication === 'credentialsFile' ? optional(input.credentialsFile) : undefined,
+    credentialsFile: acceptsCredentialsFile(driver.authentication) ? optional(input.credentialsFile) : undefined,
+    options: toConnectionOptions(driver.connectionOptions ?? [], input.options),
     isReadOnly: input.isReadOnly,
     ssh: input.usesSsh ? toSsh(input) : undefined,
   };

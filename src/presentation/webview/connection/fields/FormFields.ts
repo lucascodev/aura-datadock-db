@@ -57,7 +57,7 @@ export class FormFields {
   }
 
   // A field can mean something else for another driver, as the database field holds the project of BigQuery.
-  describeField(name: TextFieldName, label: string, hint?: string): void {
+  describeField(name: TextFieldName | 'password', label: string, hint?: string): void {
     const description = this.descriptions.get(name);
     if (description) {
       description.label.textContent = label;

@@ -28,9 +28,12 @@ import { mysqlDriver } from '../mysql/descriptor';
 import { postgresDriver } from '../postgres/descriptor';
 import { sqlserverDriver } from '../sqlserver/descriptor';
 import { oracleDriver } from '../oracle/descriptor';
+import { hanaDriver } from '../hana/descriptor';
+import { db2Driver } from '../db2/descriptor';
 import { tidbDriver } from '../tidb/descriptor';
 import { trinoDriver } from '../trino/descriptor';
 import { bigqueryDriver } from '../bigquery/descriptor';
+import { snowflakeDriver } from '../snowflake/descriptor';
 import { yugabytedbDriver } from '../yugabytedb/descriptor';
 
 export const DRIVER_DESCRIPTORS: readonly DriverDescriptor[] = [
@@ -39,6 +42,8 @@ export const DRIVER_DESCRIPTORS: readonly DriverDescriptor[] = [
   mariadbDriver,
   sqlserverDriver,
   oracleDriver,
+  hanaDriver,
+  db2Driver,
   supabaseDriver,
   neonDriver,
   alloydbDriver,
@@ -58,6 +63,7 @@ export const DRIVER_DESCRIPTORS: readonly DriverDescriptor[] = [
   trinoDriver,
   clickhouseDriver,
   bigqueryDriver,
+  snowflakeDriver,
   cassandraDriver,
   scylladbDriver,
   sqliteDriver,

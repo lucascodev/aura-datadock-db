@@ -6,14 +6,9 @@ import type { TableDefinition } from '../../../../domain/schema/model/TableDefin
 import type { TableIndex } from '../../../../domain/schema/model/TableIndex';
 import { LIST_ORACLE_COLUMNS_SQL, LIST_ORACLE_CONSTRAINTS_SQL, LIST_ORACLE_INDEXES_SQL, LIST_ORACLE_TABLES_SQL } from '../constants/oracleCatalogQueries';
 import type { OracleRecordReader } from '../model/OracleRecordReader';
+import { groupRecordsBy } from '../../catalog/groupRecordsBy';
 
 type Row = Record<string, unknown>;
-
-function groupBy(rows: readonly Row[], key: string): Map<string, Row[]> {
-  const groups = new Map<string, Row[]>();
-  rows.forEach((row) => groups.set(String(row[key]), [...(groups.get(String(row[key])) ?? []), row]));
-  return groups;
-}
 
 // The type as it is written in DDL: VARCHAR2(100 CHAR), NUMBER(10,2), RAW(16).
 function formatType(row: Row): string {
@@ -43,13 +38,13 @@ function toColumn(row: Row, primaryKey: readonly string[]): TableColumn {
 }
 
 function toKeys(constraints: readonly Row[], indexes: readonly Row[]): Pick<TableDefinition, 'primaryKey' | 'foreignKeys' | 'indexes'> {
-  const byName = groupBy(constraints, 'CONSTRAINT_NAME');
+  const byName = groupRecordsBy(constraints, 'CONSTRAINT_NAME');
   const primary = [...byName.values()].find((rows) => rows[0].CONSTRAINT_TYPE === 'P') ?? [];
   const foreignKeys: ForeignKey[] = [...byName.entries()]
     .filter(([, rows]) => rows[0].CONSTRAINT_TYPE === 'R')
     .map(([name, rows]) => ({ name, columns: rows.map((row) => String(row.COLUMN_NAME)), referencedNamespace: String(rows[0].REFERENCED_OWNER), referencedTable: String(rows[0].REFERENCED_TABLE), referencedColumns: rows.map((row) => String(row.REFERENCED_COLUMN)), onDelete: String(rows[0].DELETE_RULE) }));
   const primaryName = primary[0]?.CONSTRAINT_NAME;
-  const tableIndexes: TableIndex[] = [...groupBy(indexes, 'INDEX_NAME').entries()].map(([name, rows]) => ({ name, columns: rows.map((row) => String(row.COLUMN_NAME)), isUnique: rows[0].UNIQUENESS === 'UNIQUE', isPrimary: name === primaryName }));
+  const tableIndexes: TableIndex[] = [...groupRecordsBy(indexes, 'INDEX_NAME').entries()].map(([name, rows]) => ({ name, columns: rows.map((row) => String(row.COLUMN_NAME)), isUnique: rows[0].UNIQUENESS === 'UNIQUE', isPrimary: name === primaryName }));
   return { primaryKey: primary.map((row) => String(row.COLUMN_NAME)), foreignKeys, indexes: tableIndexes };
 }
 
@@ -62,9 +57,9 @@ export async function readOracleSchema(read: OracleRecordReader, kind: DriverId,
     read(LIST_ORACLE_CONSTRAINTS_SQL, binds),
     read(LIST_ORACLE_INDEXES_SQL, binds),
   ]);
-  const columns = groupBy(columnRows, 'TABLE_NAME');
-  const constraints = groupBy(constraintRows, 'TABLE_NAME');
-  const indexes = groupBy(indexRows, 'TABLE_NAME');
+  const columns = groupRecordsBy(columnRows, 'TABLE_NAME');
+  const constraints = groupRecordsBy(constraintRows, 'TABLE_NAME');
+  const indexes = groupRecordsBy(indexRows, 'TABLE_NAME');
   const tables = tableRows.map((row): TableDefinition => {
     const name = String(row.NAME);
     const keys = toKeys(constraints.get(name) ?? [], indexes.get(name) ?? []);
