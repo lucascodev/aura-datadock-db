@@ -14,6 +14,13 @@ describe('asking the AI for a query', () => {
     expect(prompt).toContain('shop.orders');
   });
 
+  it('asks for redis-cli commands, explaining the placeholders of the key names', () => {
+    const { system, prompt } = buildQueryPrompt('redis', 'db0.user:* keys: user:<number> (hash)', 'the city of user 42');
+    expect(system).toContain('one command per line');
+    expect(system).toContain('never the placeholder itself');
+    expect(prompt).toContain('user:<number> (hash)');
+  });
+
   it('takes the query out of a javascript fence', () => {
     expect(extractSql('```javascript\ndb.orders.find({ status: "paid" })\n```')).toBe('db.orders.find({ status: "paid" })');
   });

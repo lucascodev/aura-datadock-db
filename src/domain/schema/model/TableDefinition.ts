@@ -1,3 +1,4 @@
+import type { KeyShape } from '../../database/keys/model/KeyShape';
 import type { ForeignKey } from './ForeignKey';
 import type { TableColumn } from './TableColumn';
 import type { TableIndex } from './TableIndex';
@@ -9,4 +10,6 @@ export interface TableDefinition extends TableRef {
   readonly foreignKeys: readonly ForeignKey[];
   readonly indexes: readonly TableIndex[];
   readonly viewDefinition?: string;
+  /** How the keys of a group of keys are named and what they hold, for a database of keys such as Redis. */
+  readonly keyShapes?: readonly KeyShape[];
 }

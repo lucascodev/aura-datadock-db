@@ -4,6 +4,12 @@
 
 All notable changes to this project are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- **Generate SQL with AI** and the MCP server tell the AI how the keys of each Redis and Valkey group are named and what type they hold, as `user:<number> (hash)`, so it writes commands for the keys that exist. The parts that change from key to key, such as ids and emails, become placeholders, so no data of the database is sent; the group of keys without a prefix is left out for the same reason.
+
 ## [0.2.0] - 2026-12-05
 
 ### Added

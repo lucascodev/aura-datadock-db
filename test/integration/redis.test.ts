@@ -87,6 +87,8 @@ describe.each(engines)('$kind against a real server', (engine) => {
     expect(await adapter.listDatabases()).toHaveLength(16);
     expect((await adapter.listTables(NAMESPACE)).map((table) => table.name)).toEqual(['*', 'queue:*', 'rank:*', 'tag:*', 'user:*']);
     expect(users.primaryKey).toEqual(['key', 'type']);
+    expect(users.keyShapes).toEqual([{ pattern: 'user:<number>', type: 'hash' }]);
+    expect((await adapter.readSchema(NAMESPACE)).tables[0].keyShapes).toBeUndefined();
   });
 
   it.skipIf(!port)('runs redis-cli commands and lays the replies out as grids', async () => {
