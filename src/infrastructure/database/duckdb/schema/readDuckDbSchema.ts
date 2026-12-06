@@ -5,6 +5,7 @@ import type { TableColumn } from '../../../../domain/schema/model/TableColumn';
 import type { TableDefinition } from '../../../../domain/schema/model/TableDefinition';
 import type { TableIndex } from '../../../../domain/schema/model/TableIndex';
 import type { DuckDbRecordReader } from '../model/DuckDbRecordReader';
+import { groupRecordsBy } from '../../catalog/groupRecordsBy';
 
 const IN_SCHEMA = 'database_name = current_database() AND schema_name = $1';
 const LIST_TABLES_SQL = `SELECT table_name AS name, 'table' AS kind, NULL AS definition FROM duckdb_tables() WHERE ${IN_SCHEMA} AND NOT internal
@@ -14,12 +15,6 @@ const LIST_CONSTRAINTS_SQL = `SELECT table_name, constraint_name, constraint_typ
   FROM duckdb_constraints() WHERE ${IN_SCHEMA} AND constraint_type IN ('PRIMARY KEY', 'UNIQUE', 'FOREIGN KEY') ORDER BY table_name, constraint_index`;
 
 type Row = Record<string, unknown>;
-
-function groupBy(rows: readonly Row[], key: string): Map<string, Row[]> {
-  const groups = new Map<string, Row[]>();
-  rows.forEach((row) => groups.set(String(row[key]), [...(groups.get(String(row[key])) ?? []), row]));
-  return groups;
-}
 
 function toColumn(row: Row, primaryKey: readonly string[]): TableColumn {
   const name = String(row.column_name);
@@ -48,8 +43,8 @@ function toKeys(namespace: string, table: string, constraints: readonly Row[]): 
 // Tables, views and their keys come from the duckdb_* catalog functions of the database the file holds.
 export async function readDuckDbSchema(read: DuckDbRecordReader, kind: DriverId, namespace: string): Promise<NamespaceSchema> {
   const [tableRows, columnRows, constraintRows] = await Promise.all([read(LIST_TABLES_SQL, [namespace]), read(LIST_COLUMNS_SQL, [namespace]), read(LIST_CONSTRAINTS_SQL, [namespace])]);
-  const columns = groupBy(columnRows, 'table_name');
-  const constraints = groupBy(constraintRows, 'table_name');
+  const columns = groupRecordsBy(columnRows, 'table_name');
+  const constraints = groupRecordsBy(constraintRows, 'table_name');
   const tables = tableRows.map((row): TableDefinition => {
     const name = String(row.name);
     const keys = toKeys(namespace, name, constraints.get(name) ?? []);
