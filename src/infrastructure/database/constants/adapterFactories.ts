@@ -6,6 +6,7 @@ import { SqliteAdapter } from '../sqlite/adapter/SqliteAdapter';
 import { DuckDbAdapter } from '../duckdb/adapter/DuckDbAdapter';
 import { OracleAdapter } from '../oracle/adapter/OracleAdapter';
 import { BigQueryAdapter } from '../bigquery/adapter/BigQueryAdapter';
+import { SnowflakeAdapter } from '../snowflake/adapter/SnowflakeAdapter';
 import { CassandraAdapter } from '../cassandra/adapter/CassandraAdapter';
 import { CASSANDRA_FLAVOR, SCYLLA_FLAVOR } from '../cassandra/constants/cassandraFlavors';
 import { RedisAdapter } from '../redis/adapter/RedisAdapter';
@@ -56,6 +57,7 @@ export const ADAPTER_FACTORIES: Readonly<Record<DriverId, AdapterFactory>> = {
   trino: (target) => new TrinoAdapter(target),
   clickhouse: (target) => new ClickHouseAdapter(target),
   bigquery: (target) => new BigQueryAdapter(target),
+  snowflake: (target) => new SnowflakeAdapter(target),
   cassandra: (target) => new CassandraAdapter(target, CASSANDRA_FLAVOR),
   scylladb: (target) => new CassandraAdapter(target, SCYLLA_FLAVOR),
   elasticsearch: (target) => new SearchAdapter(target, ELASTICSEARCH_FLAVOR),

@@ -50,6 +50,7 @@
     "redis",
     "valkey",
     "bigquery",
+    "snowflake",
     "sql",
     "mcp",
     "ai",

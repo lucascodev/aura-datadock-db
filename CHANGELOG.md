@@ -6,6 +6,11 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added
+
+- Snowflake driver, as a preview, over its SQL API with no Snowflake library: the databases of the account with their schemas as namespaces, sign-in with a programmatic access token or the private key of a key pair (its JWT signed by Node.js), the warehouse and role of the connection, `USE` statements kept for the statements after them, results read partition after partition, Explain as a tree with the bytes each step reads, statements cancelled on the server, keys from `SHOW`, export, AI and MCP.
+- Drivers can declare settings of their own, asked for in the connection form under the database and read from the parameters of a connection string, as the warehouse and role of Snowflake.
+
 ### Changed
 
 - **Generate SQL with AI** and the MCP server tell the AI how the keys of each Redis and Valkey group are named and what type they hold, as `user:<number> (hash)`, so it writes commands for the keys that exist. The parts that change from key to key, such as ids and emails, become placeholders, so no data of the database is sent; the group of keys without a prefix is left out for the same reason.

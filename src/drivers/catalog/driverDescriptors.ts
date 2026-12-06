@@ -31,6 +31,7 @@ import { oracleDriver } from '../oracle/descriptor';
 import { tidbDriver } from '../tidb/descriptor';
 import { trinoDriver } from '../trino/descriptor';
 import { bigqueryDriver } from '../bigquery/descriptor';
+import { snowflakeDriver } from '../snowflake/descriptor';
 import { yugabytedbDriver } from '../yugabytedb/descriptor';
 
 export const DRIVER_DESCRIPTORS: readonly DriverDescriptor[] = [
@@ -58,6 +59,7 @@ export const DRIVER_DESCRIPTORS: readonly DriverDescriptor[] = [
   trinoDriver,
   clickhouseDriver,
   bigqueryDriver,
+  snowflakeDriver,
   cassandraDriver,
   scylladbDriver,
   sqliteDriver,
