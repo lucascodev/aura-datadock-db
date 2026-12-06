@@ -18,6 +18,9 @@ import type { DriverPackageEntry, DriverTarball } from '../model/DriverPackageMa
 import type { DriverPackageStoreOptions } from '../model/DriverPackageStoreOptions';
 import type { RuntimePlatform } from '../model/RuntimePlatform';
 import { fitsPlatform } from '../platform/fitsPlatform';
+import { selectFitting } from '../platform/selectFitting';
+import { installNativeParts } from '../native/installNativeParts';
+import { preloadLibraries } from '../native/preloadLibraries';
 import { readRuntimePlatform } from '../platform/readRuntimePlatform';
 
 const CACHE_FOLDER = 'cache';
@@ -27,6 +30,8 @@ const REMOVAL_MARKER = '.remove-on-start';
 const IN_USE_CODES = new Set(['EPERM', 'EBUSY']);
 // Room for the registry to compress a little differently than when the manifest measured the tarball.
 const DOWNLOAD_SLACK_BYTES = 1024 * 1024;
+
+type PinnedDownload = Pick<DriverTarball, 'integrity' | 'size'>;
 
 // Each driver is installed in its own folder, <id>@<version>/node_modules, laid out as npm would so the library
 // finds its dependencies; it is written to a staging folder and renamed only once complete. Tarballs are kept in a
@@ -40,10 +45,12 @@ export class FileDriverPackageStore implements DriverPackageStore, DriverPackage
     this.platform = options.platform ?? readRuntimePlatform();
   }
 
+  // Files from outside npm count in the size, and their licenses are named with the one of the package.
   describe(packageId: string): DriverPackageInfo {
     const entry = this.entry(packageId);
-    const downloadBytes = this.tarballsOf(entry).reduce((total, tarball) => total + tarball.size, 0);
-    return { id: entry.id, label: entry.label, version: entry.version, license: entry.license, downloadBytes };
+    const files = selectFitting(entry.files, this.platform);
+    const downloadBytes = [...this.tarballsOf(entry), ...files].reduce((total, part) => total + part.size, 0);
+    return { id: entry.id, label: entry.label, version: entry.version, license: [entry.license, ...files.map((file) => file.license)].join(', '), downloadBytes };
   }
 
   async isInstalled(packageId: string): Promise<boolean> {
@@ -57,8 +64,9 @@ export class FileDriverPackageStore implements DriverPackageStore, DriverPackage
     const staging = `${this.folderOf(entry)}.staging-${randomUUID()}`;
     try {
       for (const tarball of this.tarballsOf(entry)) {
-        writePackageFiles(readTarEntries(await this.readTarball(tarball)), join(staging, 'node_modules', tarball.name));
+        writePackageFiles(readTarEntries(await this.readPinned(tarball, this.registryUrlOf(tarball), `${tarball.name}@${tarball.version}`)), join(staging, 'node_modules', tarball.name));
       }
+      await installNativeParts(entry, join(staging, 'node_modules', entry.packageName), this.platform, (file) => this.readPinned(file, file.url, file.url));
       writeFileSync(join(staging, INSTALLED_MARKER), this.markerOf(entry));
       rmSync(this.folderOf(entry), { recursive: true, force: true });
       renameSync(staging, this.folderOf(entry));
@@ -69,11 +77,12 @@ export class FileDriverPackageStore implements DriverPackageStore, DriverPackage
 
   require(packageId: string): unknown {
     const entry = this.entry(packageId);
+    preloadLibraries(join(this.folderOf(entry), 'node_modules', entry.packageName), selectFitting(entry.preload, this.platform));
     return createRequire(join(this.folderOf(entry), 'package.json'))(entry.packageName);
   }
 
   async importTarballs(paths: readonly string[]): Promise<DriverFilesImport> {
-    const byIntegrity = new Map(this.packages.flatMap((entry) => entry.tarballs).map((tarball) => [tarball.integrity, tarball]));
+    const byIntegrity = new Map(this.packages.flatMap((entry) => [...entry.tarballs, ...(entry.files ?? [])]).map((part) => [part.integrity, part]));
     const unknownFiles = paths.filter((path) => {
       const data = readFileSync(path);
       const tarball = byIntegrity.get(computeIntegrity(data));
@@ -128,39 +137,47 @@ export class FileDriverPackageStore implements DriverPackageStore, DriverPackage
     return fitting;
   }
 
-  // A native driver that publishes builds for some platforms only has nothing to install on the others.
+  // A native driver that publishes builds for some platforms only has nothing to install on the others, and neither
+  // does one whose vendor files exist for some platforms only.
   private fittingTarballsOf(entry: DriverPackageEntry): DriverTarball[] | undefined {
     const fitting = entry.tarballs.filter((tarball) => fitsPlatform(tarball, this.platform));
     const builds = entry.tarballs.filter((tarball) => tarball.os || tarball.cpu);
-    return builds.length > 0 && !builds.some((tarball) => fitting.includes(tarball)) ? undefined : fitting;
+    const hasBuild = builds.length === 0 || builds.some((tarball) => fitting.includes(tarball));
+    const hasFiles = !entry.files?.length || selectFitting(entry.files, this.platform).length > 0;
+    return hasBuild && hasFiles ? fitting : undefined;
   }
 
   private isCached(entry: DriverPackageEntry): boolean {
     const fitting = this.fittingTarballsOf(entry);
-    return fitting !== undefined && fitting.every((tarball) => existsSync(this.cachePathOf(tarball)));
+    return fitting !== undefined && [...fitting, ...selectFitting(entry.files, this.platform)].every((part) => existsSync(this.cachePathOf(part)));
   }
 
-  private async readTarball(tarball: DriverTarball): Promise<Buffer> {
-    const cached = this.cachePathOf(tarball);
-    if (existsSync(cached) && computeIntegrity(readFileSync(cached)) === tarball.integrity) {
+  // A tarball or vendor file comes from the cache when it is there and intact, or is downloaded and checked first.
+  private async readPinned(pinned: PinnedDownload, url: string, label: string): Promise<Buffer> {
+    const cached = this.cachePathOf(pinned);
+    if (existsSync(cached) && computeIntegrity(readFileSync(cached)) === pinned.integrity) {
       return readFileSync(cached);
     }
     const fetch = this.options.fetchTarball ?? downloadTarball;
-    const data = await fetch(`${this.options.readRegistry().replace(/\/+$/, '')}/${tarball.path}`, tarball.size + DOWNLOAD_SLACK_BYTES);
-    if (computeIntegrity(data) !== tarball.integrity) {
-      throw new DriverPackageIntegrityError(`${tarball.name}@${tarball.version}`);
+    const data = await fetch(url, pinned.size + DOWNLOAD_SLACK_BYTES);
+    if (computeIntegrity(data) !== pinned.integrity) {
+      throw new DriverPackageIntegrityError(label);
     }
-    this.keepInCache(tarball, data);
+    this.keepInCache(pinned, data);
     return data;
   }
 
-  private keepInCache(tarball: DriverTarball, data: Buffer): void {
-    mkdirSync(join(this.options.root, CACHE_FOLDER), { recursive: true });
-    writeFileSync(this.cachePathOf(tarball), data);
+  private registryUrlOf(tarball: DriverTarball): string {
+    return `${this.options.readRegistry().replace(/\/+$/, '')}/${tarball.path}`;
   }
 
-  private cachePathOf(tarball: DriverTarball): string {
-    const digest = Buffer.from(tarball.integrity.replace(/^sha512-/, ''), 'base64').toString('hex');
+  private keepInCache(pinned: PinnedDownload, data: Buffer): void {
+    mkdirSync(join(this.options.root, CACHE_FOLDER), { recursive: true });
+    writeFileSync(this.cachePathOf(pinned), data);
+  }
+
+  private cachePathOf(pinned: PinnedDownload): string {
+    const digest = Buffer.from(pinned.integrity.replace(/^sha512-/, ''), 'base64').toString('hex');
     return join(this.options.root, CACHE_FOLDER, `${digest}.tgz`);
   }
 
@@ -168,8 +185,8 @@ export class FileDriverPackageStore implements DriverPackageStore, DriverPackage
     return join(this.options.root, `${entry.id}@${entry.version}`);
   }
 
-  // The marker names every tarball installed, so a new version or another platform is installed again.
+  // The marker names every tarball and vendor file installed, so a new version or another platform is installed again.
   private markerOf(entry: DriverPackageEntry): string {
-    return JSON.stringify(this.tarballsOf(entry).map((tarball) => tarball.integrity));
+    return JSON.stringify([...this.tarballsOf(entry), ...selectFitting(entry.files, this.platform)].map((part) => part.integrity));
   }
 }
