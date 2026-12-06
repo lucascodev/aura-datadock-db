@@ -666,5 +666,9 @@
   "Role": "Role",
   "Optional. The default role of the user is used when empty.": "Opcional. Quando vazio, é usado o role padrão do usuário.",
   "The private key could not be opened: {0}. A key with a passphrase needs it in the access token field.": "Não foi possível abrir a chave privada: {0}. Uma chave com senha precisa dela no campo do token de acesso.",
-  "Enter a programmatic access token of the user, or choose the private key of a key pair.": "Informe um token de acesso programático do usuário ou escolha a chave privada de um par de chaves."
+  "Enter a programmatic access token of the user, or choose the private key of a key pair.": "Informe um token de acesso programático do usuário ou escolha a chave privada de um par de chaves.",
+  "In-memory database of SAP, on premise and in the cloud": "Banco em memória da SAP, local e na nuvem",
+  "Tenant database": "Banco tenant",
+  "Optional. Needed only when the port is the one of the system database, which then finds the tenant by its name.": "Opcional. Só é preciso quando a porta é a do banco de sistema, que então encontra o tenant pelo nome.",
+  "SAP HANA did not answer within {0} seconds.": "O SAP HANA não respondeu em {0} segundos."
 }

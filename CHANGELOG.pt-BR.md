@@ -9,6 +9,8 @@ Todas as mudanças relevantes deste projeto são registradas aqui. O formato seg
 ### Adicionado
 
 - Driver do Snowflake, como prévia, pela SQL API e sem biblioteca do Snowflake: os bancos da conta com os schemas como namespaces, login com um token de acesso programático ou com a chave privada de um par de chaves (o JWT assinado pelo Node.js), o warehouse e o role da conexão, comandos `USE` guardados para os comandos seguintes, resultados lidos partição a partição, Explain em árvore com os bytes que cada passo lê, comandos cancelados no servidor, chaves de `SHOW`, export, IA e MCP.
+- Driver do SAP HANA, como prévia, com o hdb, o cliente da SAP em JavaScript puro, empacotado junto: schemas como namespaces, HANA Cloud com TLS ou um banco tenant pelo banco de sistema, colunas, chaves, referências, índices e views das views SYS, salvamentos numa transação, blocos de SQLScript mantidos inteiros, `EXPLAIN PLAN` em árvore com custos, export, IA e MCP, e descoberta de containers `saplabs/hanaexpress`.
+- O corpo de um trigger do MySQL não termina mais num `END IF` ou `END WHILE` dentro dele.
 - Os drivers podem declarar configurações próprias, pedidas no formulário de conexão abaixo do banco e lidas dos parâmetros de uma connection string, como o warehouse e o role do Snowflake.
 
 ### Alterado
