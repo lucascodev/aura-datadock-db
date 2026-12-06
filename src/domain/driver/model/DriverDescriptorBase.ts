@@ -1,6 +1,8 @@
 import type { DriverAuthentication } from '../traits/model/DriverAuthentication';
 import type { DriverCapabilities } from '../traits/model/DriverCapabilities';
 import type { DriverCategory } from '../traits/model/DriverCategory';
+import type { DriverConnectionOption } from '../traits/model/DriverConnectionOption';
+import type { DriverFieldText } from '../traits/model/DriverFieldText';
 import type { DriverId } from './DriverId';
 import type { ConnectionStringParts } from '../../connection/model/ConnectionStringParts';
 import type { ResolvedCredentials } from '../../connection/model/ResolvedCredentials';
@@ -8,11 +10,6 @@ import type { ResolvedCredentials } from '../../connection/model/ResolvedCredent
 interface DriverDatabaseFile {
   /** Offered by the file dialog when choosing the database, without the dot. */
   readonly extensions: readonly string[];
-}
-
-interface DriverDatabaseField {
-  readonly label: () => string;
-  readonly hint: () => string;
 }
 
 interface DriverDockerSupport {
@@ -36,7 +33,15 @@ export interface DriverDescriptorBase {
   /** The host a new connection starts with, for services reached at a fixed address such as BigQuery. */
   readonly defaultHost?: string;
   /** What the database field means for the driver, when it is not the name of a database, as the project of BigQuery. */
-  readonly databaseField?: DriverDatabaseField;
+  readonly databaseField?: DriverFieldText;
+  /** What the host means for the driver, when it is the address of an account, as for Snowflake. */
+  readonly hostField?: DriverFieldText;
+  /** What the password means for the driver, when it is not only a password, as an access token of Snowflake. */
+  readonly passwordField?: DriverFieldText;
+  /** What the credentials file is for the driver, as the private key of a user of Snowflake. */
+  readonly credentialsFileField?: DriverFieldText;
+  /** Settings of a connection that only this driver has, asked for under the database. */
+  readonly connectionOptions?: readonly DriverConnectionOption[];
   readonly connectionSchemes: readonly string[];
   readonly defaultNamespace?: string;
   readonly isConnectionScopedToDatabase?: boolean;

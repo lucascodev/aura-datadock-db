@@ -9,4 +9,5 @@ export interface ParsedConnectionString {
   readonly password?: string;
   readonly database: string;
   readonly tlsMode?: TlsMode;
+  readonly options?: Readonly<Record<string, string>>;
 }

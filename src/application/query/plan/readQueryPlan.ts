@@ -2,6 +2,7 @@ import type { QueryResult } from '../../../domain/database/model/QueryResult';
 import type { PlanNode } from '../model/PlanNode';
 import { parsePostgresTextPlan } from './parsePostgresTextPlan';
 import { parseShowplanRows } from './parseShowplanRows';
+import { parseSnowflakePlanRows } from './parseSnowflakePlanRows';
 import { parseSqlitePlanRows } from './parseSqlitePlanRows';
 
 const POSTGRES_PLAN_COLUMN = 'QUERY PLAN';
@@ -11,5 +12,5 @@ export function readQueryPlan(result: QueryResult): PlanNode | undefined {
   if (result.columns.length === 1 && result.columns[0] === POSTGRES_PLAN_COLUMN) {
     return parsePostgresTextPlan(result.rows.map((row) => String(row[0] ?? '')));
   }
-  return parseShowplanRows(result) ?? parseSqlitePlanRows(result);
+  return parseShowplanRows(result) ?? parseSqlitePlanRows(result) ?? parseSnowflakePlanRows(result);
 }

@@ -4,6 +4,8 @@ export interface LexicalRules {
   readonly identifierQuote: string;
   readonly plainIdentifier: RegExp;
   readonly hasHashComments: boolean;
+  /** Whether // starts a comment to the end of the line, as in Snowflake. */
+  readonly hasDoubleSlashComments?: boolean;
   readonly hasConditionalComments: boolean;
   readonly hasDollarQuotes: boolean;
   readonly hasBracketIdentifiers: boolean;

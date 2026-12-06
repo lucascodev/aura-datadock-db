@@ -6,6 +6,11 @@ Todas as mudanças relevantes deste projeto são registradas aqui. O formato seg
 
 ## [Unreleased]
 
+### Adicionado
+
+- Driver do Snowflake, como prévia, pela SQL API e sem biblioteca do Snowflake: os bancos da conta com os schemas como namespaces, login com um token de acesso programático ou com a chave privada de um par de chaves (o JWT assinado pelo Node.js), o warehouse e o role da conexão, comandos `USE` guardados para os comandos seguintes, resultados lidos partição a partição, Explain em árvore com os bytes que cada passo lê, comandos cancelados no servidor, chaves de `SHOW`, export, IA e MCP.
+- Os drivers podem declarar configurações próprias, pedidas no formulário de conexão abaixo do banco e lidas dos parâmetros de uma connection string, como o warehouse e o role do Snowflake.
+
 ### Alterado
 
 - **Gerar SQL com IA** e o servidor MCP contam à IA como as chaves de cada grupo do Redis e do Valkey são nomeadas e o tipo que guardam, como `user:<number> (hash)`, para ela escrever comandos para as chaves que existem. As partes que mudam de chave para chave, como ids e e-mails, viram marcadores, então nenhum dado do banco é enviado; o grupo das chaves sem prefixo fica de fora pelo mesmo motivo.

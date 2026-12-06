@@ -654,5 +654,17 @@
   "Drag to resize; double-click to reset": "Arraste para redimensionar; clique duas vezes para voltar ao tamanho padrão",
   "{0} is not installed: the command {1} is not on the PATH, and no app carries it.": "O {0} não está instalado: o comando {1} não está no PATH, e nenhum aplicativo o traz.",
   "Claude Code, Codex and Gemini CLI show up here when installed, the Codex app included; Ollama when it runs.": "Claude Code, Codex e Gemini CLI aparecem aqui quando instalados, inclusive o aplicativo do Codex; o Ollama, quando está rodando.",
-  "active": "ativa"
+  "active": "ativa",
+  "Cloud data warehouse, through its SQL API": "Data warehouse na nuvem, pela SQL API",
+  "Account host": "Host da conta",
+  "The host of the account, as myorg-myaccount.snowflakecomputing.com.": "O host da conta, como myorg-myaccount.snowflakecomputing.com.",
+  "Access token": "Token de acesso",
+  "A programmatic access token of the user. With a private key, the passphrase of the key, when it has one.": "Um token de acesso programático do usuário. Com uma chave privada, a senha da chave, quando ela tem uma.",
+  "Optional. The private key of a key pair set for the user, as a PEM file, used in place of a token.": "Opcional. A chave privada de um par de chaves definido para o usuário, em um arquivo PEM, usada no lugar de um token.",
+  "Warehouse": "Warehouse",
+  "Optional. The default warehouse of the user is used when empty.": "Opcional. Quando vazio, é usado o warehouse padrão do usuário.",
+  "Role": "Role",
+  "Optional. The default role of the user is used when empty.": "Opcional. Quando vazio, é usado o role padrão do usuário.",
+  "The private key could not be opened: {0}. A key with a passphrase needs it in the access token field.": "Não foi possível abrir a chave privada: {0}. Uma chave com senha precisa dela no campo do token de acesso.",
+  "Enter a programmatic access token of the user, or choose the private key of a key pair.": "Informe um token de acesso programático do usuário ou escolha a chave privada de um par de chaves."
 }

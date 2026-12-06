@@ -59,7 +59,7 @@ class SqlScanner {
 
     if (this.isInsideConditionalComment && char === '*' && next === '/') {
       this.closeConditionalComment();
-    } else if ((char === '-' && next === '-') || this.startsHashComment(char)) {
+    } else if ((char === '-' && next === '-') || this.startsLineComment(char, next)) {
       this.skipComment('\n');
     } else if (char === '/' && next === '*') {
       this.consumeBlockComment();
@@ -119,8 +119,8 @@ class SqlScanner {
     this.markSignificant(from);
   }
 
-  private startsHashComment(char: string): boolean {
-    return char === '#' && (this.dialect?.hasHashComments ?? true);
+  private startsLineComment(char: string, next: string | undefined): boolean {
+    return (char === '#' && (this.dialect?.hasHashComments ?? true)) || (char === '/' && next === '/' && this.dialect?.hasDoubleSlashComments === true);
   }
 
   private readDollarTag(char: string): string | undefined {
