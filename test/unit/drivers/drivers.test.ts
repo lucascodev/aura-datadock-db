@@ -12,7 +12,7 @@ import { quoteTable } from '../../../src/drivers/catalog/quoteTable';
 
 describe('driver catalog', () => {
   it('lists the supported drivers', () => {
-    expect(listDrivers().map((driver) => driver.id)).toEqual(['postgres', 'mysql', 'mariadb', 'sqlserver', 'oracle', 'hana', 'supabase', 'neon', 'alloydb', 'percona', 'aurora-mysql', 'aurora-postgresql', 'cockroachdb', 'yugabytedb', 'tidb', 'oceanbase', 'timescaledb', 'greenplum', 'risingwave', 'materialize', 'starrocks', 'doris', 'trino', 'clickhouse', 'bigquery', 'snowflake', 'cassandra', 'scylladb', 'sqlite', 'duckdb', 'mongodb', 'elasticsearch', 'opensearch', 'redis', 'valkey']);
+    expect(listDrivers().map((driver) => driver.id)).toEqual(['postgres', 'mysql', 'mariadb', 'sqlserver', 'oracle', 'hana', 'db2', 'supabase', 'neon', 'alloydb', 'percona', 'aurora-mysql', 'aurora-postgresql', 'cockroachdb', 'yugabytedb', 'tidb', 'oceanbase', 'timescaledb', 'greenplum', 'risingwave', 'materialize', 'starrocks', 'doris', 'trino', 'clickhouse', 'bigquery', 'snowflake', 'cassandra', 'scylladb', 'sqlite', 'duckdb', 'mongodb', 'elasticsearch', 'opensearch', 'redis', 'valkey']);
   });
 
   it('has an adapter registered for every driver', () => {
@@ -35,7 +35,7 @@ describe('driver catalog', () => {
 
   it('finds drivers by id, scheme and image', () => {
     expect(findDriver('mysql')?.label).toBe('MySQL');
-    expect(findDriver('db2')).toBeUndefined();
+    expect(findDriver('informix')).toBeUndefined();
     expect(findDriverByScheme('postgresql')?.id).toBe('postgres');
     expect(findDriverByImage('mariadb:11')?.id).toBe('mariadb');
     expect(findDriverByImage('redis:8.12.1')?.id).toBe('redis');
@@ -43,7 +43,7 @@ describe('driver catalog', () => {
   });
 
   it('fails clearly for an unknown driver', () => {
-    expect(() => getDriver('db2')).toThrow(/Unknown database driver: db2/);
+    expect(() => getDriver('informix')).toThrow(/Unknown database driver: informix/);
   });
 
   it('quotes identifiers with the quote of each driver', () => {

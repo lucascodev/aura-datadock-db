@@ -670,5 +670,14 @@
   "In-memory database of SAP, on premise and in the cloud": "Banco em memória da SAP, local e na nuvem",
   "Tenant database": "Banco tenant",
   "Optional. Needed only when the port is the one of the system database, which then finds the tenant by its name.": "Opcional. Só é preciso quando a porta é a do banco de sistema, que então encontra o tenant pelo nome.",
-  "SAP HANA did not answer within {0} seconds.": "O SAP HANA não respondeu em {0} segundos."
+  "SAP HANA did not answer within {0} seconds.": "O SAP HANA não respondeu em {0} segundos.",
+  "Database of IBM for Linux, UNIX and Windows": "Banco da IBM para Linux, UNIX e Windows",
+  "The name of the database, as created with CREATE DATABASE.": "O nome do banco, como foi criado com CREATE DATABASE.",
+  "Db2 shows plans only through explain tables, which this connection does not create.": "O Db2 só mostra planos por meio das tabelas de explain, que esta conexão não cria.",
+  "Enter the name of the Db2 database to connect to.": "Informe o nome do banco Db2 ao qual conectar.",
+  "A driver archive is not a valid zip file.": "Um arquivo de driver não é um zip válido.",
+  "A driver archive uses a zip compression that is not supported: {0}": "Um arquivo de driver usa uma compressão de zip que não é suportada: {0}",
+  "The driver archive {0} has no {1}.": "O arquivo de driver {0} não tem {1}.",
+  "{0} is not a 64-bit macOS library.": "{0} não é uma biblioteca de macOS de 64 bits.",
+  "The new path of {0} does not fit in its load command.": "O novo caminho de {0} não cabe no comando de carga dela."
 }
