@@ -28,6 +28,11 @@ describe('scanStatements', () => {
     expect(scanStatements(`${trigger};\nSELECT 1;`, 'mysql').map((statement) => statement.text)).toEqual([trigger, 'SELECT 1']);
   });
 
+  it('does not let END IF or END WHILE close the body of a trigger', () => {
+    const trigger = 'CREATE TRIGGER stamp BEFORE INSERT ON orders FOR EACH ROW\nBEGIN\n  IF NEW.total < 0 THEN\n    SET NEW.total = 0;\n  END IF;\n  WHILE 1 = 0 DO SET @x = 1; END WHILE;\nEND';
+    expect(scanStatements(`${trigger};\nSELECT 1;`, 'mysql').map((statement) => statement.text)).toEqual([trigger, 'SELECT 1']);
+  });
+
   it('splits a trigger without a block, and words like "end" in strings, as usual', () => {
     expect(scanStatements('CREATE TRIGGER t AFTER INSERT ON a FOR EACH ROW EXECUTE FUNCTION f(); SELECT 1', 'postgres')).toHaveLength(2);
     expect(scanStatements("CREATE TRIGGER t AFTER INSERT ON a BEGIN SELECT 'end'; SELECT 2; END; SELECT 3", 'mysql')).toHaveLength(2);

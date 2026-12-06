@@ -20,7 +20,8 @@ const TRIGGER_OPENING = /^\s*create\b[^(;]*?\btrigger\b/i;
 
 const BLOCK_OPENING = /\b(?:begin|case)\b/gi;
 
-const BLOCK_CLOSING = /\bend\b/gi;
+// END IF, END FOR, END WHILE, END LOOP and END REPEAT close statements that BEGIN does not open.
+const BLOCK_CLOSING = /\bend\b(?!\s+(?:if|for|while|loop|repeat)\b)/gi;
 
 export function scanStatements(sql: string, kind?: DriverId): SqlStatement[] {
   return new SqlScanner(sql, kind ? getSqlDialect(kind) : undefined).scan();
@@ -73,7 +74,7 @@ class SqlScanner {
       this.consumeBatchSeparator();
     } else if (dollarTag) {
       this.skipDollarQuoted(dollarTag);
-    } else if (char === ';' && (this.isInsideTriggerBody() || this.dialect?.blockStatementOpening?.test(this.sanitized))) {
+    } else if (char === ';' && (this.isInsideBody() || this.dialect?.blockStatementOpening?.test(this.sanitized))) {
       this.consumePlainCharacter(char);
     } else if (char === ';') {
       this.position++;
@@ -190,9 +191,9 @@ class SqlScanner {
     return (previous === 'E' || previous === 'e') && !WORD_CHARACTER.test(beforePrevious);
   }
 
-  // CASE also closes with END, so it counts as a block to keep the END of a CASE from closing the trigger.
-  private isInsideTriggerBody(): boolean {
-    if (!TRIGGER_OPENING.test(this.sanitized)) {
+  // CASE also closes with END, so it counts as a block to keep the END of a CASE from closing the body.
+  private isInsideBody(): boolean {
+    if (!(this.dialect?.bodyStatementOpening ?? TRIGGER_OPENING).test(this.sanitized)) {
       return false;
     }
     const openings = this.sanitized.match(BLOCK_OPENING)?.length ?? 0;
