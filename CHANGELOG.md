@@ -4,6 +4,12 @@
 
 All notable changes to this project are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.3.1] - 2026-12-22
+
+### Fixed
+
+- The table screen of a driver that only reads, such as Trino, showed **Writes allowed** next to the notice that rows cannot be changed there. It now shows **Browse only**.
+
 ## [0.3.0] - 2026-12-06
 
 ### Added

@@ -4,6 +4,12 @@
 
 Todas as mudanças relevantes deste projeto são registradas aqui. O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.3.1] - 2026-12-22
+
+### Corrigido
+
+- A tela da tabela de um driver que só lê, como o Trino, mostrava **Escrita permitida** ao lado do aviso de que as linhas não podem ser alteradas ali. Agora mostra **Somente navegação**.
+
 ## [0.3.0] - 2026-12-06
 
 ### Adicionado
