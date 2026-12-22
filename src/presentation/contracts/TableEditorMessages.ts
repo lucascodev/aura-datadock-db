@@ -22,6 +22,7 @@ export interface TableHeaderView {
   readonly kind: 'table' | 'view' | 'collection' | 'index' | 'keys';
   readonly driverLabel: string;
   readonly isReadOnly: boolean;
+  readonly isRowEditingSupported: boolean;
 }
 
 export interface TablePropertiesView {
