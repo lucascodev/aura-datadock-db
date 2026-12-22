@@ -74,6 +74,7 @@
   "Blocked: the connection {0} is read-only.": "Bloqueado: a conexão {0} é somente leitura.",
   "Blocks every write, in the extension and in the database session.": "Bloqueia toda escrita, na extensão e na sessão do banco.",
   "Box plot": "Boxplot",
+  "Browse only": "Somente navegação",
   "Browse…": "Procurar…",
   "CA file": "Arquivo da CA",
   "Can {0} be NULL?": "{0} pode ser NULL?",

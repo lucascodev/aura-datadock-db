@@ -103,6 +103,7 @@ export class TableEditorPanel {
         kind: describeContainer(table, target),
         driverLabel: getDriver(target.kind).label,
         isReadOnly: this.dependencies.isReadOnly(target),
+        isRowEditingSupported: getDriver(target.kind).capabilities.rowEditing,
       },
       columns: table.columns.map((column) => this.toColumnView(column)),
       primaryKey: table.primaryKey,
