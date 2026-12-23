@@ -1,6 +1,7 @@
 import type { TableHeaderView } from '../../../contracts/TableEditorMessages';
 import { l10n } from '../../../../domain/i18n/translation/l10n';
 import { createElement } from '../../shared/dom/createElement';
+import { describeAccessMode } from './describeAccessMode';
 
 function describeKind(kind: TableHeaderView['kind']): string {
   switch (kind) {
@@ -45,8 +46,9 @@ export class TableHeader {
     this.title.textContent = tableName;
     this.kind.textContent = describeKind(header.kind);
     this.engine.textContent = header.driverLabel;
-    this.mode.textContent = header.isReadOnly ? l10n.t('Read-only') : l10n.t('Writes allowed');
-    this.mode.className = header.isReadOnly ? 'pill warn' : 'pill ok';
+    const accessMode = describeAccessMode(header);
+    this.mode.textContent = accessMode.label;
+    this.mode.className = `pill ${accessMode.tone}`;
   }
 
   setRowCount(total: number): void {

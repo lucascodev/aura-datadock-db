@@ -110,6 +110,13 @@ describe('TableEditorPanel', () => {
       expect(messagesOf('init')[0]).toMatchObject({ editability: { canInsert: false, canUpdate: false, notice: expect.stringContaining('read-only') } });
     });
 
+    it('tells the header when the driver cannot edit rows', async () => {
+      const { editors } = setup();
+      await editors.show({ ...localTarget, kind: 'trino' }, orders);
+      await currentPanel().receive({ type: 'ready' });
+      expect(messagesOf('init')[0]).toMatchObject({ header: { isReadOnly: false, isRowEditingSupported: false } });
+    });
+
     it('explains a table without a primary key', async () => {
       const { editors } = setup({}, auditLog);
       await editors.show(localTarget, auditLog);
